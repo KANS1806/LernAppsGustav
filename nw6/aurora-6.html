@@ -1,15 +1,8 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AURORA-6 Bodenstation</title>
-<link rel="stylesheet" href="../fonts/orbitron.css">
-<link rel="stylesheet" href="../fonts/atkinson-hyperlegible.css">
-<link rel="stylesheet" href="../fonts/jetbrains-mono.css">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-</head>
-<body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
 /* Layout: Bordcomputer-Konsole. Dunkler Orbit-Hintergrund, ein zentrales Panel pro Ansicht,
    Module als Karten im Raster, Rätselschritte als nacheinander aufklappende Panels.
@@ -416,7 +409,7 @@ const I = {
   muskel: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="19" width="6" height="10" rx="1.5"/><rect x="38" y="19" width="6" height="10" rx="1.5"/><rect x="10" y="15" width="6" height="18" rx="1.5"/><rect x="32" y="15" width="6" height="18" rx="1.5"/><path d="M16 24h16"/></svg>`,
   hebel: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30 42 18"/><path d="M24 25v15"/><path d="M14 40h20"/><rect x="34" y="11" width="8" height="7" rx="1"/><circle cx="10" cy="29" r="3"/></svg>`,
   tank: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="28" height="34" rx="6"/><path d="M10 26c5-3 9 3 14 0s9-3 14 0"/><path d="M18 8V5h12v3"/><path d="M16 34h4M28 34h4"/></svg>`,
-  verdauung: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5v9"/><path d="M22 14c-8 0-12 5-12 10s4 8 8 8h12c4 0 7 3 7 6s-3 5-7 5H14"/><path d="M14 22h10M14 28h10"/></svg>`,
+  luft: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="7" width="16" height="34" rx="2"/><path d="M31 7v34M37 7v34"/><path d="M4 15c3-3 6-3 9 0s6 3 9 0"/><path d="M4 24c3-3 6-3 9 0s6 3 9 0"/><path d="M4 33c3-3 6-3 9 0s6 3 9 0"/></svg>`,
   solar: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="36" height="22" rx="2"/><path d="M18 10v22M30 10v22M6 21h36"/><path d="M24 32v10M16 42h16"/></svg>`,
   kapsel: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4c10 8 14 20 14 32v8H18v-8C18 24 22 12 32 4z"/><circle cx="32" cy="26" r="6"/><path d="M18 44 10 54h12M46 44l8 10H42"/><path d="M26 54l6 8 6-8"/></svg>`,
   tipp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10.5c-.8.7-1 1.5-1 2.5H9c0-1-.2-1.8-1-2.5A6 6 0 0 1 12 3z"/></svg>`,
@@ -465,10 +458,12 @@ function speak(text){
 }
 
 /* ---- Einstellungen & Rotation ---- */
-const DEF = { intro: 5, runde: 7, finale: 6 };
+const DEF = { intro: 5, runde: 6, finale: 5, teams: [1,3,5,7] };
 const NMOD = 7;
-function settings(){ return Object.assign({}, DEF, store.get('aurora6-settings') || {}); }
+function settings(){ return Object.assign({}, DEF, store.get('aurora6v2-settings') || {}); }
 function totalSeconds(st){ return (st.intro + NMOD*st.runde + st.finale) * 60; }
+const totalMinutes = st => st.intro + NMOD*st.runde + st.finale;
+const activeTeams = st => { const t = (st.teams || []).filter(n => n>=1 && n<=NMOD).sort((a,b)=>a-b); return t.length ? t : [1,2,3,4,5,6,7]; };
 /* Team t (1..7) in Runde r (1..7) -> Modulnummer */
 const moduleFor = (team, round) => ((team - 1 + round - 1) % NMOD) + 1;
 function phaseAt(elapsed, st){
@@ -483,11 +478,11 @@ function phaseAt(elapsed, st){
 }
 
 /* ---- Story-Texte ---- */
-const NOTRUF = `Hier spricht Kommandantin Mara Steen, Raumstation AURORA-6. Bodenstation, hört ihr mich?
-Ein Sonnensturm hat unseren Bordcomputer NOVA getroffen. Alle sieben Systeme der Station sind gesperrt: Sauerstoff, Kühlkreislauf, Trainingsmodul, Luken-Mechanik, Wassertank, Nahrungsversorgung und Solarflügel.
+const notrufText = st => `Hier spricht Kommandantin Mara Steen, Raumstation AURORA-6. Bodenstation, hört ihr mich?
+Ein Sonnensturm hat unseren Bordcomputer NOVA getroffen. Alle sieben Systeme der Station sind gesperrt: Sauerstoff, Kühlkreislauf, Trainingsmodul, Luken-Mechanik, Wassertank, Luftaufbereitung und Solarflügel.
 NOVA hat alle Freigabecodes vergessen. Ich habe aber noch die Messdaten und Baupläne der Station. Allein schaffe ich das nicht.
 Ihr seid meine Bodenstation. Rechnet, messt, untersucht. NOVA prüft jeden Code.
-Ihr habt 60 Minuten. Dann ist der Sauerstoff im Kommandomodul aufgebraucht. Viel Erfolg, Bodenstation. Ende.`;
+Ihr habt ${totalMinutes(st)} Minuten. Dann ist der Sauerstoff im Kommandomodul aufgebraucht. Viel Erfolg, Bodenstation. Ende.`;
 
 /* ========= Ansichten ========= */
 const app = $('#app');
@@ -509,11 +504,11 @@ function renderStart(){
       svg('logo','logo'),
       el('div', {class:'eyebrow'}, 'Notruf aus dem Orbit'),
       el('h1', {}, 'AURORA-6 Bodenstation'),
-      el('p', {class:'tag'}, 'Ein Sonnensturm hat den Bordcomputer NOVA getroffen. Sieben Systeme der Raumstation sind gesperrt. Die Bodenstation hat 60 Minuten, um sie freizuschalten.')
+      el('p', {class:'tag'}, `Ein Sonnensturm hat den Bordcomputer NOVA getroffen. Sieben Systeme der Raumstation sind gesperrt. Die Bodenstation hat ${totalMinutes(settings())} Minuten, um sie freizuschalten.`)
     ),
     el('div', {class:'choose'},
       el('button', {class:'choice', onclick:()=>go('leitstand')},
-        svg('monitor','ico'), el('h2', {}, 'Leitstand'), el('p', {}, 'Für den Beamer: Notruf abspielen, großer Countdown, Wechselsignal alle 7 Minuten, Startsequenz zum Schluss.')),
+        svg('monitor','ico'), el('h2', {}, 'Leitstand'), el('p', {}, `Für den Beamer: Notruf abspielen, großer Countdown, Wechselsignal alle ${settings().runde} Minuten, Startsequenz zum Schluss.`)),
       el('button', {class:'choice', onclick:()=>go('team')},
         svg('tablet','ico'), el('h2', {}, 'Teamkonsole'), el('p', {}, 'Für das Tablet eines Teams: Teamnummer wählen, sieben Module freischalten, Codes eingeben, Hinweise anfordern.'))
     ),
@@ -527,9 +522,9 @@ function stopTimers(){ timers.forEach(clearInterval); timers = []; }
 function renderLeitstand(){
   stopTimers();
   app.className = 'wrap wide';
-  const L = store.get('aurora6-leitstand') || { startAt:null, systems:[0,0,0,0,0,0,0] };
+  const L = store.get('aurora6v2-leitstand') || { startAt:null, systems:[0,0,0,0,0,0,0] };
   const st = settings();
-  const save = () => store.set('aurora6-leitstand', L);
+  const save = () => store.set('aurora6v2-leitstand', L);
 
   const head = el('header', {class:'bar'},
     el('div', {class:'brand'}, svg('logo','logo'), el('div', {}, el('h1', {}, 'AURORA-6 · Leitstand'), el('div', {class:'sub'}, 'Bodenstation Essen · Bordcomputer NOVA'))),
@@ -547,7 +542,7 @@ function renderLeitstand(){
       const cur = el('span', {class:'cursor'});
       const tn = document.createTextNode('');
       novaBox.replaceChildren(tn, cur);
-      let i = 0; const txt = NOTRUF;
+      let i = 0; const txt = notrufText(readSettings());
       const spoke = speak(txt);
       const stepMs = spoke ? 55 : 28;
       typing = setInterval(()=>{ i++; tn.nodeValue = txt.slice(0,i); if (i >= txt.length){ clearInterval(typing); cur.remove(); } }, stepMs);
@@ -558,11 +553,17 @@ function renderLeitstand(){
       el('label', {}, 'Startsequenz (Minuten)', el('input', {type:'number', min:1, max:15, value:st.finale, id:'setFinale'}))
     );
     const total = el('p', {class:'muted'});
+    let teamsSel = activeTeams(st).slice();
+    const teamRow = el('div', {class:'teams', style:'margin:6px 0 4px'});
+    const drawTeams = () => teamRow.replaceChildren(...Array.from({length:NMOD},(_,k)=>{ const n = k+1; const on = teamsSel.includes(n);
+      return el('button', {class:'teambtn', type:'button', 'aria-pressed':String(on), style: on ? 'border-color:var(--cyan);background:var(--cyan-soft)' : 'opacity:.45',
+        onclick:()=>{ teamsSel = on ? teamsSel.filter(x=>x!==n) : teamsSel.concat(n).sort((a,b)=>a-b); drawTeams(); }}, `Team ${n}`, el('small', {}, on ? `im Einsatz · Start M${n}` : 'nicht dabei')); }));
+    drawTeams();
     const updTotal = () => { const s = readSettings(); total.textContent = `Gesamtdauer: ${s.intro} + 7 × ${s.runde} + ${s.finale} = ${s.intro + 7*s.runde + s.finale} Minuten`; };
-    const readSettings = () => ({ intro: +$('#setIntro').value || DEF.intro, runde: +$('#setRunde').value || DEF.runde, finale: +$('#setFinale').value || DEF.finale });
+    const readSettings = () => ({ intro: +$('#setIntro').value || DEF.intro, runde: +$('#setRunde').value || DEF.runde, finale: +$('#setFinale').value || DEF.finale, teams: teamsSel.length ? teamsSel.slice() : [1,2,3,4,5,6,7] });
     fields.addEventListener('input', updTotal);
     const start = () => {
-      const s = readSettings(); store.set('aurora6-settings', s);
+      const s = readSettings(); store.set('aurora6v2-settings', s);
       ensureAudio(); sfx.signal();
       L.startAt = Date.now(); L.systems = [0,0,0,0,0,0,0]; save(); renderLeitstand();
     };
@@ -576,7 +577,8 @@ function renderLeitstand(){
       el('section', {class:'panel'},
         el('div', {class:'panel-head'}, el('div', {}, el('div', {class:'eyebrow'}, 'Missionsplan'), el('h2', {}, 'Zeiten einstellen'))),
         fields, el('div', {style:'height:10px'}), total,
-        el('p', {class:'muted', style:'margin-top:8px;font-size:.95rem'}, 'Sieben Teams, sieben Module. Team 1 beginnt bei Modul 1, Team 2 bei Modul 2 und so weiter. Nach jeder Runde wechseln alle zum nächsten Modul.')
+        el('div', {class:'eyebrow', style:'margin-top:16px'}, 'Teams im Einsatz (antippen)'), teamRow,
+        el('p', {class:'muted', style:'margin-top:8px;font-size:.95rem'}, 'Sieben Module, bis zu sieben Teams. Die Teamnummer legt das Startmodul fest: Team 1 beginnt bei Modul 1, Team 3 bei Modul 3 und so weiter. Nach jeder Runde wechseln alle zum nächsten Modul. Bei vier Teams passen die Nummern 1, 3, 5 und 7. Die Zeiten auf den Team-Tablets sind fest auf 5 / 6 / 5 Minuten eingestellt.')
       ),
       el('div', {class:'row end'}, el('button', {class:'btn big', onclick:start}, 'Mission starten'))
     );
@@ -598,7 +600,7 @@ function renderLeitstand(){
     const t = el('table', {class:'rot'});
     t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Team'), ...Array.from({length:NMOD},(_,r)=>el('th', {}, `Runde ${r+1}`)))));
     const tb = el('tbody');
-    for (let team=1; team<=NMOD; team++){
+    for (const team of activeTeams(st)){
       tb.append(el('tr', {}, el('th', {}, `Team ${team}`), ...Array.from({length:NMOD},(_,r)=>{
         const m = moduleFor(team, r+1);
         return el('td', {class: (r+1)===round ? 'cur' : ((r+1)<round ? 'past' : '')}, `M${m}`);
@@ -608,7 +610,7 @@ function renderLeitstand(){
   };
   let lastPhaseKey = null;
   const finaleBtn = el('button', {class:'btn ok', onclick:()=>showFinale()}, 'Startsequenz zeigen');
-  const resetBtn = el('button', {class:'btn quiet', onclick:()=>{ if (resetBtn.dataset.sure){ store.del('aurora6-leitstand'); renderLeitstand(); } else { resetBtn.dataset.sure = '1'; resetBtn.textContent = 'Wirklich zurücksetzen?'; setTimeout(()=>{ delete resetBtn.dataset.sure; resetBtn.textContent = 'Mission zurücksetzen'; }, 4000); } }}, 'Mission zurücksetzen');
+  const resetBtn = el('button', {class:'btn quiet', onclick:()=>{ if (resetBtn.dataset.sure){ store.del('aurora6v2-leitstand'); renderLeitstand(); } else { resetBtn.dataset.sure = '1'; resetBtn.textContent = 'Wirklich zurücksetzen?'; setTimeout(()=>{ delete resetBtn.dataset.sure; resetBtn.textContent = 'Mission zurücksetzen'; }, 4000); } }}, 'Mission zurücksetzen');
   const main = el('section', {class:'panel glow', id:'leitMain'}, clock, phase, prog);
   app.replaceChildren(head, main,
     el('section', {class:'panel'}, el('div', {class:'panel-head'}, el('div', {}, el('div', {class:'eyebrow'}, 'Systemstatus'), el('h2', {}, 'Antippen, wenn ein Team ein System freigemeldet hat'))), sysRow),
@@ -626,7 +628,7 @@ function renderLeitstand(){
     const p = phaseAt(elapsed, s);
     const key = p.kind + p.round;
     if (p.kind === 'intro') phase.innerHTML = `NOTRUF · BRIEFING<small>Teams wählen Teamnummer und Rollen. Runde 1 beginnt in ${fmtClock(p.left)}.</small>`;
-    else if (p.kind === 'round') phase.innerHTML = `RUNDE ${p.round} VON 7<small>Wechsel in ${fmtClock(p.left)} · Team 1 ist an Modul ${moduleFor(1,p.round)}, Team 2 an Modul ${moduleFor(2,p.round)} …</small>`;
+    else if (p.kind === 'round') phase.innerHTML = `RUNDE ${p.round} VON 7<small>Wechsel in ${fmtClock(p.left)} · ${activeTeams(s).map(t=>`Team ${t}: Modul ${moduleFor(t,p.round)}`).join(' · ')}</small>`;
     else if (p.kind === 'finale') phase.innerHTML = `STARTSEQUENZ<small>Alle Teams melden ihre Codes. Noch ${fmtClock(p.left)} bis zum Ende der Mission.</small>`;
     else phase.innerHTML = `ZEIT ABGELAUFEN<small>Der Sauerstoff im Kommandomodul ist aufgebraucht.</small>`;
     if (key !== lastPhaseKey){
@@ -644,7 +646,7 @@ function renderLeitstand(){
         svg('kapsel','capsule'),
         el('div', {class:'eyebrow'}, 'Bordcomputer NOVA'),
         el('h1', {}, 'Alle Systeme wiederhergestellt'),
-        el('p', {class:'tag', style:'color:var(--muted);max-width:40em'}, 'Sauerstoff, Kühlkreislauf, Trainingsmodul, Luken-Mechanik, Wassertank, Nahrungsversorgung und Solarflügel laufen wieder. Kommandantin Steen startet die Rückkehrkapsel. Danke, Bodenstation Essen.'),
+        el('p', {class:'tag', style:'color:var(--muted);max-width:40em'}, 'Sauerstoff, Kühlkreislauf, Trainingsmodul, Luken-Mechanik, Wassertank, Luftaufbereitung und Solarflügel laufen wieder. Kommandantin Steen startet die Rückkehrkapsel. Danke, Bodenstation Essen.'),
         el('div', {class:'nova mara', style:'text-align:left;max-width:40em'}, 'Bodenstation, hier Mara Steen. Ich sehe sieben grüne Lampen. Ihr habt gemessen, gerechnet und nicht aufgegeben. Ich komme nach Hause. Ende.'),
         el('div', {class:'row'}, el('button', {class:'btn ghost', onclick:()=>renderLeitstand()}, 'Zurück zum Leitstand'))
       )
@@ -654,8 +656,8 @@ function renderLeitstand(){
 
 /* ---- Teamkonsole ---- */
 let T = null; // Teamzustand
-function loadTeam(){ T = store.get('aurora6-team') || { team:null, startAt:null, done:{}, energy:100, hints:{}, attempts:0, open:null }; }
-function saveTeam(){ store.set('aurora6-team', T); }
+function loadTeam(){ T = store.get('aurora6v2-team') || { team:null, startAt:null, done:{}, energy:100, hints:{}, attempts:0, open:null }; }
+function saveTeam(){ store.set('aurora6v2-team', T); }
 function renderTeam(){
   stopTimers();
   app.className = 'wrap';
@@ -707,7 +709,7 @@ function renderGridView(){
       svg(m.icon,'ico'), el('div', {class:'t'}, el('div', {class:'n'}, `MODUL ${n}`), el('h3', {}, m.name), el('div', {class:'s'}, m.system)),
       el('span', {class:'st'}, isDone ? 'Frei' : (n === next ? 'Jetzt' : 'Gesperrt')));
   });
-  const newBtn = el('button', {class:'btn quiet', onclick:()=>{ if (newBtn.dataset.sure){ store.del('aurora6-team'); T = null; renderTeam(); } else { newBtn.dataset.sure='1'; newBtn.textContent='Wirklich alles löschen?'; setTimeout(()=>{ delete newBtn.dataset.sure; newBtn.textContent='Neue Mission (alles löschen)'; },4000);} }}, 'Neue Mission (alles löschen)');
+  const newBtn = el('button', {class:'btn quiet', onclick:()=>{ if (newBtn.dataset.sure){ store.del('aurora6v2-team'); T = null; renderTeam(); } else { newBtn.dataset.sure='1'; newBtn.textContent='Wirklich alles löschen?'; setTimeout(()=>{ delete newBtn.dataset.sure; newBtn.textContent='Neue Mission (alles löschen)'; },4000);} }}, 'Neue Mission (alles löschen)');
   app.replaceChildren(teamBar(),
     el('section', {class:'nova'}, el('b', {}, 'NOVA: '), `Team ${T.team}, eure Reihenfolge: ${order.map(n=>'M'+n).join(' → ')}. Geht zur Station mit der Nummer des Moduls. Dort liegen Geräte und Unterlagen. Jedes freigegebene System schickt einen Freigabecode an die Kommandantin.`),
     el('div', {class:'grid'}, ...cards),
@@ -1090,17 +1092,17 @@ function lochschablone(onRead){
   return wrap;
 }
 
-/* ---------- Widget: Flächenpuzzle (Zottenwand) ---------- */
-function zottenwand(onAllMarked){
+/* ---------- Widget: Flächenpuzzle (Filterwand) ---------- */
+function filterwand(onAllMarked){
   const wrap = el('div', {class:'widget'});
   const u = 52; // px pro Meter
   const W = 6, H0 = 2, fw = 1, fh = 4, gap = 0.4;
-  const sv = S('svg', {viewBox:`-40 -20 ${W*u+90} ${(H0+fh)*u+60}`, class:'figure', role:'img', 'aria-label':'Zottenwand'});
+  const sv = S('svg', {viewBox:`-40 -20 ${W*u+90} ${(H0+fh)*u+60}`, class:'figure', role:'img', 'aria-label':'Filterwand'});
   const regs = [];
   const mk = (x,y,w,h,label) => { const r = S('rect', {x:x*u, y:y*u, width:w*u, height:h*u, class:'reg', tabindex:0, role:'button', 'aria-label':label}); regs.push(r); return r; };
-  const top = (H0+fh); // y der Basis-Oberkante im umgedrehten Koordinatensystem: wir zeichnen Zotten oben, Basis unten
-  sv.append(mk(0, fh, W, H0, 'Grundstreifen'));
-  for (let i=0;i<4;i++){ const x = gap + i*(fw+gap); sv.append(mk(x, 0, fw, fh, `Zotte ${i+1}`)); }
+  const top = (H0+fh); // y der Basis-Oberkante im umgedrehten Koordinatensystem: Lamellen oben, Grundplatte unten
+  sv.append(mk(0, fh, W, H0, 'Grundplatte'));
+  for (let i=0;i<4;i++){ const x = gap + i*(fw+gap); sv.append(mk(x, 0, fw, fh, `Lamelle ${i+1}`)); }
   // Maße
   sv.append(S('text', {x:W*u/2, y:(fh+H0)*u+28, 'text-anchor':'middle', class:'dim'}, '6 m'));
   sv.append(S('text', {x:W*u+12, y:(fh+H0/2)*u+5, class:'dim'}, '2 m'));
@@ -1109,8 +1111,8 @@ function zottenwand(onAllMarked){
   sv.append(S('line', {x1:(gap)*u, x2:(gap+fw)*u, y1:-2, y2:-2, stroke:'#FF9A3D', 'stroke-width':2}));
   let on = 0;
   regs.forEach(r => { const t = () => { if (r.classList.contains('on')) return; r.classList.add('on'); on++; sfx.click(); if (on === regs.length) onAllMarked(); }; r.addEventListener('click', t); r.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); t(); } }); });
-  wrap.append(el('div', {class:'w-title'}, 'Zottenwand · Tippt jedes Rechteck an, in das sich die Figur zerlegen lässt'), sv,
-    el('p', {class:'muted', style:'font-size:.95rem;text-align:center'}, 'Unten der Grundstreifen der Darmwand, oben vier Zotten. Alle Maße in Metern (Modell).'));
+  wrap.append(el('div', {class:'w-title'}, 'Filterwand · Tippt jedes Rechteck an, in das sich die Figur zerlegen lässt'), sv,
+    el('p', {class:'muted', style:'font-size:.95rem;text-align:center'}, 'Unten die Grundplatte, darauf vier Filterlamellen. Alle Maße in Metern.'));
   return wrap;
 }
 
@@ -1426,19 +1428,19 @@ const MODULES = [
     ], {calc:'u = 2 · <b>1,2 m</b> + 2 · <b>0,8 m</b> = ? &nbsp;&nbsp;|&nbsp;&nbsp; A = <b>1,2 m · 0,8 m</b> = ?', tipp2:'2 · 1,2 = 2,4 und 2 · 0,8 = 1,6. Zusammen? Für A: 12 · 8 = 96, dann zwei Nachkommastellen.'})
   ]
 },
-/* ---------- 6 Nahrungsversorgung ---------- */
+/* ---------- 6 Luftaufbereitung ---------- */
 {
-  name:'Nahrungsversorgung', short:'Nahrung', system:'Versorgung · Verdauung und Darmzotten', icon:'verdauung', code:'28 m²',
-  story:'Die Nahrungsversorgung ist nach dem Vorbild meines Verdauungssystems gebaut. NOVA prüft zuerst, ob ihr den Weg der Nahrung kennt. Dann will er wissen, wie viel Fläche die Zotten im Darm zum Aufnehmen der Nährstoffe liefern. Mein Logbuch enthält einen Tipp, aber nur mit der Lochschablone.',
-  vorOrt:'Torso-Modell aus der Sammlung: Verdauungsorgane herausnehmen und auf die Kopie „Weg der Nahrung“ legen. Kopie „Zottenwand“ mit allen Maßen.',
-  hints:['Weg der Nahrung: Mund, Speiseröhre, Magen, Dünndarm, Dickdarm, Enddarm. Der Dünndarm kommt vor dem Dickdarm.',
+  name:'Luftaufbereitung', short:'Luftfilter', system:'Lebenserhaltung · Weg der Atemluft und Luftfilter', icon:'luft', code:'28 m²',
+  story:'Die Luftaufbereitung arbeitet wie eure Nase: Sie reinigt die Luft, wärmt sie an und feuchtet sie an. NOVA prüft zuerst, ob ihr den Weg der Atemluft kennt. Dann will er wissen, wie groß die Filterwand mit ihren vier Lamellen ist. Mein Logbuch enthält einen Tipp, aber nur mit der Lochschablone.',
+  vorOrt:'Kopie „Weg der Atemluft“ mit dem Bild der Atmungsorgane. Am Torso-Modell könnt ihr Luftröhre, Bronchien und Lungenflügel anschauen. Kopie „Filterwand“ mit allen Maßen.',
+  hints:['Weg der Atemluft: Die Luft kommt durch die Nase herein und landet am Ende in den Lungenbläschen. Die Luftröhre kommt vor den Bronchien.',
          'Lochschablone: Schiebt sie Stück für Stück nach rechts. Bei der richtigen Stellung erscheinen in den Löchern Wörter. Lest Zeile für Zeile.',
-         'Zottenwand: Grundstreifen 6 m · 2 m = 12 m². Jede Zotte 1 m · 4 m = 4 m². Vier Zotten dazu.'],
-  merke:'Der Weg der Nahrung: Mund, Speiseröhre, Magen, Dünndarm, Dickdarm, Enddarm. Im Dünndarm nehmen Millionen Darmzotten die Nährstoffe auf. Die Zotten vergrößern die Oberfläche stark, so wie die Lungenbläschen in der Lunge. Mathe: Zusammengesetzte Flächen zerlegt man in Rechtecke und addiert die Teilflächen.',
+         'Filterwand: Grundplatte 6 m · 2 m = 12 m². Jede Lamelle 1 m · 4 m = 4 m². Vier Lamellen dazu.'],
+  merke:'Der Weg der Atemluft: Nase, Luftröhre, Bronchien, kleinere Äste der Bronchien, Lungenbläschen. In der Nase wird die Luft gereinigt, angewärmt und angefeuchtet. Mathe: Zusammengesetzte Flächen zerlegt man in Rechtecke und addiert die Teilflächen.',
   steps:[
-    custom('Weg der Nahrung ordnen', (box, api) => {
-      box.append(el('p', {class:'q'}, 'Nehmt die Verdauungsorgane aus dem Torso-Modell und legt sie auf die nummerierten Felder der Kopie. Bringt dann die Liste hier in die richtige Reihenfolge (▲ ▼) und prüft.'));
-      const correct = ['Mund','Speiseröhre','Magen','Dünndarm','Dickdarm','Enddarm'];
+    custom('Weg der Atemluft ordnen', (box, api) => {
+      box.append(el('p', {class:'q'}, 'Schaut euch das Bild auf der Kopie „Weg der Atemluft“ an. In welcher Reihenfolge strömt die Luft beim Einatmen durch den Körper? Bringt die Liste hier in die richtige Reihenfolge (▲ ▼) und prüft.'));
+      const correct = ['Nase','Luftröhre','Bronchien','kleinere Äste der Bronchien','Lungenbläschen'];
       let order = shuffle(correct); while (order.join() === correct.join()) order = shuffle(correct);
       const list = el('div', {class:'sortlist'});
       const fb = fbEl();
@@ -1449,8 +1451,8 @@ const MODULES = [
       const check = () => {
         const items = [...list.children]; let ok = true;
         items.forEach((it,i)=>{ const good = order[i] === correct[i]; it.classList.toggle('ok', good); it.classList.toggle('bad', !good); if (!good) ok = false; });
-        if (ok){ setFb(fb,'good','Richtig. Die Nahrung wandert vom Mund bis zum Enddarm.'); list.querySelectorAll('button').forEach(b=>b.disabled=true); api.done('Mund → Speiseröhre → Magen → Dünndarm → Dickdarm → Enddarm'); }
-        else { setFb(fb,'bad','Rot markierte Organe sitzen noch an der falschen Stelle.'); api.fail(); }
+        if (ok){ setFb(fb,'good','Richtig. Die Luft strömt von der Nase bis in die Lungenbläschen.'); list.querySelectorAll('button').forEach(b=>b.disabled=true); api.done('Nase → Luftröhre → Bronchien → kleinere Äste → Lungenbläschen'); }
+        else { setFb(fb,'bad','Rot markierte Stationen sitzen noch an der falschen Stelle.'); api.fail(); }
       };
       box.append(list, el('div', {class:'row'}, el('button', {class:'btn', onclick:check}, 'Prüfen')), fb);
     }),
@@ -1458,14 +1460,14 @@ const MODULES = [
       box.append(el('p', {class:'q'}, 'Maras Logbuch sieht aus wie Buchstabensalat. Schiebt die Lochschablone, bis in den Löchern Wörter zu lesen sind.'));
       box.append(lochschablone(()=>api.done('Tipp gelesen: Zerlege die Figur in Rechtecke')));
     }),
-    custom('Zottenwand zerlegen', (box, api) => {
-      box.append(el('p', {class:'q'}, 'Die Innenwand des Darms im Modell: unten der glatte Grundstreifen, oben vier Zotten. Zerlegt die Figur in Rechtecke, indem ihr jedes Rechteck antippt.'));
-      box.append(zottenwand(()=>{ sfx.ok(); window.A6.toast('Alle fünf Rechtecke markiert. Jetzt rechnen.'); }));
-      num('', 'Berechnet die Teilflächen und die ganze Zottenwand.', [
-        {label:'Grundstreifen (6 m · 2 m)', unit:'m²', answer:12, id:'m6_g'},
-        {label:'Eine Zotte (1 m · 4 m)', unit:'m²', answer:4, id:'m6_z'},
-        {label:'Ganze Zottenwand', unit:'m²', answer:28, id:'m6_ges'}
-      ], {calc:'A = 6 · 2 + 4 · (1 · 4) = ?', tipp:'Ohne Zotten hätte die glatte Wand nur 12 m². Mit Zotten ist viel mehr Fläche da, um Nährstoffe aufzunehmen.', tipp2:'12 + 4 + 4 + 4 + 4 = ?', good:'Richtig. 28 m² statt 12 m²: Die Zotten vergrößern die Oberfläche auf mehr als das Doppelte.'}).render(box, api);
+    custom('Filterwand zerlegen', (box, api) => {
+      box.append(el('p', {class:'q'}, 'Die Filterwand der Luftaufbereitung: unten die Grundplatte, darauf vier Filterlamellen. Zerlegt die Figur in Rechtecke, indem ihr jedes Rechteck antippt.'));
+      box.append(filterwand(()=>{ sfx.ok(); window.A6.toast('Alle fünf Rechtecke markiert. Jetzt rechnen.'); }));
+      num('', 'Berechnet die Teilflächen und die ganze Filterwand.', [
+        {label:'Grundplatte (6 m · 2 m)', unit:'m²', answer:12, id:'m6_g'},
+        {label:'Eine Lamelle (1 m · 4 m)', unit:'m²', answer:4, id:'m6_z'},
+        {label:'Ganze Filterwand', unit:'m²', answer:28, id:'m6_ges'}
+      ], {calc:'A = 6 · 2 + 4 · (1 · 4) = ?', tipp:'Ohne Lamellen hätte der Filter nur 12 m². Mit den Lamellen ist viel mehr Filterfläche da, um die Luft zu reinigen.', tipp2:'12 + 4 + 4 + 4 + 4 = ?', good:'Richtig. 28 m² statt 12 m²: Mit den Lamellen ist die Filterfläche mehr als doppelt so groß.'}).render(box, api);
     })
   ]
 },
@@ -1506,5 +1508,3 @@ window.MODULES = MODULES;
 window.A6.boot();
 })();
 </script>
-</body>
-</html>
