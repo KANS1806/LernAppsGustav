@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Geschenkpapier-Rechner</title>
+<link rel="stylesheet" href="../fonts/atkinson-hyperlegible.css">
+<link rel="stylesheet" href="../fonts/lexend.css">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<style>
+/* Geschenkpapier-Rechner: Oberflächeninhalt. Gleiche Familie wie die Apps aus Reihe 2. */
+:root{
+  --paper:#F6F8FC; --grid:rgba(43,79,168,.085); --surface:#FFFFFF; --line:#D3DBEA;
+  --ink:#1B2540; --muted:#56627C; --accent:#2B4FA8; --accent-ink:#FFFFFF; --accent-soft:#E5EBFA;
+  --est:#6B3FA0; --est-soft:#EFE7F8; --fa:#0A7C91; --fb:#C25E0C; --gridline:rgba(43,79,168,.28); --comma:#D2233A;
+  --good:#22814F; --good-soft:#DDF3E7; --warn:#9A6600; --warn-soft:#FFF1CC; --help:#B4462E; --help-soft:#FBE3DC;
+  --scrim:rgba(12,18,34,.5);
+  --font-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121826; --grid:rgba(150,175,255,.07); --surface:#1A2234; --line:#2E3A55;
+    --ink:#E7ECF6; --muted:#9CA8C1; --accent:#88A6FF; --accent-ink:#0E1424; --accent-soft:#222E4E;
+    --est:#C9A6F5; --est-soft:#33274A; --fa:#4FC7DC; --fb:#FFA45E; --gridline:rgba(150,175,255,.25); --comma:#FF6B7D;
+    --good:#5BCB8F; --good-soft:#173A2A; --warn:#F2C14E; --warn-soft:#3B3116; --help:#FF8F74; --help-soft:#432421;
+    --scrim:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121826; --grid:rgba(150,175,255,.07); --surface:#1A2234; --line:#2E3A55;
+  --ink:#E7ECF6; --muted:#9CA8C1; --accent:#88A6FF; --accent-ink:#0E1424; --accent-soft:#222E4E;
+  --est:#C9A6F5; --est-soft:#33274A; --fa:#4FC7DC; --fb:#FFA45E; --gridline:rgba(150,175,255,.25); --comma:#FF6B7D;
+  --good:#5BCB8F; --good-soft:#173A2A; --warn:#F2C14E; --warn-soft:#3B3116; --help:#FF8F74; --help-soft:#432421;
+  --scrim:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink); font-family:var(--font-body); font-size:18px; line-height:1.45;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{
+  max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:14px;
+  padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+button{font:inherit; color:inherit}
+
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.top h1{font-family:var(--font-display); font-weight:700; font-size:clamp(1.5rem,4.5vw,2rem); margin:0; letter-spacing:-.01em; text-wrap:balance}
+.top h1 .ap{color:var(--est)}
+.top p{margin:0; color:var(--muted)}
+.tipbtn{border:2px solid var(--accent); background:var(--surface); color:var(--accent); border-radius:999px; padding:10px 18px; min-height:48px; font-family:var(--font-display); font-weight:600; cursor:pointer}
+.tipbtn:hover{background:var(--accent-soft)}
+
+.stufen{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.stufen button{text-align:left; padding:10px 12px; border:2px solid var(--line); background:var(--surface); border-radius:12px; cursor:pointer; display:flex; flex-direction:column; gap:1px; min-height:68px}
+.stufen button:hover{border-color:var(--accent)}
+.stufen button[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.lvl{font-size:.8rem; letter-spacing:.2em; color:var(--accent)}
+.stufen b{font-family:var(--font-display); font-weight:600}
+.stufen small{color:var(--muted); font-size:.82rem; line-height:1.25}
+
+.progress{display:flex; gap:6px; align-items:center}
+.pd{flex:1; height:9px; border-radius:5px; background:var(--line)}
+.pd.cur{background:var(--accent)}
+.pd.good{background:var(--good)} .pd.ok{background:var(--warn)} .pd.help{background:var(--help)}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:20px}
+.eyebrow{font-family:var(--font-display); font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.story{margin:8px 0 0; font-size:1.12rem; max-width:60ch}
+.term{font-weight:700; font-size:clamp(2.1rem,8vw,3.2rem); line-height:1.15; margin:6px 0 0; font-variant-numeric:tabular-nums; display:flex; flex-wrap:wrap; align-items:baseline; gap:.28em}
+.term.small{font-size:clamp(1.6rem,6vw,2.3rem)}
+.op,.q{color:var(--muted); font-weight:400}
+.res{color:var(--accent)}
+.claim{color:var(--muted)}
+.claim.bad{text-decoration:line-through; text-decoration-color:var(--help); text-decoration-thickness:4px}
+.cm{color:var(--comma)}
+.ap{color:var(--est); font-weight:700}
+.estline{display:inline-block; font-size:1.12rem; padding:8px 12px; background:var(--est-soft); border-radius:10px; font-variant-numeric:tabular-nums}
+.estline b{color:var(--est)}
+
+.steps{margin-top:14px; border-top:2px dashed var(--line)}
+.step{display:grid; grid-template-columns:38px minmax(0,1fr); gap:12px; padding:16px 0; border-bottom:2px dashed var(--line)}
+.step:last-child{border-bottom:0; padding-bottom:0}
+.sn{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-family:var(--font-display); font-weight:700; background:var(--accent-soft); color:var(--accent)}
+.step.is-done .sn{background:var(--good-soft); color:var(--good)}
+.step.is-todo{opacity:.5}
+.step h2{font-family:var(--font-display); font-size:1.08rem; font-weight:600; margin:5px 0 8px}
+.step p{margin:0}
+.hint{color:var(--muted); font-size:.95rem; margin-top:4px!important}
+
+.ask{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+.ask:last-child{margin-bottom:0}
+.ask .num{font-weight:700; font-size:1.25rem}
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{min-width:64px; height:58px; padding:0 14px; border-radius:12px; border:2px solid var(--line); background:var(--surface); font-weight:700; font-size:1.4rem; cursor:pointer; font-variant-numeric:tabular-nums}
+.chip.wide{font-size:1.2rem}
+.chip.word{font-family:var(--font-display); font-weight:600; font-size:1.05rem}
+.chip:hover:not(:disabled){border-color:var(--accent)}
+.chip:disabled{cursor:default}
+.chip:disabled:not(.right){opacity:.4}
+.chip.right{background:var(--good-soft); border-color:var(--good); color:var(--good)}
+.chip.wrong{background:var(--help-soft); border-color:var(--help); color:var(--help)}
+.sum{display:inline-block; font-size:1.12rem; padding:8px 12px; background:var(--accent-soft); border-radius:10px; font-variant-numeric:tabular-nums}
+
+.tiles{display:flex; align-items:stretch; margin:10px 0 6px; overflow-x:auto; padding:2px 2px 4px}
+.tile{flex:none; position:relative; width:clamp(34px,9vw,60px); height:clamp(60px,13vw,78px); display:grid; place-items:center; font-weight:700; font-size:clamp(2rem,6vw,2.8rem); line-height:1; background:var(--surface); border:2px solid var(--line); border-radius:10px; font-variant-numeric:tabular-nums}
+.gap{flex:none; position:relative; width:clamp(18px,5vw,38px); border:0; padding:0; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center}
+.gap::after{content:""; position:absolute; left:50%; top:20%; bottom:20%; border-left:3px dotted var(--line); transform:translateX(-1px)}
+.gap:hover::after,.gap:focus-visible::after{border-color:var(--accent)}
+.gap.on::after{display:none}
+.gap.static{width:5px; cursor:default}
+.gap.static.on{width:clamp(20px,4.5vw,28px)}
+.gap.static::after{display:none}
+.comma{font-weight:700; font-size:clamp(2.6rem,7.5vw,3.4rem); line-height:1; color:var(--comma); transform:translateY(.3em); animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(.3em) scale(.4); opacity:0}to{transform:translateY(.3em) scale(1); opacity:1}}
+.live{font-size:1rem; color:var(--muted)} .live b{color:var(--ink)}
+
+.tools{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center}
+.btn{font-family:var(--font-display); font-weight:600; font-size:1rem; padding:12px 18px; min-height:50px; border-radius:12px; border:2px solid var(--line); background:var(--surface); cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.4; cursor:default}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); margin-left:auto}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+
+.fb{margin-top:12px; padding:10px 14px; border-radius:10px; font-size:1rem}
+.fb b{font-family:var(--font-display); font-weight:600}
+.fb.bad{background:var(--help-soft)} .fb.info{background:var(--warn-soft)} .fb.good{background:var(--good-soft)}
+
+.donebox{margin-top:16px; padding:16px; border-radius:12px; background:var(--good-soft); display:flex; flex-direction:column; gap:10px}
+.donebox.ok{background:var(--warn-soft)} .donebox.help{background:var(--help-soft)}
+.donebox .big{font-family:var(--font-display); font-weight:600; font-size:1.15rem; margin:0}
+.donebox p{margin:0}
+.path{font-size:1.1rem; font-variant-numeric:tabular-nums}
+.path .arr{color:var(--muted); padding:0 .15em}
+.donebox .btn.primary{align-self:flex-end}
+
+.inrow{display:flex; align-items:center; gap:10px; flex-wrap:nowrap; max-width:400px}
+.display{font-weight:700; font-size:2.3rem; min-height:76px; min-width:0; flex:1 1 auto; border:2px solid var(--line); border-radius:12px; padding:8px 18px; display:flex; align-items:center; background:var(--paper); font-variant-numeric:tabular-nums; overflow-x:auto}
+.display .ph{font-size:1.1rem; font-weight:400; color:var(--muted)}
+.unit{font-weight:700; font-size:1.6rem; color:var(--muted)}
+.pre{font-weight:700; font-size:2rem; color:var(--est)}
+.keys{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-width:340px; margin-top:10px}
+.key{height:62px; border-radius:12px; border:2px solid var(--line); background:var(--surface); font-weight:700; font-size:1.6rem; cursor:pointer}
+.key:hover{border-color:var(--accent)}
+.key:active{background:var(--accent-soft)}
+.key.ck{color:var(--comma); font-size:2.2rem; line-height:.6}
+.key.del{font-size:1.05rem; font-family:var(--font-display); font-weight:600}
+
+.summary h2{font-family:var(--font-display); font-size:clamp(1.5rem,5vw,2rem); margin:4px 0 6px; text-wrap:balance}
+.stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0}
+.stat{border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:2px}
+.stat b{font-family:var(--font-display); font-size:1.9rem; line-height:1.1}
+.stat span{font-size:.92rem}
+.stat.good{background:var(--good-soft)} .stat.good b{color:var(--good)}
+.stat.ok{background:var(--warn-soft)} .stat.ok b{color:var(--warn)}
+.stat.help{background:var(--help-soft)} .stat.help b{color:var(--help)}
+.summary .tools .btn.primary{margin-left:0}
+
+.sheet[hidden]{display:none!important}
+.sheet{position:fixed; inset:0; z-index:30; background:var(--scrim); display:flex; align-items:flex-end; justify-content:center}
+.sheet-in{background:var(--surface); width:100%; max-width:780px; max-height:86vh; overflow:auto; border-radius:18px 18px 0 0; padding:20px;
+  padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px)); padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet-head{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px}
+.sheet-head h2{font-family:var(--font-display); margin:0; font-size:1.3rem}
+.tipgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px}
+.tipcard{border:2px solid var(--line); border-radius:12px; padding:12px 14px}
+.tipcard.focus{border-color:var(--accent); background:var(--accent-soft)}
+.tipcard h3{font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 4px}
+.tipcard p{margin:0; font-size:.98rem}
+.tipcard .ex{margin-top:6px; font-weight:700; font-variant-numeric:tabular-nums}
+
+
+.credit{margin-top:18px; text-align:center; font-size:.85rem; color:var(--muted)}
+
+@media (max-width:520px){
+  .stufen small{display:none}
+  .stats{grid-template-columns:1fr}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+}
+
+
+/* ---------- Reihe 3: Körper, Netze, Würfel ---------- */
+.fig{display:flex; justify-content:center; margin:10px 0 4px}
+.fig svg{width:100%; max-width:440px; height:auto; overflow:visible}
+.fig svg.sm{max-width:380px}
+.fig svg.lg{max-width:560px}
+.fig .edge{stroke:var(--ink); stroke-width:2.4; fill:none; stroke-linejoin:round; stroke-linecap:round}
+.fig .hid{stroke:var(--ink); stroke-width:1.4; fill:none; stroke-dasharray:6 5}
+.fig .f1{fill:#E3EAF8} .fig .f2{fill:#C9D6F2} .fig .f3{fill:#AFC1EA}
+.fig .hl1{fill:#F6C9A8} .fig .hl2{fill:#F2B488} .fig .hl3{fill:#E9A06C}
+.fig .pab{fill:#F6C9A8} .fig .pac{fill:#BFE0C6} .fig .pbc{fill:#C8D4F2}
+.fig .dim{font-family:var(--font-display); font-weight:600; font-size:17px; fill:var(--accent)}
+.fig .dimq{font-family:var(--font-display); font-weight:700; font-size:19px; fill:var(--comma)}
+.fig .gl{stroke:rgba(43,79,168,.35); stroke-width:1}
+.fig .cellf{stroke:var(--ink); stroke-width:2.4}
+.fig .ucube{stroke:var(--ink); stroke-width:1.2; stroke-linejoin:round}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .fig .f1{fill:#2A3656} :root:not([data-theme="light"]) .fig .f2{fill:#34436B} :root:not([data-theme="light"]) .fig .f3{fill:#3E4F7E}
+  :root:not([data-theme="light"]) .fig .pab{fill:#6B4A33} :root:not([data-theme="light"]) .fig .pac{fill:#2F5B3C} :root:not([data-theme="light"]) .fig .pbc{fill:#34436B}
+  :root:not([data-theme="light"]) .fig .hl1{fill:#7A5236} :root:not([data-theme="light"]) .fig .hl2{fill:#6B472F} :root:not([data-theme="light"]) .fig .hl3{fill:#5E3E29}}
+
+/* Netz zum Antippen */
+.netsel rect.cellb2{cursor:pointer; fill:#E3EAF8; stroke:var(--ink); stroke-width:2.4}
+.netsel rect.cellb2:hover{fill:var(--accent-soft)}
+.netsel rect.mark{fill:#F6C9A8}
+.netsel rect.pick-right{fill:var(--good-soft); stroke:var(--good)}
+.netsel rect.pick-wrong{fill:var(--help-soft); stroke:var(--help)}
+
+/* Rechenschema */
+.rs{width:100%; max-width:560px; border-collapse:collapse; margin:8px 0; font-variant-numeric:tabular-nums}
+.rs th,.rs td{border:2px solid var(--line); padding:6px 8px; text-align:left}
+.rs th{background:var(--accent-soft); font-family:var(--font-display); font-weight:600; font-size:.95rem}
+.rs td.v{font-weight:700}
+.rs tr.cur td{background:var(--warn-soft)}
+.rs .sw{display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px; border:1px solid var(--ink)}
+
+/* 3D-Falten */
+.stage{position:relative; height:310px; margin:8px auto 0; max-width:520px; perspective:1100px; perspective-origin:50% 30%; overflow:visible; touch-action:pan-y}
+.scene{position:absolute; left:50%; top:62%; transform-style:preserve-3d}
+.face{position:absolute; transform-style:preserve-3d; box-sizing:border-box; border:2px solid #1B2540; background:rgba(201,214,242,.92); backface-visibility:visible}
+.face.root{background:rgba(246,201,168,.95)}
+.face.bad{background:rgba(224,74,58,.75)!important}
+.foldbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px}
+.foldbar input[type=range]{flex:1; min-width:160px; accent-color:var(--accent); height:32px}
+
+/* Stellenwerttafel Volumen */
+.swt3{border-collapse:collapse; margin:10px auto 4px; font-variant-numeric:tabular-nums; background:var(--surface)}
+.swt3 th,.swt3 td{border:1px dashed var(--line); text-align:center; min-width:30px; padding:4px 2px}
+.swt3 th.u{border:2px solid var(--ink); font-family:var(--font-display); font-weight:600}
+.swt3 th.s{font-size:.8rem; color:var(--muted); border-bottom:2px solid var(--ink)}
+.swt3 td{font-weight:700; font-size:1.5rem; height:44px}
+.swt3 .ub{border-left:2px solid var(--ink)}
+.swt3 .last{border-right:2px solid var(--ink)}
+.swt3 tr:last-child td{border-bottom:2px solid var(--ink)}
+.swt3 td.ein{background:var(--est-soft)}
+.swt3 td .cma{position:static; font-size:1.3rem}
+.swtwrap{overflow-x:auto}
+
+.fig .col{display:flex; flex-direction:column; align-items:center; width:100%; gap:6px}
+.fig .duo{display:flex; gap:10px; justify-content:center; align-items:center; width:100%}
+.fig .duo svg{width:48%; max-width:48%}
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Geschenkpapier<span class="ap">-</span>Rechner</h1>
+      <p>Der Oberflächeninhalt von Würfel und Quader</p>
+    </div>
+    <button class="tipbtn" type="button" data-action="tips" id="tipbtn">Tippkarten</button>
+  </header>
+
+  <nav class="stufen" aria-label="Stufe wählen">
+    <button type="button" id="st1" data-action="stufe" data-s="1" aria-pressed="true"><span class="lvl">●○○</span><b>Stufe 1</b><small>Netze auf Kästchenpapier, Würfel</small></button>
+    <button type="button" id="st2" data-action="stufe" data-s="2" aria-pressed="false"><span class="lvl">●●○</span><b>Stufe 2</b><small>Quader mit Rechenschema, auch mit Komma</small></button>
+    <button type="button" id="st3" data-action="stufe" data-s="3" aria-pressed="false"><span class="lvl">●●●</span><b>Stufe 3</b><small>Sachaufgaben: Kiste, Zimmer, Kosten</small></button>
+  </nav>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <main id="app"></main>
+  <footer class="credit">Erstellt mit KI von Christoph Kansy</footer>
+</div>
+
+<div class="sheet" id="tips" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="tipsTitle">
+    <div class="sheet-head">
+      <h2 id="tipsTitle">Tippkarten</h2>
+      <button class="btn" type="button" data-action="tipsclose" id="tipsclose">Schließen</button>
+    </div>
+    <div class="tipgrid">
+      <div class="tipcard" data-tip="1"><h3>1 · Kästchen zählen</h3><p>1 Kästchen = 1 cm². Ein Quadrat mit 3 Reihen zu je 3 Kästchen hat 3 · 3 = 9 Kästchen.</p><p class="ex">Oberfläche = alle Flächen des Netzes zusammen</p></div>
+      <div class="tipcard" data-tip="2"><h3>2 · Würfel</h3><p>Ein Würfel hat 6 gleich große Quadrate.<br>Eine Fläche: a · a<br>Oberfläche: O = 6 · a · a</p><p class="ex">a = 3 cm: O = 6 · 9 cm² = 54 cm²</p></div>
+      <div class="tipcard" data-tip="3"><h3>3 · Quader – Rechenschema</h3><p>Es gibt 3 verschiedene Rechtecke. Jedes gibt es zweimal.<br>oben/unten: a · b<br>vorne/hinten: a · c<br>links/rechts: b · c<br>Jede Zeile · 2, dann alles addieren.</p><p class="ex">5 cm, 3 cm, 2 cm: 2 · 15 + 2 · 10 + 2 · 6 = 62 cm²</p></div>
+      <div class="tipcard" data-tip="4"><h3>4 · Sachaufgaben</h3><p>Mach eine Skizze. Welche Flächen werden wirklich gebraucht? Ohne Deckel: nur 5 Flächen. Nur Wände: ohne Boden und Decke. Alle Längen in die gleiche Einheit!</p><p class="ex">Oberfläche hat Flächeneinheiten: cm², m²</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+/* Gemeinsamer Kern der Apps zu Reihe 3 (Oberfläche und Volumen). Jede Aufgabe besteht aus Schritten:
+   chips (Antwort antippen), input (Zahl eintippen), tap (Feld in einer Abbildung antippen). */
+const N = 8;
+const NB = ' ';
+const S = { stufe:1, tasks:[], idx:0, results:[], finished:false, justDone:false };
+const $app = document.getElementById('app'), $prog = document.getElementById('progress'), $tips = document.getElementById('tips');
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ for(let k=a.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [a[k],a[j]]=[a[j],a[k]]; } return a; }
+function r6(x){ return Math.round(x*1e6)/1e6; }
+function grp(s){ if(s.length<4) return s; let o=''; for(let k=0;k<s.length;k++){ if(k>0 && (s.length-k)%3===0) o+=NB; o+=s[k]; } return o; }
+function fmt(x){ x=r6(x); let s=x.toFixed(6).replace(/0+$/,'').replace(/\.$/,''); const p=s.split('.'); return grp(p[0])+(p[1]?','+p[1]:''); }
+function cm(s){ return String(s).replace(/(\d),(\d)/g,'$1<span class="cm">,</span>$2'); }
+function F(x,u){ return cm(fmt(x))+(u?' '+u:''); }
+function nbsp(h){ return h.replace(/([·:=]) (\d)/g,'$1 $2').replace(/(\d) (mm³|cm³|dm³|m³|mm²|cm²|dm²|m²|mm|cm|dm|m|km|ml|l|hl|€|Würfel|Kästchen|Flächen|Dosen|Schichten)(?![a-zäöüß²³])/g,'$1 $2'); }
+function eqn(a,b){ return Math.abs(a-b) < 1e-7*Math.max(1,Math.abs(b)); }
+
+/* ---------- Aufgaben-Bausteine ---------- */
+function task(o){ return Object.assign({errors:0, revealed:false, si:0, msg:null, input:'', stepErr:0, tip:0, step:'run'}, o); }
+function chips(q, opts, ans, extra){ return Object.assign({t:'chips', q:q, opts:opts.map(o=>typeof o==='object'?o:{v:String(o), label:String(o)}), ans:String(ans), wrong:[]}, extra||{}); }
+function inp(q, ans, unit, extra){ return Object.assign({t:'input', q:q, ans:ans, unit:unit||''}, extra||{}); }
+function tap(q, ans, extra){ return Object.assign({t:'tap', q:q, ans:String(ans), wrong:[]}, extra||{}); }
+
+/* ---------- Darstellung ---------- */
+function msgHtml(t){ return t.msg ? '<div class="fb '+t.msg.kind+'" role="status">'+t.msg.text+'</div>' : ''; }
+function sn(s,n){ return '<div class="sn" aria-hidden="true">'+(s==='done'?'✓':n)+'</div>'; }
+function keypad(){
+  return '<div class="keys">'+['7','8','9','4','5','6','1','2','3'].map(k=>'<button type="button" class="key" data-action="key" data-k="'+k+'">'+k+'</button>').join('')+
+    '<button type="button" class="key ck" data-action="key" data-k="," aria-label="Komma">,</button><button type="button" class="key" data-action="key" data-k="0">0</button>'+
+    '<button type="button" class="key del" data-action="key" data-k="del" aria-label="Löschen">⌫ Löschen</button></div>';
+}
+function inputBlock(t,st){
+  return '<div class="inrow">'+(st.pre?'<span class="pre">'+st.pre+'</span>':'')+'<div class="display" aria-live="polite" aria-label="Deine Antwort">'+(t.input?cm(grp(t.input.split(',')[0])+(t.input.includes(',')?','+t.input.split(',')[1]:'')):'<span class="ph">Antwort</span>')+'</div>'+(st.unit?'<span class="unit">'+st.unit+'</span>':'')+'</div>'+
+    keypad()+'<div class="tools" style="max-width:340px"><button type="button" class="btn primary" data-action="check" id="checkbtn">Prüfen</button></div>';
+}
+function chipsBlock(t,st,active){
+  return '<div class="chips">'+st.opts.map(o=>{
+    let c='chip'+(st.cls?' '+st.cls:'');
+    const done = !active;
+    if(done && o.v===st.ans) c+=' right';
+    else if(st.wrong.includes(o.v)) c+=' wrong';
+    return '<button type="button" class="'+c+'" data-action="chip" data-v="'+o.v+'"'+(active && !st.wrong.includes(o.v)?'':' disabled')+'>'+o.label+'</button>';
+  }).join('')+'</div>';
+}
+function stepDone(st){
+  if(st.show) return st.show;
+  if(st.t==='input') return '<p class="sum">'+(st.pre?st.pre+' ':'')+'<b>'+F(st.ans,st.unit)+'</b></p>';
+  if(st.t==='chips'){ const o=st.opts.find(o=>o.v===st.ans); return chipsBlock(null,st,false); }
+  return '';
+}
+function render(){
+  for(let s=1;s<=3;s++) document.getElementById('st'+s).setAttribute('aria-pressed', String(S.stufe===s));
+  let p='';
+  for(let k=0;k<N;k++){ const r=S.results[k]; p+='<span class="pd'+(r?' '+r:(k===S.idx && !S.finished?' cur':''))+'"></span>'; }
+  $prog.innerHTML=p;
+  if(S.finished){ renderSummary(); return; }
+  const t=S.tasks[S.idx];
+  let h='<div class="card"><span class="eyebrow">Aufgabe '+(S.idx+1)+' von '+N+' · '+t.eyebrow+'</span>';
+  if(t.story) h+='<p class="story">'+t.story+'</p>';
+  if(t.fig) h+='<div class="fig">'+(typeof t.fig==='function'?t.fig(t):t.fig)+'</div>';
+  h+='<div class="steps">';
+  t.steps.forEach((st,i)=>{
+    const state = (t.step==='done' || i<t.si) ? 'done' : (i===t.si ? 'active' : 'todo');
+    h+='<section class="step is-'+state+'">'+sn(state,i+1)+'<div><h2>'+st.q+'</h2>';
+    if(state==='active'){
+      if(st.hint) h+='<p class="hint">'+st.hint+'</p>';
+      if(st.t==='chips') h+=chipsBlock(t,st,true);
+      else if(st.t==='input') h+=inputBlock(t,st);
+      else if(st.t==='tap') h+='<p class="hint">'+(st.tapHint||'Tippe in der Abbildung oben.')+'</p>';
+      h+=msgHtml(t);
+    } else if(state==='done'){
+      h+=stepDone(st);
+      if(st.note) h+='<div class="fb info">'+st.note+'</div>';
+    }
+    h+='</div></section>';
+  });
+  h+='</div>';
+  if(t.step==='done') h+=doneBox(t);
+  h+='</div>';
+  $app.innerHTML=nbsp(h);
+  if(APP.after) APP.after(t);
+  if(S.justDone){ S.justDone=false; const box=document.querySelector('.donebox'); if(box && box.scrollIntoView) box.scrollIntoView({block:'nearest', behavior: RM()?'auto':'smooth'}); }
+}
+function doneBox(t){
+  const cat=S.results[S.idx];
+  const praise = cat==='good' ? 'Super! Alles sofort richtig.' : (cat==='ok' ? 'Richtig! Du hast deinen Fehler selbst verbessert.' : 'Schau dir die Lösung genau an. Die nächste schaffst du!');
+  const last=S.idx===N-1;
+  return '<div class="donebox '+cat+'"><p class="big">'+praise+'</p>'+(t.expl?'<p class="path">'+t.expl+'</p>':'')+(t.extra?t.extra:'')+
+    '<button type="button" class="btn primary" data-action="next" id="nextbtn">'+(last?'Zur Auswertung':'Nächste Aufgabe')+' →</button></div>';
+}
+function renderSummary(){
+  const c={good:0,ok:0,help:0}; S.results.forEach(r=>{ c[r]++; });
+  const strong=c.good>=6;
+  let advice;
+  if(S.stufe<3) advice = strong ? 'Stark! Mach weiter mit Stufe '+(S.stufe+1)+'.' : 'Übe Stufe '+S.stufe+' noch einmal. Die Tippkarten helfen dir.';
+  else advice = strong ? APP.proText : 'Übe Stufe 3 noch einmal. Die Tippkarten helfen dir.';
+  let h='<div class="card summary"><span class="eyebrow">Auswertung</span><h2>Stufe '+S.stufe+' geschafft!</h2><p>'+advice+'</p>'+
+    '<div class="stats"><div class="stat good"><b>'+c.good+'</b><span>sofort richtig</span></div>'+
+    '<div class="stat ok"><b>'+c.ok+'</b><span>nach Verbessern richtig</span></div>'+
+    '<div class="stat help"><b>'+c.help+'</b><span>mit Lösung</span></div></div>'+
+    '<p class="hint">Zeige dieses Ergebnis deiner Lehrkraft. Schreibe in dein Heft: Stufe '+S.stufe+': '+c.good+' von 8 sofort richtig.</p><div class="tools">';
+  if(S.stufe<3) h+='<button type="button" class="btn primary" data-action="stufe" data-s="'+(S.stufe+1)+'" id="nextstufe">Weiter mit Stufe '+(S.stufe+1)+'</button>';
+  h+='<button type="button" class="btn'+(S.stufe===3?' primary':'')+'" data-action="again" id="againbtn">Noch einmal Stufe '+S.stufe+'</button></div></div>';
+  $app.innerHTML=h;
+}
+
+/* ---------- Logik ---------- */
+function newRound(){ S.tasks=APP.generate(S.stufe).slice(0,N); S.idx=0; S.results=[]; S.finished=false; S.justDone=false; render(); }
+function finish(t){ t.step='done'; S.results[S.idx] = t.revealed ? 'help' : (t.errors===0 ? 'good' : 'ok'); S.justDone=true; }
+function advance(t){ t.si++; t.stepErr=0; t.input=''; t.msg=null; if(t.si>=t.steps.length) finish(t); }
+function reveal(t,st,why){ t.revealed=true; st.note='<b>So ist es richtig:</b> '+(st.sol||(st.t==='input'?(st.pre?st.pre+' ':'')+F(st.ans,st.unit):(st.opts?st.opts.find(o=>o.v===st.ans).label:'')))+(why?'<br>'+why:''); advance(t); }
+function onChoice(t,st,v){
+  if(v===st.ans){ advance(t); return; }
+  if(st.soft && st.soft[v]){ t.msg={kind:'info', text:st.soft[v]}; return; }
+  t.errors++; t.stepErr++; st.wrong.push(v);
+  let fb = st.fb && st.fb[v] ? st.fb[v] : (st.fbDefault || '<b>Noch nicht.</b> Schau noch einmal genau hin.');
+  if(st.tipOn) t.tip=st.tipOn;
+  const left = st.t==='chips' ? st.opts.length - st.wrong.length : 99;
+  if(t.stepErr>=2 || left<=1){ reveal(t,st,(st.fb && st.fb[v]) ? st.fb[v] : ''); return; }
+  t.msg={kind:'bad', text:fb};
+}
+function parseIn(s){ return Number(s.replace(',','.')); }
+function onCheck(t){
+  const st=t.steps[t.si]; const s=t.input;
+  if(!s){ t.msg={kind:'info', text:'Tippe zuerst deine Antwort ein.'}; return; }
+  if(s.endsWith(',')||s.startsWith(',')){ t.msg={kind:'info', text:'Prüfe das Komma in deiner Antwort.'}; return; }
+  const x=parseIn(s);
+  if(eqn(x,st.ans)){ advance(t); return; }
+  t.errors++; t.stepErr++;
+  let d = st.diag ? st.diag(x) : null;
+  if(st.tipOn) t.tip=st.tipOn;
+  if(t.stepErr>=2){ reveal(t,st,d||''); return; }
+  t.msg={kind:'bad', text: d || '<b>Noch nicht.</b> Rechne noch einmal nach.'};
+}
+function press(t,k){
+  let s=t.input;
+  if(k==='del') s=s.slice(0,-1);
+  else if(k===','){ if(!s.includes(',') && s.length<10) s+=(s?',':'0,'); }
+  else if(s.length<10){ if(s==='0') s=k; else s+=k; }
+  t.input=s; t.msg=null;
+}
+function next(){ if(S.idx>=N-1) S.finished=true; else S.idx++; render(); window.scrollTo({top:0, behavior: RM()?'auto':'smooth'}); }
+function curStep(){ if(S.finished) return null; const t=S.tasks[S.idx]; return t.step==='done' ? null : t.steps[t.si]; }
+
+/* ---------- Tippkarten ---------- */
+function tipFocus(){ if(S.finished) return 0; const t=S.tasks[S.idx]; if(t.tip) return t.tip; const st=curStep(); return (st && st.tip) || t.tipDefault || 1; }
+function toggleTips(open){
+  $tips.hidden=!open;
+  if(open){ const f=tipFocus(); $tips.querySelectorAll('.tipcard').forEach(c=>c.classList.toggle('focus', Number(c.dataset.tip)===f)); document.getElementById('tipsclose').focus(); }
+  else document.getElementById('tipbtn').focus();
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click', function(e){
+  if(e.target===$tips){ toggleTips(false); return; }
+  const el=e.target.closest('[data-action]'); if(!el || el.disabled) return;
+  const a=el.dataset.action;
+  if(a==='tips'){ toggleTips(true); return; }
+  if(a==='tipsclose'){ toggleTips(false); return; }
+  if(a==='stufe'){ S.stufe=Number(el.dataset.s); newRound(); window.scrollTo({top:0}); return; }
+  if(a==='again'){ newRound(); window.scrollTo({top:0}); return; }
+  if(S.finished) return;
+  const t=S.tasks[S.idx];
+  if(a==='next'){ next(); return; }
+  if(APP.action && APP.action(a,el,t)) return;
+  const st=curStep(); if(!st) return;
+  if(a==='chip' && st.t==='chips') onChoice(t,st,el.dataset.v);
+  else if(a==='tap' && st.t==='tap') onChoice(t,st,el.dataset.v);
+  else if(a==='key' && st.t==='input') press(t,el.dataset.k);
+  else if(a==='check' && st.t==='input') onCheck(t);
+  else return;
+  render();
+});
+document.addEventListener('keydown', function(e){
+  if(!$tips.hidden){ if(e.key==='Escape') toggleTips(false); return; }
+  if(S.finished) return;
+  const t=S.tasks[S.idx], st=curStep();
+  if(st && st.t==='input'){
+    if(/^[0-9]$/.test(e.key)){ press(t,e.key); render(); e.preventDefault(); }
+    else if(e.key===','||e.key==='.'){ press(t,','); render(); e.preventDefault(); }
+    else if(e.key==='Backspace'){ press(t,'del'); render(); e.preventDefault(); }
+    else if(e.key==='Enter'){ onCheck(t); render(); e.preventDefault(); }
+  } else if(t.step==='done' && e.key==='Enter' && !(e.target instanceof HTMLButtonElement)){ next(); e.preventDefault(); }
+});
+
+/* ---------- Schrägbilder (SVG) ---------- */
+const K3=0.5, C45=Math.SQRT1_2;
+function proj(x,y,z,s){ return [x*s + y*s*K3*C45, -(z*s + y*s*K3*C45)]; }
+function pts(arr){ return arr.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '); }
+function box3(x0,y0,z0,a,b,c,s,o){ // Quader als SVG-Gruppe; o: {cls:[front,top,side], hidden:true, lw}
+  o=o||{}; const cls=o.cls||['f1','f2','f3'];
+  const P=(dx,dy,dz)=>proj(x0+dx*a,y0+dy*b,z0+dz*c,s);
+  const A=P(0,0,0),B=P(1,0,0),C=P(1,1,0),D=P(0,1,0),E=P(0,0,1),Fp=P(1,0,1),G=P(1,1,1),H=P(0,1,1);
+  let h='';
+  h+='<polygon class="'+cls[0]+'" points="'+pts([A,B,Fp,E])+'"/>';
+  h+='<polygon class="'+cls[1]+'" points="'+pts([E,Fp,G,H])+'"/>';
+  h+='<polygon class="'+cls[2]+'" points="'+pts([B,C,G,Fp])+'"/>';
+  if(o.hidden!==false) h+='<polyline class="hid" points="'+pts([A,D,C])+'"/><line class="hid" x1="'+D[0]+'" y1="'+D[1]+'" x2="'+H[0]+'" y2="'+H[1]+'"/>';
+  const ec=o.ucube?'ucube':'edge';
+  h+='<polygon class="'+ec+'" style="fill:none" points="'+pts([A,B,Fp,E])+'"/><polyline class="'+ec+'" style="fill:none" points="'+pts([E,H,G,Fp])+'"/><polyline class="'+ec+'" style="fill:none" points="'+pts([B,C,G])+'"/>';
+  return {svg:h, V:{A,B,C,D,E,F:Fp,G,H}};
+}
+function svgWrap(inner, bb, cls){ // bb=[minx,miny,maxx,maxy]
+  const pad=34; const w=bb[2]-bb[0]+2*pad, h=bb[3]-bb[1]+2*pad;
+  return '<svg class="'+(cls||'')+'" viewBox="'+(bb[0]-pad).toFixed(0)+' '+(bb[1]-pad).toFixed(0)+' '+w.toFixed(0)+' '+h.toFixed(0)+'" role="img" aria-hidden="true">'+inner+'</svg>';
+}
+function bbox(points){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; points.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}); return [x0,y0,x1,y1]; }
+function txt(x,y,s,cls,anchor){ s=String(s).replace(/<span class="cm">/g,'<tspan style="fill:var(--comma)">').replace(/<\/span>/g,'</tspan>'); return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="'+(cls||'dim')+'" text-anchor="'+(anchor||'middle')+'" dominant-baseline="middle">'+s+'</text>'; }
+/* Quader mit Maßen (Länge a, Breite b nach hinten, Höhe c). Zeichengröße so, dass das größte Maß ~ 220 px wird. */
+function quaderSvg(a,b,c,la,lb,lc,opts){
+  opts=opts||{};
+  const m=Math.max(a,b*0.5,c); const s=(opts.px||210)/m;
+  const q=box3(0,0,0,a,b,c,s,opts);
+  const V=q.V; let h=q.svg;
+  if(la!==null) h+=txt((V.A[0]+V.B[0])/2, V.A[1]+20, la, la==='?'?'dimq':'dim');
+  if(lb!==null) h+=txt((V.B[0]+V.C[0])/2+12, (V.B[1]+V.C[1])/2+8, lb, lb==='?'?'dimq':'dim','start');
+  if(lc!==null) h+=txt(V.A[0]-10, (V.A[1]+V.E[1])/2, lc, lc==='?'?'dimq':'dim','end');
+  const bb=bbox(Object.values(V)); bb[0]-=(lc===null?0:52); bb[2]+=(lb===null?0:52); bb[3]+=(la===null?0:22);
+  return svgWrap(h,bb,opts.size||'');
+}
+/* Quader aus Einheitswürfeln; highlight: oberste Schicht farbig; layers: Anzahl sichtbarer Schichten */
+function stackSvg(a,b,c,opts){
+  opts=opts||{}; const nl=opts.layers||c; const s=opts.px?opts.px:Math.min(56, 300/Math.max(a+b*0.36,nl+b*0.36));
+  let h='';
+  for(let z=0;z<nl;z++) for(let y=b-1;y>=0;y--) for(let x=0;x<a;x++){
+    const hl = opts.top && z===nl-1;
+    h+=box3(x,y,z,1,1,1,s,{cls:hl?['hl1','hl2','hl3']:['f1','f2','f3'], hidden:false, ucube:true}).svg;
+  }
+  const corners=[proj(0,0,0,s),proj(a,0,0,s),proj(a,b,nl,s),proj(0,b,nl,s),proj(0,0,nl,s),proj(a,b,0,s)];
+  return svgWrap(h,bbox(corners),'sm');
+}
+/* Quadernetz (Kreuz): Mittelspalte hinten–unten–vorne–oben, links/rechts neben „unten“. u = px pro cm.
+   opts: grid, colors, labels {a,b,c} (Text oder null), q: 'a'|'b'|'c' mit Fragezeichen */
+function netQuader(a,b,c,opts){
+  opts=opts||{}; const u=opts.u || Math.min(34, 300/(2*b+2*c), 380/(a+2*c));
+  const X=v=>v*u, x0=c;
+  const R=[[x0,-c,a,c,'pac'],[x0,0,a,b,'pab'],[x0,b,a,c,'pac'],[x0,b+c,a,b,'pab'],[0,0,c,b,'pbc'],[x0+a,0,c,b,'pbc']];
+  let h='';
+  if(opts.grid){
+    for(let x=-1;x<=a+2*c+1;x++) h+='<line class="gl" x1="'+X(x)+'" y1="'+X(-c-1)+'" x2="'+X(x)+'" y2="'+X(2*b+c+1)+'"/>';
+    for(let y=-c-1;y<=2*b+c+1;y++) h+='<line class="gl" x1="'+X(-1)+'" y1="'+X(y)+'" x2="'+X(a+2*c+1)+'" y2="'+X(y)+'"/>';
+  }
+  R.forEach(r=>{ h+='<rect class="cellf '+(opts.colors===false?'f1':r[4])+'" x="'+X(r[0])+'" y="'+X(r[1])+'" width="'+X(r[2])+'" height="'+X(r[3])+'"/>'; });
+  const L=opts.labels||{};
+  const lab=(k,x,y,anc)=>{ if(L[k]===null||L[k]===undefined) return ''; const s=opts.q===k?'?':L[k]; return txt(x,y,s,opts.q===k?'dimq':'dim',anc); };
+  h+=lab('a',X(x0+a/2),X(-c)-14);
+  h+=lab('b',X(0)-10,X(b/2),'end');
+  h+=lab('c',X(c/2),X(b)+18);
+  if(opts.q){ // markierte Kante rot
+    let ln;
+    if(opts.q==='a') ln=[X(x0),X(-c),X(x0+a),X(-c)];
+    else if(opts.q==='b') ln=[X(0),X(0),X(0),X(b)];
+    else ln=[X(0),X(b),X(c),X(b)];
+    h+='<line x1="'+ln[0]+'" y1="'+ln[1]+'" x2="'+ln[2]+'" y2="'+ln[3]+'" style="stroke:var(--comma);stroke-width:5;stroke-linecap:round"/>';
+  }
+  return svgWrap(h,[X(-1)-20,X(-c)-20,X(a+2*c),X(2*b+c)],opts.size||'');
+}
+/* Würfelnetz aus Zellen [[r,c],…]; opts: mark (Index orange), tap (Zellen antippbar), right, wrong[] */
+function netCells(cells,opts){
+  opts=opts||{}; const rows=Math.max(...cells.map(p=>p[0]))+1, cols=Math.max(...cells.map(p=>p[1]))+1;
+  const u=Math.min(64, 330/Math.max(cols,3), 250/Math.max(rows,2));
+  let h='';
+  cells.forEach((p,i)=>{
+    let cls = opts.tap ? 'cellb2' : 'cellf f1';
+    if(opts.mark===i) cls+=' mark';
+    if(String(opts.right)===String(i)) cls+=' pick-right';
+    if(opts.wrong && opts.wrong.includes(String(i))) cls+=' pick-wrong';
+    h+='<rect class="'+cls+'" x="'+(p[1]*u)+'" y="'+(p[0]*u)+'" width="'+u+'" height="'+u+'"'+(opts.tap && opts.mark!==i && String(opts.right)!==String(i)?' data-action="tap" data-v="'+i+'" role="button" aria-label="Fläche '+(i+1)+'"':'')+(opts.mark===i?' style="fill:#F6C9A8"':'')+'/>';
+  });
+  return '<svg class="netsel sm" viewBox="-6 -6 '+(cols*u+12)+' '+(rows*u+12)+'" role="img" aria-hidden="'+(opts.tap?'false':'true')+'">'+h+'</svg>';
+}
+
+/* ---------- Geschenkpapier-Rechner (Oberflächeninhalt) ---------- */
+const PN={ab:['oben und unten','pab'], ac:['vorne und hinten','pac'], bc:['links und rechts','pbc']};
+function rsTable(t,a,b,c,u,s0){
+  const rows=[['ab',a,b],['ac',a,c],['bc',b,c]];
+  let h='<table class="rs"><thead><tr><th>Flächen</th><th>Rechnung</th><th>wie oft?</th><th>Inhalt</th></tr></thead><tbody>';
+  rows.forEach((r,k)=>{
+    const done = t.step==='done' || t.si>s0+k, cur = t.step!=='done' && t.si===s0+k;
+    const A=r[1]*r[2];
+    h+='<tr'+(cur?' class="cur"':'')+'><td><span class="sw" style="background:'+({ab:'#F6C9A8',ac:'#BFE0C6',bc:'#C8D4F2'}[r[0]])+'"></span>'+PN[r[0]][0]+'</td>'+
+      '<td>'+F(r[1])+' · '+F(r[2])+(done?' = <b>'+F(A,u+'²')+'</b>':' = ?')+'</td><td>· 2</td><td class="v">'+(done?F(2*A,u+'²'):'')+'</td></tr>';
+  });
+  const all = t.step==='done' || t.si>s0+3;
+  h+='<tr><td colspan="3"><b>Oberflächeninhalt O</b></td><td class="v">'+(all?F(2*(a*b+a*c+b*c),u+'²'):'')+'</td></tr></tbody></table>';
+  return h;
+}
+function oDiag(a,b,c,u){ const O=2*(a*b+a*c+b*c); return x=>{
+  if(eqn(x,a*b+a*c+b*c)) return '<b>Fast!</b> Jede Fläche gibt es zweimal. Rechne die Summe · 2.';
+  if(eqn(x,a*b*c)) return '<b>Achtung:</b> a · b · c ist das Volumen. Gesucht ist die Fläche aller sechs Flächen.';
+  if(eqn(x,O/2+a*b)||eqn(x,O/2+a*c)||eqn(x,O/2+b*c)) return '<b>Noch nicht.</b> Hast du wirklich alle drei Zeilen verdoppelt?';
+  return null; }; }
+function cubeDiag(a){ return x=>{
+  if(eqn(x,4*a*a)) return '<b>Noch nicht.</b> Ein Würfel hat 6 Flächen, nicht 4.';
+  if(eqn(x,a*a*a)) return '<b>Achtung:</b> a · a · a ist das Volumen. Für die Oberfläche: 6 · a · a.';
+  if(eqn(x,6*a)) return '<b>Noch nicht.</b> Eine Fläche ist ein Quadrat: a · a. Dann · 6.';
+  if(eqn(x,a*a)) return '<b>Fast.</b> Das ist erst eine Fläche. Der Würfel hat 6 davon.';
+  return null; }; }
+
+function gridCubeTask(a){
+  const cells=[[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]];
+  const u=Math.min(26, 300/(4*a)); let h='';
+  const W=4*a, H=3*a;
+  for(let x=-1;x<=W+1;x++) h+='<line class="gl" x1="'+x*u+'" y1="'+(-u)+'" x2="'+x*u+'" y2="'+(H+1)*u+'"/>';
+  for(let y=-1;y<=H+1;y++) h+='<line class="gl" x1="'+(-u)+'" y1="'+y*u+'" x2="'+(W+1)*u+'" y2="'+y*u+'"/>';
+  cells.forEach(p=>{ h+='<rect class="cellf f1" style="fill-opacity:.7" x="'+p[1]*a*u+'" y="'+p[0]*a*u+'" width="'+a*u+'" height="'+a*u+'"/>'; });
+  const fig=svgWrap(h,[-u,-u,(W+1)*u,(H+1)*u],'sm');
+  return task({eyebrow:'Würfelnetz auf Kästchenpapier', story:'Das ist das Netz eines Würfels. 1 Kästchen = 1 cm².', fig:fig, tipDefault:1,
+    steps:[inp('Wie viele Kästchen hat eine Fläche?',a*a,'Kästchen',{hint:'Zähle die Kästchen in einem Quadrat. Oder rechne: Reihen · Kästchen pro Reihe.'}),
+      chips('Wie viele Flächen hat das Netz?',[4,6,8,12],6,{fb:{'4':'<b>Noch nicht.</b> Zähle alle Quadrate im Netz.','8':'<b>Noch nicht.</b> 8 ist die Anzahl der Ecken.','12':'<b>Noch nicht.</b> 12 ist die Anzahl der Kanten.'}}),
+      inp('Wie groß ist der Oberflächeninhalt O?',6*a*a,'cm²',{pre:'O =', diag:cubeDiag(a), tip:2})],
+    expl:'O = 6 · '+(a*a)+' cm² = <b>'+F(6*a*a,'cm²')+'</b>'});
+}
+function cubeTask(a){
+  return task({eyebrow:'Würfel', story:'Ein Würfel hat die Kantenlänge a = '+F(a,'cm')+'.', fig:quaderSvg(2,2,2,F(a,'cm'),F(a,'cm'),F(a,'cm'),{px:150,size:'sm'}), tipDefault:2,
+    steps:[inp('Flächeninhalt <b>einer</b> Fläche: a · a',a*a,'cm²',{diag:x=>eqn(x,2*a)?'<b>Noch nicht.</b> a · a, nicht a + a.':(eqn(x,4*a)?'<b>Achtung:</b> 4 · a ist der Umfang eines Quadrats.':null)}),
+      inp('Oberflächeninhalt: O = 6 · a · a',6*a*a,'cm²',{pre:'O =', diag:cubeDiag(a), tip:2})],
+    expl:'O = 6 · '+F(a)+' · '+F(a)+' = 6 · '+F(a*a)+' = <b>'+F(6*a*a,'cm²')+'</b>'});
+}
+function quaderTask(a,b,c,u,grid){
+  const fig = grid ? netQuader(a,b,c,{grid:true,labels:{a:null,b:null,c:null},u:24,size:'sm'}) : quaderSvg(a,b,c,F(a,u),F(b,u),F(c,u),{px:200,size:'sm',cls:['pac','pab','pbc']});
+  const t=task({eyebrow:grid?'Quadernetz auf Kästchenpapier':'Quader', story: grid ? 'Das ist das Netz eines Quaders. 1 Kästchen = 1 cm². Gleiche Farbe = gleich große Flächen.' :
+      'Ein Quader ist '+F(a,u)+' lang, '+F(b,u)+' breit und '+F(c,u)+' hoch.', tipDefault:3,
+    steps:[inp('Fläche <b>oben</b> (= unten): '+(grid?'Länge · Breite':F(a)+' · '+F(b)),a*b,u+'²',{tip:3}),
+      inp('Fläche <b>vorne</b> (= hinten): '+(grid?'Länge · Höhe':F(a)+' · '+F(c)),a*c,u+'²',{tip:3}),
+      inp('Fläche <b>rechts</b> (= links): '+(grid?'Breite · Höhe':F(b)+' · '+F(c)),b*c,u+'²',{tip:3}),
+      inp('Oberflächeninhalt O: alle sechs Flächen zusammen',2*(a*b+a*c+b*c),u+'²',{pre:'O =', diag:oDiag(a,b,c,u), tip:3})],
+    expl:'O = 2 · '+F(a*b)+' + 2 · '+F(a*c)+' + 2 · '+F(b*c)+' = '+F(2*a*b)+' + '+F(2*a*c)+' + '+F(2*b*c)+' = <b>'+F(2*(a*b+a*c+b*c),u+'²')+'</b>'});
+  t.fig=(tt)=>'<div class="col">'+fig+rsTable(tt,a,b,c,u,0)+'</div>';
+  return t;
+}
+
+/* ---------- Sachaufgaben Stufe 3 ---------- */
+function sach(story,ans,unit,expl,o){ return task(Object.assign({eyebrow:'Sachaufgabe', story:story, tipDefault:4,
+  steps:[inp('Rechne im Heft. Tippe das Ergebnis ein.',ans,unit,{hint:'Skizze – Rechnung – Antwort. Welche Flächen brauchst du?', diag:o&&o.diag, tip:4})], expl:expl},o||{})); }
+const SACH=[
+  function(){ const c=pick([[50,30,20],[40,30,20],[60,40,20],[40,20,10]]); const [a,b,h]=c; const O=a*b+2*a*h+2*b*h;
+    return sach('Eine Holzkiste ist oben offen (ohne Deckel). Sie ist '+a+' cm lang, '+b+' cm breit und '+h+' cm hoch. Sie wird außen angemalt. Wie viel Fläche wird angemalt?',O,'cm²',
+      'Ohne Deckel: nur 5 Flächen. '+a+' · '+b+' + 2 · '+a+' · '+h+' + 2 · '+b+' · '+h+' = '+F(a*b)+' + '+F(2*a*h)+' + '+F(2*b*h)+' = <b>'+F(O,'cm²')+'</b>',
+      {fig:quaderSvg(a,b,h,a+' cm',b+' cm',h+' cm',{px:200,size:'sm'}), diag:x=>eqn(x,2*(a*b+a*h+b*h))?'<b>Fast.</b> Die Kiste hat keinen Deckel – eine Fläche fällt weg.':null}); },
+  function(){ const a=pick([2,3,4,5,6,10]); const O=6*a*a;
+    return sach('Ein Würfel hat den Oberflächeninhalt O = '+F(O,'cm²')+'. Wie lang ist eine Kante?',a,'cm','Eine Fläche: '+F(O)+' : 6 = '+F(a*a)+' cm². '+F(a*a)+' = '+a+' · '+a+' → a = <b>'+a+' cm</b>',
+      {diag:x=>eqn(x,a*a)?'<b>Fast.</b> '+F(a*a)+' cm² ist eine Fläche. Welche Zahl · sich selbst ergibt '+F(a*a)+'?':(eqn(x,O/4)?'<b>Noch nicht.</b> Der Würfel hat 6 Flächen.':null)}); },
+  function(){ const a=pick([1,2]); const p=pick([3,4,5]); const O=6*a*a;
+    return sach('Eine Kiste ist ein Würfel mit '+a+' m Kantenlänge. Alle Flächen werden angemalt. Farbe für 1 m² kostet '+p+' €. Wie viel kostet die Farbe?',O*p,'€',
+      'O = 6 · '+a+' · '+a+' = '+O+' m² → '+O+' · '+p+' € = <b>'+F(O*p,'€')+'</b>',{diag:x=>eqn(x,a*a*p)?'<b>Noch nicht.</b> Es werden alle 6 Flächen angemalt.':(eqn(x,O)?'<b>Fast.</b> Das ist die Fläche. Was kostet die Farbe?':null)}); },
+  function(){ const c=pick([[5,4,3],[6,4,3],[5,3,3],[4,4,3]]); const [l,w,h]=c; const A=2*(l*h+w*h);
+    return sach('Ein Zimmer ist '+l+' m lang, '+w+' m breit und '+h+' m hoch. Nur die vier Wände werden gestrichen (nicht Boden und Decke). Wie groß ist die Fläche?',A,'m²',
+      'Zwei Wände '+l+' · '+h+', zwei Wände '+w+' · '+h+': 2 · '+(l*h)+' + 2 · '+(w*h)+' = <b>'+A+' m²</b>',{diag:x=>eqn(x,2*(l*w+l*h+w*h))?'<b>Fast.</b> Boden und Decke werden nicht gestrichen.':null}); },
+  function(){ const a=pick([2,3]); const O=2*(2*a*a+2*a*a+a*a);
+    return sach('Zwei Würfel mit '+a+' cm Kantenlänge werden zu einem Quader zusammengeklebt. Wie groß ist der Oberflächeninhalt des Quaders?',O,'cm²',
+      'Der Quader ist '+(2*a)+' cm lang, '+a+' cm breit, '+a+' cm hoch: 2 · '+(2*a*a)+' + 2 · '+(2*a*a)+' + 2 · '+(a*a)+' = <b>'+O+' cm²</b>. (Zwei Würfel einzeln: '+(12*a*a)+' cm² – zwei Flächen sind jetzt innen.)',
+      {fig:quaderSvg(2*a,a,a,(2*a)+' cm',a+' cm',a+' cm',{px:200,size:'sm'}), diag:x=>eqn(x,12*a*a)?'<b>Noch nicht.</b> Beim Kleben liegen zwei Flächen innen. Die zählen nicht mehr mit.':null}); },
+  function(){ const n=pick([12,24]); const a=pick([4,5]); const O=6*a*a;
+    return sach('Für einen Adventskalender beklebt Mia '+n+' Würfel-Schachteln ganz mit Papier. Jede Schachtel hat '+a+' cm Kantenlänge. Wie viel Papier braucht sie insgesamt?',n*O,'cm²',
+      'Eine Schachtel: 6 · '+a+' · '+a+' = '+O+' cm². '+n+' Schachteln: '+n+' · '+O+' = <b>'+F(n*O,'cm²')+'</b>',{diag:x=>eqn(x,O)?'<b>Fast.</b> Das ist eine Schachtel. Es sind '+n+'.':null}); },
+  function(){ const [l,w,h]=pick([[1,0.5,0.2],[1,0.4,0.3],[0.8,0.5,0.2]]); const L=Math.round(l*100),W=Math.round(w*100),H=Math.round(h*100); const O=2*(L*W+L*H+W*H);
+    return sach('Ein Paket ist '+F(l,'m')+' lang, '+F(W,'cm')+' breit und '+F(H,'cm')+' hoch. Wie groß ist seine Oberfläche in cm²?',O,'cm²',
+      F(l,'m')+' = '+L+' cm. O = 2 · '+F(L*W)+' + 2 · '+F(L*H)+' + 2 · '+F(W*H)+' = <b>'+F(O,'cm²')+'</b>',{diag:x=>eqn(x,2*(l*W+l*H+W*H))?'<b>Achtung:</b> Rechne zuerst alle Längen in cm um!':null}); },
+  function(){ const a=4; const Ow=96, Oq=2*(8*4+8*2+4*2);
+    return task({eyebrow:'Vergleichen', story:'Würfel A hat 4 cm Kantenlänge. Quader B ist 8 cm lang, 4 cm breit und 2 cm hoch. Beide haben das gleiche Volumen.', tipDefault:4,
+      fig:'<div class="duo">'+quaderSvg(4,4,4,'A: 4 cm',null,null,{px:100,size:'sm'})+quaderSvg(8,4,2,'B: 8 cm','4 cm','2 cm',{px:200,size:'sm'})+'</div>',
+      steps:[inp('Oberflächeninhalt von Würfel A',Ow,'cm²',{pre:'O =',diag:cubeDiag(4)}),inp('Oberflächeninhalt von Quader B',Oq,'cm²',{pre:'O =',diag:oDiag(8,4,2,'cm')}),
+        chips('Wer braucht mehr Geschenkpapier?',[{v:'A',label:'Würfel A'},{v:'B',label:'Quader B'},{v:'g',label:'gleich viel'}],'B',{cls:'word'})],
+      expl:'A: 6 · 16 = 96 cm². B: 2 · 32 + 2 · 16 + 2 · 8 = 112 cm². Quader B braucht mehr Papier – obwohl beide gleich viel fassen.'}); }
+];
+
+const APP={
+  proText:'Du bist Geschenkpapier-Profi! Schaffst du in einer neuen Runde alle 8 sofort richtig?',
+  generate(stufe){
+    if(stufe===1){
+      const g=shuffle([1,2,3]).slice(0,2).map(gridCubeTask);
+      const c=shuffle([2,3,4,5,6,7,8,10]).slice(0,3).map(cubeTask);
+      const q=shuffle([[3,2,1],[4,2,1],[3,3,1],[4,3,2],[3,2,2],[5,2,1]]).slice(0,3).map(d=>quaderTask(d[0],d[1],d[2],'cm',true));
+      return g.concat(shuffle(c.concat(q)));
+    }
+    if(stufe===2){
+      const ints=shuffle([[4,3,2],[5,3,2],[6,5,2],[10,4,3],[6,4,3],[8,5,2],[7,4,2]]).slice(0,3).map(d=>quaderTask(d[0],d[1],d[2],'cm',false));
+      const dec=shuffle([[2.5,4,2],[3,2,1.5],[6,2.5,2],[4,1.5,2],[5,4,0.5]]).slice(0,3).map(d=>quaderTask(d[0],d[1],d[2],'cm',false));
+      const cub=shuffle([1.5,2.5,0.5,20]).slice(0,2).map(cubeTask);
+      return shuffle(ints.concat(dec).concat(cub));
+    }
+    return shuffle(SACH.map(f=>f())).slice(0,8);
+  }
+};
+
+window.__APP = { S:S, APP:APP, render:render, newRound:newRound };
+newRound();
+})();
+</script>
+</body>
+</html>
