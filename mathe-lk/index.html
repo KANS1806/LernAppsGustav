@@ -170,20 +170,18 @@ const REIHEN = [
     ]
   },
   {
-    nr: 2, titel: "Steckbriefaufgaben", stufe: "Q1", stunden: "15 Stunden", checklistePunkte: 19,
-    video: {titel: "Steckbriefaufgaben – die Reihe in zehn Minuten", dauer: "11:46", datei: "mathe-lk-steckbriefaufgaben",
+    nr: 2, titel: "Steckbriefaufgaben", stufe: "Q1", stunden: "12 Stunden", checklistePunkte: 13,
+    video: {titel: "Steckbriefaufgaben – die Reihe in zehn Minuten", dauer: "9:36", datei: "mathe-lk-steckbriefaufgaben",
       kapitel: [
         {zeit: "0:00", titel: "1 · Vom Steckbrief zum Gleichungssystem", bsp: "Pumptrack-Welle (Std. 1)", checkliste: [1, 2, 4]},
-        {zeit: "1:28", titel: "2 · Geschickt ansetzen", bsp: "Brückenbogen (Std. 2)", checkliste: [2, 3, 4]},
-        {zeit: "2:34", titel: "3 · Der Gauß-Algorithmus", bsp: "Parabel durch A(1 | 2), B(2 | 3), C(−1 | 6) (Std. 3–4)", checkliste: [5, 6, 7]},
-        {zeit: "3:36", titel: "4 · Was die Stufenform verrät", bsp: "die drei „merkwürdigen“ Ausgaben (Std. 3 und 6)", checkliste: [9]},
-        {zeit: "4:56", titel: "5 · Knickfreie und ruckfreie Übergänge", bsp: "Radweg auf die Bahntrasse (Std. 7–8)", checkliste: [10, 11]},
-        {zeit: "6:23", titel: "6 · Modellieren mit realen Daten", bsp: "Meeresspiegel (Std. 9)", checkliste: [12]},
-        {zeit: "7:18", titel: "7 · Unterbestimmte Steckbriefe: Funktionenscharen", bsp: "Grad 3, punktsymmetrisch, durch P(1 | 2) (Std. 10)", checkliste: [13, 14]},
-        {zeit: "8:20", titel: "8 · Bedingungen mit Parameter", bsp: "Skaterrampe mit Länge L (Std. 11)", checkliste: [15]},
-        {zeit: "9:20", titel: "9 · Sinusfunktion und Sinusmodelle", bsp: "Tageslänge in Essen (Std. 12–14)", checkliste: [16, 17, 18, 19]},
-        {zeit: "10:50", titel: "Typische Fehler", bsp: "sechs Fehler aus der ganzen Reihe", checkliste: [8]},
-        {zeit: "11:18", titel: "Das kannst du jetzt", bsp: "die Checkliste in fünf Zeilen", checkliste: []}
+        {zeit: "1:30", titel: "2 · Geschickt ansetzen", bsp: "Brückenbogen (Std. 2)", checkliste: [2, 3, 4]},
+        {zeit: "2:36", titel: "3 · Der Gauß-Algorithmus", bsp: "Parabel durch A(1 | 2), B(2 | 3), C(−1 | 6) (Std. 3–4)", checkliste: [5, 6]},
+        {zeit: "3:42", titel: "4 · Was die Stufenform verrät", bsp: "die drei „merkwürdigen“ Ausgaben (Std. 3 und 6)", checkliste: [8]},
+        {zeit: "5:03", titel: "5 · Knickfreie und ruckfreie Übergänge", bsp: "Radweg auf die Bahntrasse (Std. 7–8)", checkliste: [9, 10]},
+        {zeit: "6:34", titel: "6 · Unterbestimmte Steckbriefe: Funktionenscharen", bsp: "Grad 3, punktsymmetrisch, durch P(1 | 2) (Std. 9–10)", checkliste: [11, 12]},
+        {zeit: "7:35", titel: "7 · Bedingungen mit Parameter", bsp: "Skaterrampe mit Länge L (Std. 10–11)", checkliste: [13]},
+        {zeit: "8:39", titel: "Typische Fehler", bsp: "sechs Fehler aus der ganzen Reihe", checkliste: [7]},
+        {zeit: "9:10", titel: "Das kannst du jetzt", bsp: "die Checkliste im Überblick", checkliste: []}
       ]},
     abschnitte: [
       {titel: "Vom Steckbrief zum Gleichungssystem", apps: [
@@ -193,23 +191,25 @@ const REIHEN = [
       {titel: "Gauß-Algorithmus und Lösungsmengen", apps: [
         {stunde: 5, name: "Gauß-Werkstatt", link: "gauss-werkstatt.html",
          was: "Gauß Schritt für Schritt, Steckbriefe mit drei Unbekannten und Fehlersuche in Schülerlösungen.",
-         formate: ["Üben", "Reihenfolge", "Fehlersuche"], checkliste: [6, 7, 8, 9]}]},
-      {titel: "Modellieren im Sachkontext", apps: [
+         formate: ["Üben", "Reihenfolge", "Fehlersuche"], checkliste: [5, 6, 7, 8]},
+        {stunde: 6, name: "Lernpfad Lösungsmengen", link: "lernpfad-loesungsmengen.html",
+         was: "Was die Stufenform verrät: genau eine, keine oder unendlich viele Lösungen – Schritt für Schritt mit Hilfen.",
+         formate: ["Lernpfad", "Üben"], checkliste: [8]}]},
+      {titel: "Knickfreie und ruckfreie Übergänge", apps: [
+        {stunde: 7, name: "Lernpfad knickfrei", link: "lernpfad-knickfrei.html",
+         was: "Knickfreie Übergänge Schritt für Schritt: Bedingungen, zwei Koordinatensysteme, Modell beurteilen.",
+         formate: ["Lernpfad", "Entdecken", "Üben"], checkliste: [9]},
         {stunde: 8, name: "Trassierungs-Labor", link: "trassierungs-labor.html",
          was: "Knickfreie und ruckfreie Übergänge vergleichen: f, f′ und f″ nebeneinander sehen.",
-         formate: ["Entdecken", "Üben", "Zuordnen"], checkliste: [10, 11]}]},
+         formate: ["Entdecken", "Üben", "Zuordnen"], checkliste: [9, 10]}]},
       {titel: "Steckbriefaufgaben mit Parameter", apps: [
-        {stunde: 10, name: "Scharen-Labor", link: "scharen-labor.html",
-         was: "Funktionenscharen mit dem Schieberegler erkunden, gemeinsame Punkte berechnen, ein Scharmitglied auswählen.",
-         formate: ["Entdecken", "Üben"], checkliste: [13, 14]}]},
-      {titel: "Sinusfunktion und Sinusmodelle", apps: [
-        {stunde: 13, name: "Sinusparameter", link: "sinusparameter.html",
-         was: "Wirkung von a, b, c und d entdecken, Sinusmodelle aufstellen, Blitzrunde.",
-         formate: ["Entdecken", "Üben", "Quiz"], checkliste: [18]}]},
+        {stunde: 9, name: "Scharen-Labor", link: "scharen-labor.html",
+         was: "Funktionenscharen mit dem Schieberegler erkunden, gemeinsame Punkte berechnen, ein Scharmitglied auswählen (Stunde 9 und 10).",
+         formate: ["Entdecken", "Üben"], checkliste: [11, 12]}]},
       {titel: "Klausurtraining", apps: [
-        {stunde: 15, name: "Abschluss-Quiz", link: "abschluss-quiz.html",
-         was: "Quiz zur ganzen Reihe – als Wettbewerb in der Stunde oder allein zur Klausurvorbereitung.",
-         formate: ["Quiz", "5 Runden"], checkliste: "alle"}]}
+        {stunde: 12, name: "Abschluss-Quiz", link: "abschluss-quiz.html",
+         was: "Quiz zur ganzen Reihe in vier Runden – in der Stunde oder allein zur Klausurvorbereitung.",
+         formate: ["Quiz", "4 Runden"], checkliste: "alle"}]}
     ]
   }
 ];
