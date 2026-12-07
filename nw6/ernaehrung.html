@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ernährungs-Werkstatt – Pyramide, Diagramme, Labor</title>
+<link rel="stylesheet" href="../fonts/baloo-2.css">
+<link rel="stylesheet" href="../fonts/nunito.css">
+<style>
+/* Ernährungs-Werkstatt: NW 6, Std. 20 (Pyramide), Std. 21 (Diagramme), Std. 22 (Nährstoff-Labor als Plan B). Gleiche Familie wie die anderen NW-6-Apps. */
+:root{--bg:#FBFAF7;--surface:#FFFFFF;--fg:#2B2B2B;--muted:#6B6480;--primary:#3A2560;--primary-soft:#F1ECF9;--accent:#E07B26;--accent-soft:#FDF3E8;--sand:#EFE9DC;--ok:#2E7D4F;--ok-soft:#E3F3E8;--err:#C0392B;--err-soft:#FBE7E4;--line:#C9BCE4;
+ --font-display:'Baloo 2','Nunito',system-ui,sans-serif;--font-body:'Nunito',system-ui,sans-serif;
+ --kh:#5B8FD9;--eiw:#E0533D;--fett:#F2C230;--g:#A9DB97;--gd:#2E7D4F;--y:#FCE38A;--yd:#8A6A00;--r:#F6A596;--rd:#B03A2E;--paper:#FFFFFF;--plate:#FFFFFF;--glass:#7C7396}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1B1626;--surface:#272036;--fg:#F2EEF8;--muted:#B3A9C9;--primary:#CDB9F2;--primary-soft:#342A4A;--accent:#F0A05A;--accent-soft:#3F2E22;--sand:#3A3327;--ok:#7BD3A0;--ok-soft:#1F3A2B;--err:#F08C80;--err-soft:#45231F;--line:#4D4166;--glass:#B3A9C9;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--fg);font-family:var(--font-body)}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+h1{font-family:var(--font-display);color:var(--primary);font-size:34px;line-height:1.1;margin:0}
+h2{font-family:var(--font-display);color:var(--primary);font-size:26px;line-height:1.2;margin:0 0 6px}
+h3{font-family:var(--font-display);font-size:21px;margin:0 0 6px;color:var(--primary)}
+p{margin:8px 0}
+.sub{color:var(--muted);font-size:16px;margin:4px 0 14px}
+.levels{display:flex;gap:8px;flex-wrap:wrap}
+.levels button,.tabs button{flex:1 1 120px;min-width:0;min-height:52px;border:1px solid var(--line);background:var(--surface);color:var(--primary);font:700 17px/1.1 var(--font-display);border-radius:12px;padding:8px 6px;cursor:pointer}
+.levels button[aria-current="true"],.tabs button[aria-current="true"]{background:var(--primary);color:var(--surface);border-color:var(--primary)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tabs button{font-size:16px;min-height:48px}
+.tabs button.done::after{content:" ✓"}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px;min-width:0}
+.box{border-radius:12px;padding:12px 14px;margin-top:12px}
+.box.p{background:var(--primary-soft)}.box.a{background:var(--accent-soft)}.box.s{background:var(--sand)}.box.g{background:var(--ok-soft)}
+.box b.lab{display:block;font-family:var(--font-display);color:var(--accent);font-size:16px;line-height:1.2}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:700;font-size:18px;min-height:52px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}.fb.err{background:var(--err-soft);color:var(--err)}.fb.info{background:var(--primary-soft);color:var(--fg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);font:700 18px var(--font-display);cursor:pointer;color:var(--primary);background:var(--surface);text-align:center}
+.btn.primary{background:var(--primary);color:var(--surface);border-color:var(--primary)}
+.btn.accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.small{font-size:15px;color:var(--muted)}
+.stage{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.stage>.vis{flex:1 1 380px;min-width:0}
+.stage>.io{flex:1 1 280px;min-width:0}
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:var(--font-display)}
+/* Pyramide */
+.food{display:flex;align-items:center;gap:14px;background:var(--accent-soft);border-radius:14px;padding:12px 16px;min-height:96px}
+.food .em{font-size:60px;line-height:1}
+.food .nm{font:800 26px var(--font-display);color:var(--primary)}
+.pyr .fld{cursor:pointer;stroke:#fff;stroke-width:5;transition:filter .15s}
+.pyr .fld:hover{filter:brightness(.95)}
+.pyr .fld.hit{stroke:var(--ok);stroke-width:7}
+.pyr .fld.miss{stroke:var(--err);stroke-width:7}
+.pyr text{pointer-events:none;fill:#2B2B2B;font-weight:700}
+.progress{height:12px;background:var(--primary-soft);border-radius:999px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+/* Diagramme */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:48px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:700 17px var(--font-body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--surface);border-color:var(--primary)}
+.num{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-top:12px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--primary);font:800 22px var(--font-display);cursor:pointer}
+.step input{width:84px;height:48px;font:800 22px var(--font-display);text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg)}
+.dot{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #3A2560}
+table.data{border-collapse:collapse;width:100%;margin-top:12px;font-size:17px}
+table.data th{background:var(--primary);color:var(--surface);font-family:var(--font-display);padding:8px 6px;border:1px solid var(--primary)}
+table.data td{border:1px solid var(--line);padding:8px 6px;text-align:center;background:var(--surface)}
+table.data td:first-child{text-align:left;font-weight:700}
+.charts{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.charts figure{margin:0;flex:1 1 260px;min-width:0;text-align:center}
+.charts figcaption{font:700 17px var(--font-display);color:var(--primary)}
+/* Labor */
+.tray{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tray button{flex:1 1 100px;min-width:0;min-height:96px;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;font:700 16px var(--font-body);cursor:pointer;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tray button .em{font-size:34px;line-height:1}
+.tray button.on{border-color:var(--accent);background:var(--accent-soft)}
+.tray button.done{background:var(--ok-soft);border-color:var(--ok)}
+.labvis{background:var(--sand);border-radius:12px;padding:8px;display:flex;justify-content:center}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts .btn{justify-content:flex-start;font-family:var(--font-body)}
+.opts .btn.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opts .btn.wrong{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+.res-plus{color:var(--ok);font-weight:800}.res-minus{color:var(--err);font-weight:800}
+.scroll{overflow-x:auto}
+footer{margin-top:22px;text-align:center}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.drop{animation:drop .5s ease-in}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <h1>Ernährungs-Werkstatt</h1>
+  <p class="sub">NW 6 · Stunden 20 bis 22 · Pyramide, Diagramme und Nährstoff-Labor</p>
+  <nav class="levels" aria-label="Teile">
+   <button data-part="pyramide">1 Pyramide</button>
+   <button data-part="diagramme">2 Diagramme</button>
+   <button data-part="labor">3 Labor</button>
+  </nav>
+ </header>
+
+ <!-- ============ TEIL 1 PYRAMIDE ============ -->
+ <section class="card" id="pyramide">
+  <h2>Teil 1: Die Ernährungspyramide</h2>
+  <p>Wohin gehört das Lebensmittel? Tippe auf das richtige Feld der Pyramide.</p>
+  <div class="stage">
+   <div class="vis"><svg class="pyr" id="pyrSvg" viewBox="0 0 600 470" role="group" aria-label="Ernährungspyramide mit 7 Feldern"></svg></div>
+   <div class="io">
+    <div class="food" aria-live="polite"><span class="em" id="foodEm">🍎</span><div><div class="small">Wohin gehört …</div><div class="nm" id="foodNm">Apfel</div></div></div>
+    <div class="fb info" id="pyrFb" aria-live="polite">Tippe auf ein Feld.</div>
+    <div class="progress" aria-hidden="true"><div id="pyrBar"></div></div>
+    <p class="small" id="pyrCount">0 von 14 Lebensmitteln</p>
+    <div class="row"><button class="btn primary" id="pyrNext" disabled>Weiter</button><button class="btn" id="pyrNew">Neue Runde</button></div>
+   </div>
+  </div>
+  <div class="box s"><b class="lab">Merke</b>Unten viel, oben wenig. Grün = reichlich, gelb = mäßig, rot = sparsam. Eine Portion passt in deine Hand.</div>
+ </section>
+
+ <!-- ============ TEIL 2 DIAGRAMME ============ -->
+ <section class="card" id="diagramme" hidden>
+  <h2>Teil 2: Nährwerte als Diagramm</h2>
+  <p>Wähle ein Lebensmittel oder gib die Werte deiner Verpackung ein (pro 100 g). Zeichne zuerst selbst – dann prüfe hier.</p>
+  <div class="chips" id="exChips" role="group" aria-label="Beispiele"></div>
+  <div class="stage">
+   <div class="io">
+    <div class="num">
+     <label for="inKh"><span class="dot" style="background:var(--kh)"></span>Kohlenhydrate (g)</label><div class="step"><button data-n="inKh" data-d="-1" aria-label="weniger">−</button><input id="inKh" type="number" inputmode="numeric" min="0" max="100" value="0"><button data-n="inKh" data-d="1" aria-label="mehr">+</button></div>
+     <label for="inEiw"><span class="dot" style="background:var(--eiw)"></span>Eiweiß (g)</label><div class="step"><button data-n="inEiw" data-d="-1" aria-label="weniger">−</button><input id="inEiw" type="number" inputmode="numeric" min="0" max="100" value="0"><button data-n="inEiw" data-d="1" aria-label="mehr">+</button></div>
+     <label for="inFett"><span class="dot" style="background:var(--fett)"></span>Fett (g)</label><div class="step"><button data-n="inFett" data-d="-1" aria-label="weniger">−</button><input id="inFett" type="number" inputmode="numeric" min="0" max="100" value="0"><button data-n="inFett" data-d="1" aria-label="mehr">+</button></div>
+    </div>
+    <div class="fb info" id="diaFb" aria-live="polite">Werte eingeben, dann „Diagramme zeigen“.</div>
+    <div class="row"><button class="btn primary" id="diaShow">Diagramme zeigen</button><button class="btn" id="diaAdd">Zum Vergleich</button><button class="btn" id="diaClear">Vergleich leeren</button></div>
+   </div>
+   <div class="vis">
+    <div class="scroll"><table class="data" id="diaTab"><thead><tr><th>Nährstoff</th><th>Gramm</th><th>gerundet</th><th>Stücke</th></tr></thead><tbody></tbody></table></div>
+    <p class="small">1 Stück = 1 Kästchen = 5 g. Auf 5 g runden. Der Rest (Wasser, Ballaststoffe …) bleibt weiß.</p>
+   </div>
+  </div>
+  <div class="charts" id="charts" hidden>
+   <figure><svg id="pieSvg" viewBox="0 0 300 300" role="img" aria-label="Tortendiagramm"></svg><figcaption id="pieCap">Tortendiagramm</figcaption></figure>
+   <figure><svg id="colSvg" viewBox="0 0 360 320" role="img" aria-label="Gestapeltes Säulendiagramm"></svg><figcaption>Gestapeltes Säulendiagramm</figcaption></figure>
+  </div>
+  <div class="box p"><b class="lab">Torte oder Säule?</b>Die Torte zeigt, woraus <i>ein</i> Lebensmittel besteht. Mit Säulen kannst du <i>mehrere</i> Lebensmittel gut vergleichen.</div>
+ </section>
+
+ <!-- ============ TEIL 3 LABOR ============ -->
+ <section class="card" id="labor" hidden>
+  <h2>Teil 3: Das Nährstoff-Labor</h2>
+  <p>Teste die Lebensmittel wie im echten Versuch. Schau genau hin und trage alles in dein Protokoll M 1 ein.</p>
+  <div class="tabs" role="group" aria-label="Stationen">
+   <button data-st="staerke" aria-current="true">Station 1: Stärke</button>
+   <button data-st="eiweiss">Station 2: Eiweiß</button>
+   <button data-st="fett">Station 3: Fett</button>
+  </div>
+  <div class="box a" id="stInfo"></div>
+  <div class="tray" id="tray" role="group" aria-label="Proben"></div>
+  <div class="stage">
+   <div class="vis labvis"><svg id="labSvg" viewBox="0 0 400 300" role="img" aria-label="Versuch"></svg></div>
+   <div class="io">
+    <div class="fb info" id="labFb" aria-live="polite">Wähle eine Probe.</div>
+    <div class="row" id="labActs"></div>
+    <div id="labQ"></div>
+   </div>
+  </div>
+  <h3 style="margin-top:18px">Mein Protokoll</h3>
+  <div class="scroll"><table class="data" id="protTab"><thead><tr><th>Station</th><th>Lebensmittel</th><th>Beobachtung</th><th>Ergebnis</th></tr></thead><tbody></tbody></table></div>
+  <div class="box g"><b class="lab" style="color:var(--ok)">Ehrlich forschen</b>In der App klappt jeder Versuch. Im echten Labor kann etwas schiefgehen – dann schreiben wir es ehrlich auf und suchen die Ursache.</div>
+ </section>
+ <footer class="small">Erstellt mit KI von Christoph Kansy · Die App speichert nichts.</footer>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* ---------- Navigation ---------- */
+const parts=['pyramide','diagramme','labor'];
+function show(p){ if(!parts.includes(p)) p='pyramide';
+  parts.forEach(x=>{$('#'+x).hidden = x!==p;});
+  $$('.levels button').forEach(b=>b.setAttribute('aria-current', b.dataset.part===p?'true':'false'));
+  if(location.hash!=='#'+p) history.replaceState(null,'','#'+p);
+}
+$$('.levels button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.part)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- Teil 1 Pyramide ---------- */
+const FIELDS=[ // id, label, color, portions
+ {id:1,t:'Getränke',c:'var(--g)',p:'6'},{id:2,t:'Gemüse, Salat, Obst',c:'var(--g)',p:'3 + 2'},{id:3,t:'Brot, Nudeln, Reis, Kartoffeln',c:'var(--g)',p:'4'},
+ {id:4,t:'Milch, Käse',c:'var(--y)',p:'3'},{id:5,t:'Fleisch, Fisch, Ei',c:'var(--y)',p:'1'},{id:6,t:'Öle, Fette',c:'var(--y)',p:'2'},{id:7,t:'Süßes, Limo',c:'var(--r)',p:'1'}];
+const WHY={1:'Getränke stehen ganz unten: 6 Gläser am Tag – am besten Wasser oder Tee.',2:'Gemüse, Salat und Obst: reichlich – 3 Portionen Gemüse und 2 Portionen Obst.',
+ 3:'Brot, Nudeln, Reis und Kartoffeln geben Kraft: 4 Portionen am Tag.',4:'Milch und Käse: jeden Tag, aber mäßig – 3 Portionen.',5:'Fleisch, Wurst, Fisch und Ei: nur 1 Portion am Tag.',
+ 6:'Öle und Fette: 2 kleine Portionen (Esslöffel) am Tag.',7:'Süßes, Knabbereien und Limo stehen in der Spitze: nur wenig – höchstens 1 Portion.'};
+const FOODS=[['💧','Wasser',1],['🍵','Tee',1],['🧃','Apfelschorle',1],['🍎','Apfel',2],['🍌','Banane',2],['🥕','Karotte',2],['🥒','Gurke',2],['🍅','Tomate',2],['🥦','Brokkoli',2],['🍓','Erdbeeren',2],['🥗','Salat',2],
+ ['🍞','Brot',3],['🍝','Nudeln',3],['🍚','Reis',3],['🥔','Kartoffel',3],['🥣','Haferflocken',3],['🥖','Baguette',3],['🥛','Milch',4],['🧀','Käse',4],
+ ['🥚','Ei',5],['🐟','Fisch',5],['🍗','Hähnchen',5],['🌭','Würstchen',5],['🧈','Butter',6],['🫒','Olivenöl',6],['🍫','Schokolade',7],['🍬','Bonbons',7],['🥤','Limo',7],['🍪','Kekse',7],['🍩','Donut',7],['🍭','Lolli',7]];
+const HINT={1:'Ist das ein Getränk ohne Zucker?',2:'Wächst das im Garten oder am Baum?',3:'Macht das lange satt – wie Brot oder Kartoffeln?',4:'Wird das aus Milch gemacht?',5:'Kommt das von einem Tier – aber nicht als Milch?',6:'Ist das ein Fett zum Kochen oder Streichen?',7:'Ist das süß, fettig oder eine Limo?'};
+const svgNS='http://www.w3.org/2000/svg';
+function el(n,a,p){const e=document.createElementNS(svgNS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+const PW=600,PH=470,X0=20,X1=580,TOP=10,BOT=460,AX=300,ROWS=[[1],[2],[3],[4,5],[6],[7]];
+const hw=y=>(X1-X0)/2*(y-TOP)/(BOT-TOP);
+const fieldEls={};
+(function drawPyr(){const s=$('#pyrSvg'); const rh=(BOT-TOP)/ROWS.length;
+ ROWS.forEach((row,i)=>{const y1=BOT-i*rh,y0=y1-rh;const k=row.length;
+  row.forEach((id,j)=>{const xa=(f,y)=>AX-hw(y)+2*hw(y)*f;const f0=j/k,f1=(j+1)/k;
+   const F=FIELDS.find(f=>f.id===id);
+   const pts=[[xa(f0,y0),y0],[xa(f1,y0),y0],[xa(f1,y1),y1],[xa(f0,y1),y1]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+   const pg=el('polygon',{points:pts,fill:F.c,class:'fld',tabindex:0,role:'button','aria-label':'Feld '+id+': '+F.t},s);
+   pg.addEventListener('click',()=>pick(id)); pg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id);}});
+   fieldEls[id]=pg;
+   const cx=(xa(f0,(y0+y1)/2)+xa(f1,(y0+y1)/2))/2, cy=(y0+y1)/2+(i===ROWS.length-1?18:0);
+   const fs=i===ROWS.length-1?13:(k===2?12:17);
+   const t=el('text',{x:cx,y:cy-2,'text-anchor':'middle','font-size':fs},s); t.textContent=F.t;
+   const t2=el('text',{x:cx,y:cy+16,'text-anchor':'middle','font-size':fs-2,fill:'#3A2560'},s); t2.textContent=F.p+(F.p==='1'?' Portion':' Portionen');
+  });});})();
+let round=[],idx=0,right=0,answered=false,tries=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newRound(){ // mind. 1 aus jedem Feld
+ const by={};FOODS.forEach(f=>(by[f[2]]=by[f[2]]||[]).push(f));
+ let pick7=Object.values(by).map(a=>a[Math.floor(Math.random()*a.length)]);
+ const rest=shuffle(FOODS.filter(f=>!pick7.includes(f))).slice(0,7);
+ round=shuffle(pick7.concat(rest)); idx=0; right=0; showFood();}
+function showFood(){answered=false;tries=0; Object.values(fieldEls).forEach(e=>e.classList.remove('hit','miss'));
+ if(idx>=round.length){$('#foodEm').textContent='🏆';$('#foodNm').textContent='Fertig!';
+   $('#pyrFb').className='fb ok';$('#pyrFb').textContent=`Du hast ${right} von ${round.length} Lebensmitteln beim ersten Versuch richtig eingeordnet.`;$('#pyrNext').disabled=true;upd();return;}
+ const f=round[idx];$('#foodEm').textContent=f[0];$('#foodNm').textContent=f[1];$('#pyrFb').className='fb info';$('#pyrFb').textContent='Tippe auf das passende Feld.';$('#pyrNext').disabled=true;upd();}
+
+function pick(id){ if(idx>=round.length||answered) return; const f=round[idx];
+ if(id===f[2]){answered=true;fieldEls[id].classList.add('hit'); if(tries===0) right++; tries=0;
+   $('#pyrFb').className='fb ok';$('#pyrFb').textContent='Richtig! '+WHY[id];$('#pyrNext').disabled=false;$('#pyrNext').focus();}
+ else{tries++;fieldEls[id].classList.add('miss');setTimeout(()=>fieldEls[id].classList.remove('miss'),700);
+   $('#pyrFb').className='fb err';$('#pyrFb').textContent='Noch nicht. Tipp: '+HINT[f[2]];}
+}
+function upd(){const n=Math.min(idx,round.length);$('#pyrBar').style.width=(100*n/round.length)+'%';$('#pyrCount').textContent=`${n} von ${round.length} Lebensmitteln`;}
+$('#pyrNext').addEventListener('click',()=>{idx++;showFood();});
+$('#pyrNew').addEventListener('click',newRound);
+newRound();
+
+/* ---------- Teil 2 Diagramme ---------- */
+const EX=[['Haferflocken',59,13,7],['Cornflakes',84,7,1],['Vollmilch-Schokolade',57,7,31],['Kartoffelchips',50,6,33],['Fruchtgummis',77,7,0],['Gouda',0,24,29],['Salami',1,22,33],['Vollkornbrot',40,7,2]];
+let curName='Eigene Verpackung', cmp=[];
+const exWrap=$('#exChips');
+EX.forEach((e,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=e[0];b.setAttribute('aria-pressed','false');
+ b.addEventListener('click',()=>{$$('#exChips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  $('#inKh').value=e[1];$('#inEiw').value=e[2];$('#inFett').value=e[3];curName=e[0];hideCharts();});exWrap.appendChild(b);});
+const own=document.createElement('button');own.className='chip';own.textContent='Eigene Verpackung';own.setAttribute('aria-pressed','true');
+own.addEventListener('click',()=>{$$('#exChips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));own.setAttribute('aria-pressed','true');['#inKh','#inEiw','#inFett'].forEach(s=>$(s).value=0);curName='Eigene Verpackung';hideCharts();});
+exWrap.prepend(own);
+$$('.step button').forEach(b=>b.addEventListener('click',()=>{const i=$('#'+b.dataset.n);i.value=Math.max(0,Math.min(100,(+i.value||0)+(+b.dataset.d)));hideCharts();}));
+['#inKh','#inEiw','#inFett'].forEach(s=>$(s).addEventListener('input',hideCharts));
+function hideCharts(){$('#charts').hidden=true;$('#diaFb').className='fb info';$('#diaFb').textContent='Werte eingeben, dann „Diagramme zeigen“.';fillTab(false);}
+const r5=v=>Math.round(v/5)*5;
+function vals(){return {kh:Math.max(0,+$('#inKh').value||0),eiw:Math.max(0,+$('#inEiw').value||0),fett:Math.max(0,+$('#inFett').value||0)};}
+function fillTab(showAll){const v=vals();const tb=$('#diaTab tbody');tb.innerHTML='';let sum=0;
+ [['Kohlenhydrate','kh','var(--kh)'],['Eiweiß','eiw','var(--eiw)'],['Fett','fett','var(--fett)']].forEach(([n,k,c])=>{const g=r5(v[k]);sum+=g/5;
+  tb.insertAdjacentHTML('beforeend',`<tr><td><span class="dot" style="background:${c}"></span>${n}</td><td>${v[k]} g</td><td>${showAll?g+' g':'?'}</td><td>${showAll?g/5:'?'}</td></tr>`);});
+ tb.insertAdjacentHTML('beforeend',`<tr><td>Rest (weiß)</td><td>–</td><td>${showAll?(100-sum*5)+' g':'?'}</td><td>${showAll?20-sum:'?'}</td></tr>`);}
+function parts20(v){return {kh:r5(v.kh)/5,eiw:r5(v.eiw)/5,fett:r5(v.fett)/5};}
+function drawPie(p){const s=$('#pieSvg');s.innerHTML='';const cx=150,cy=150,r=135;let seq=[];['kh','eiw','fett'].forEach(k=>{for(let i=0;i<p[k];i++)seq.push(k);});
+ for(let i=0;i<20;i++){const a0=-Math.PI/2+i*Math.PI/10,a1=a0+Math.PI/10;const k=seq[i];
+  el('path',{d:`M${cx},${cy} L${cx+r*Math.cos(a0)},${cy+r*Math.sin(a0)} A${r},${r} 0 0 1 ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)} Z`,fill:k?`var(--${k})`:'#fff',stroke:'#3A2560','stroke-width':1.5},s);}}
+function drawCols(list){const s=$('#colSvg');s.innerHTML='';const cell=13,n=list.length,gap=24,cw=44,W=60+n*(cw+gap);s.setAttribute('viewBox',`0 0 ${Math.max(W,200)} 320`);
+ for(let g=0;g<=100;g+=20){const y=20+260-g/5*cell;el('line',{x1:44,y1:y,x2:W,y2:y,stroke:'#E6E0F2'},s);const t=el('text',{x:40,y:y+5,'text-anchor':'end','font-size':12,fill:'#6B6480'},s);t.textContent=g+' g';}
+ list.forEach((it,c)=>{const x=56+c*(cw+gap);let seq=[];['kh','eiw','fett'].forEach(k=>{for(let i=0;i<it.p[k];i++)seq.push(k);});
+  for(let i=0;i<20;i++){const y=20+260-(i+1)*cell;el('rect',{x,y,width:cw,height:cell,fill:seq[i]?`var(--${seq[i]})`:'#fff',stroke:'#3A2560','stroke-width':1},s);}
+  const t=el('text',{x:x+cw/2,y:300,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'currentColor'},s);t.textContent=it.name.length>12?it.name.slice(0,11)+'…':it.name;});}
+$('#diaShow').addEventListener('click',()=>{const v=vals();const tot=v.kh+v.eiw+v.fett;
+ if(tot>100){$('#diaFb').className='fb err';$('#diaFb').textContent='Zusammen mehr als 100 g? Prüfe deine Werte – nimm die Spalte „pro 100 g“.';return;}
+ if(tot===0){$('#diaFb').className='fb err';$('#diaFb').textContent='Gib zuerst Werte ein oder wähle ein Beispiel.';return;}
+ const p=parts20(v);fillTab(true);drawPie(p);$('#pieCap').textContent='Tortendiagramm: '+curName;
+ drawCols(cmp.length?cmp.concat(cmp.some(c=>c.name===curName)?[]:[{name:curName,p}]):[{name:curName,p}]);$('#charts').hidden=false;
+ $('#diaFb').className='fb ok';$('#diaFb').textContent=`${curName}: ${p.kh} Stücke Kohlenhydrate, ${p.eiw} Eiweiß, ${p.fett} Fett, ${20-p.kh-p.eiw-p.fett} weiß. Stimmt deine Zeichnung?`;});
+$('#diaAdd').addEventListener('click',()=>{const v=vals();if(v.kh+v.eiw+v.fett===0||v.kh+v.eiw+v.fett>100)return;
+ if(!cmp.some(c=>c.name===curName)){cmp.push({name:curName,p:parts20(v)});if(cmp.length>4)cmp.shift();}
+ drawCols(cmp);$('#charts').hidden=false;drawPie(parts20(v));fillTab(true);$('#diaFb').className='fb info';$('#diaFb').textContent=`Im Vergleich: ${cmp.map(c=>c.name).join(', ')}. Wähle noch ein Lebensmittel und tippe wieder „Zum Vergleich“.`;});
+$('#diaClear').addEventListener('click',()=>{cmp=[];hideCharts();});
+fillTab(false);
+
+/* ---------- Teil 3 Labor ---------- */
+const ST={
+ staerke:{name:'Stärke',info:'<b class="lab">Station 1: Stärke</b>Nachweis mit <b>Iod-Kaliumiodid-Lösung</b>. Stärke ist da, wenn sich die Stelle <b>blau-schwarz</b> färbt. Sonst bleibt sie gelb-braun.',
+  foods:[['🥔','Kartoffel',1,'#F4E4B5'],['🌾','Mehl',1,'#FBF7EE'],['🍞','Toastbrot',1,'#EBCF9C'],['🥄','Zucker',0,'#FFFFFF'],['🧀','Käse',0,'#F7D774']],
+  act:'2 Tropfen Iod-Lösung', q:'Welche Farbe hat die Stelle jetzt?', opts:['blau-schwarz','gelb-braun'], obsPos:'blau-schwarz', obsNeg:'gelb-braun'},
+ eiweiss:{name:'Eiweiß',info:'<b class="lab">Station 2: Eiweiß</b>Nachweis mit <b>Zitronensäure</b>. Eiweiß ist da, wenn sich <b>weiße Flocken</b> bilden. Sonst bleibt die Probe klar und unverändert.',
+  foods:[['🥛','Milch',1,'#F3F0E6'],['🫘','Sojadrink',1,'#EFE6D2'],['🧃','Apfelsaft (klar)',0,'#F5D77A'],['💧','Wasser',0,'#DCEFFB']],
+  act:'20 Tropfen Zitronensäure', q:'Was siehst du nach 1 Minute?', opts:['weiße Flocken','keine Flocken, bleibt klar'], obsPos:'weiße Flocken', obsNeg:'keine Flocken, bleibt klar'},
+ fett:{name:'Fett',info:'<b class="lab">Station 3: Fett</b>Fettfleckprobe auf <b>Papier</b>. Fett ist da, wenn ein <b>durchscheinender Fleck</b> auch nach dem Trocknen bleibt. Wasser macht auch einen Fleck – der verschwindet aber.',
+  foods:[['🧈','Butter',1,'#F6E7A8'],['🫒','Speiseöl',1,'#E8D46B'],['🥔','Chips',1,'#E9C77B'],['🍎','Apfel',0,'#F4D9C9'],['💧','Wasser',0,'#DCEFFB']],
+  act:'Auf das Papier reiben', q:'Bleibt nach dem Trocknen ein durchscheinender Fleck?', opts:['ja, der Fleck bleibt','nein, der Fleck ist weg'], obsPos:'Fleck bleibt nach dem Trocknen', obsNeg:'Fleck verschwindet beim Trocknen'}};
+let st='staerke', cur=null, phase=0; const done={};
+const prot={}; // key st|food -> {obs,res}
+function buildProt(){const tb=$('#protTab tbody');tb.innerHTML='';
+ Object.entries(ST).forEach(([k,S])=>S.foods.forEach(f=>{const r=prot[k+'|'+f[1]];
+  tb.insertAdjacentHTML('beforeend',`<tr><td>${S.name}</td><td>${f[0]} ${f[1]}</td><td>${r?r.obs:'–'}</td><td>${r?(r.res?'<span class="res-plus">+</span>':'<span class="res-minus">–</span>'):'–'}</td></tr>`);}));
+ $$('.tabs button').forEach(b=>{const S=ST[b.dataset.st];b.classList.toggle('done',S.foods.every(f=>prot[b.dataset.st+'|'+f[1]]));});}
+function selectStation(k){st=k;cur=null;phase=0;$$('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.st===k?'true':'false'));
+ $('#stInfo').innerHTML=ST[k].info;const tr=$('#tray');tr.innerHTML='';
+ ST[k].foods.forEach((f,i)=>{const b=document.createElement('button');b.innerHTML=`<span class="em">${f[0]}</span>${f[1]}`;if(prot[k+'|'+f[1]])b.classList.add('done');
+  b.addEventListener('click',()=>{cur=i;phase=0;$$('#tray button').forEach(x=>x.classList.remove('on'));b.classList.add('on');scene();});tr.appendChild(b);});
+ scene();}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>selectStation(b.dataset.st)));
+function acts(list){const a=$('#labActs');a.innerHTML='';list.forEach(([t,fn,cls])=>{const b=document.createElement('button');b.className='btn '+(cls||'primary');b.textContent=t;b.addEventListener('click',fn);a.appendChild(b);});}
+function fb(cls,t){$('#labFb').className='fb '+cls;$('#labFb').textContent=t;}
+function scene(){const s=$('#labSvg');s.innerHTML='';$('#labQ').innerHTML='';
+ if(cur===null){fb('info','Wähle oben eine Probe.');acts([]);drawEmpty(s);return;}
+ const S=ST[st],f=S.foods[cur];
+ if(st==='staerke') drawStarch(s,f,phase); else if(st==='eiweiss') drawProtein(s,f,phase); else drawFat(s,f,phase);
+ if(phase===0){fb('info',`Probe: ${f[1]}. Jetzt testen!`);acts([[S.act,()=>{phase=1;scene();setTimeout(()=>{phase=2;scene();},st==='fett'?600:1400);}]]);}
+ else if(phase===1){fb('info','Warten … genau hinschauen!');acts([]);}
+ else if(phase===2){
+  if(st==='fett'){fb('info','Halte das Papier gegen das Licht. Dann lass es trocknen.');acts([['Trocknen lassen (5 Minuten)',()=>{phase=3;scene();setTimeout(()=>{phase=4;scene();},1800);}]]);}
+  else ask(S,f);}
+ else if(phase===3){fb('info','Das Papier trocknet …');acts([]);}
+ else if(phase===4){acts([]);ask(S,f);}
+}
+function ask(S,f){fb('info',S.q);const q=$('#labQ');q.innerHTML='<div class="opts"></div>';const o=q.firstChild;
+ S.opts.forEach((t,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.addEventListener('click',()=>{
+  const correct=(i===0)===(f[2]===1);
+  if(correct){b.classList.add('right');$$('#labQ .btn').forEach(x=>x.disabled=true);
+    const res=f[2]===1;prot[st+'|'+f[1]]={obs:res?S.obsPos:S.obsNeg,res};
+    fb('ok',`Richtig beobachtet! ${f[1]}: ${res?S.name+' ist da (+).':'kein '+(S.name==='Stärke'?'Stärke':S.name)+' (–).'} Trage es in M 1 ein.`.replace('kein Stärke','keine Stärke'));
+    buildProt();$$('#tray button')[cur].classList.add('done');
+    const left=S.foods.findIndex(ff=>!prot[st+'|'+ff[1]]);
+    acts(left>=0?[['Nächste Probe',()=>{$$('#tray button')[left].click();}]]:[[st!=='fett'?'Weiter zur nächsten Station':'Alle Stationen fertig – Protokoll ansehen',()=>{if(st==='staerke')selectStation('eiweiss');else if(st==='eiweiss')selectStation('fett');else $('#protTab').scrollIntoView({behavior:'smooth'});}]]);}
+  else{b.classList.add('wrong');fb('err','Schau noch einmal genau hin – vergleiche mit dem Kasten oben.');setTimeout(()=>b.classList.remove('wrong'),800);}
+ });o.appendChild(b);});}
+/* --- Zeichnungen --- */
+function drawEmpty(s){const t=el('text',{x:200,y:150,'text-anchor':'middle','font-size':20,fill:'#6B6480'},s);t.textContent='Wähle eine Probe';}
+function pipette(s,x,y,col){const g=el('g',{transform:`translate(${x},${y})`},s);el('rect',{x:-8,y:0,width:16,height:28,rx:8,fill:'#E07B26'},g);
+ el('path',{d:'M-6,26 L6,26 L3,92 L0,102 L-3,92 Z',fill:'#EEF3F8',stroke:'#7C7396','stroke-width':2.5},g);if(col)el('path',{d:'M0,110 C5,117 5,124 0,126 C-5,124 -5,117 0,110Z',fill:col,class:'drop'},g);return g;}
+function drawStarch(s,f,ph){el('ellipse',{cx:200,cy:225,rx:180,ry:50,fill:'#fff',stroke:'#7C7396','stroke-width':3},s);el('ellipse',{cx:200,cy:220,rx:160,ry:38,fill:'#F7F5FB'},s);
+ if(f[1]==='Mehl'||f[1]==='Zucker'){el('path',{d:'M140,235 L170,190 L200,182 L230,190 L260,235 Z',fill:f[3],stroke:'#C9C3D6','stroke-width':2},s);}
+ else el('ellipse',{cx:200,cy:218,rx:80,ry:26,fill:f[3],stroke:'#B9A26A','stroke-width':2},s);
+ const lab=el('text',{x:200,y:290,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#3A2560'},s);lab.textContent=f[0]+' '+f[1];
+ if(ph>=1){const col=ph>=2?(f[2]?'#1F1A3A':'#B5651D'):'#B5651D';const spot=el('ellipse',{cx:200,cy:208,rx:ph>=2?32:14,ry:ph>=2?13:6,fill:col,opacity:.9},s);}
+ if(ph===1) pipette(s,200,40,'#8B4A1C'); else if(ph===0) pipette(s,200,20,null);}
+function drawProtein(s,f,ph){const x=200;el('rect',{x:110,y:40,width:180,height:10,rx:3,fill:'#D9D5E3'},s);
+ el('path',{d:`M${x-28},30 L${x-28},230 A28,28 0 0 0 ${x+28},230 L${x+28},30`,fill:'none',stroke:'#7C7396','stroke-width':4},s);
+ el('path',{d:`M${x-25},120 L${x-25},230 A25,25 0 0 0 ${x+25},230 L${x+25},120 Z`,fill:f[3]},s);
+ if(ph>=2&&f[2]){let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};for(let i=0;i<34;i++){const r=3+rnd()*5;el('ellipse',{cx:x-18+rnd()*36,cy:125+rnd()*120,rx:r,ry:r*.7,fill:'#fff',stroke:'#C9C3D6','stroke-width':1.2},s);}}
+ const lab=el('text',{x:200,y:292,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#3A2560'},s);lab.textContent=f[0]+' '+f[1];
+ if(ph===1) pipette(s,x+70,40,'#F2EFC0'); else if(ph===0) pipette(s,x+70,20,null);}
+function drawFat(s,f,ph){const lit=ph===2;el('rect',{x:60,y:30,width:280,height:220,rx:6,fill:lit?'#FFF8D6':'#fff',stroke:'#7C7396','stroke-width':3},s);
+ if(lit){el('circle',{cx:350,cy:40,r:26,fill:'#FFD54A'},s);}
+ if(ph>=2){const stays=f[2]===1;const op=ph>=4?(stays?0.85:0):(ph===3?(stays?0.85:0.35):0.85);
+  if(op>0)el('path',{d:'M150,140 C155,100 230,95 245,130 C258,165 220,195 185,190 C155,186 146,165 150,140Z',fill:lit?'#E9D98F':'#E8E2CB',stroke:'#C9B98A','stroke-width':1.5,opacity:op},s);
+  if(ph>=4&&!stays) el('ellipse',{cx:198,cy:145,rx:48,ry:40,fill:'none',stroke:'#D8D4E2','stroke-width':2,'stroke-dasharray':'5 5'},s);}
+ if(ph===1){el('ellipse',{cx:198,cy:145,rx:20,ry:14,fill:f[3]},s);}
+ const lab=el('text',{x:200,y:285,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#3A2560'},s);
+ lab.textContent=f[0]+' '+f[1]+(ph===2?' – gegen das Licht':ph>=4?' – nach dem Trocknen':'');}
+selectStation('staerke');buildProt();
+show(location.hash.slice(1)||'pyramide');
+})();
+</script>
+</body>
+</html>
