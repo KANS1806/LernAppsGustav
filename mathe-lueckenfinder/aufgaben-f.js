@@ -17,7 +17,7 @@
 
   /* ================= F1 Steckbriefaufgaben ================= */
   A.thema('F1', {
-    kurz: 'Bei einer <b>Steckbriefaufgabe</b> suchst du den Funktionsterm. Du übersetzt jede Eigenschaft in eine Gleichung: Ein Punkt ' + m('P(p\\,|\\,q)') + ' auf dem Graphen heißt ' + m("f(p)=q") + '. Ein Extrempunkt bei ' + m('p') + ' heißt zusätzlich ' + m("f'(p)=0") + ', ein Wendepunkt ' + m("f''(p)=0") + '. Dann löst du das Gleichungssystem.',
+    kurz: 'Bei einer <b>Steckbriefaufgabe</b> suchst du den Funktionsterm. Du übersetzt jede Eigenschaft in eine Gleichung: Ein Punkt ' + m('P(p\\,|\\,q)') + ' auf dem Graphen heißt ' + m("f(p)=q") + '. Ein Extrempunkt bei ' + m('p') + ' heißt zusätzlich ' + m("f'(p)=0") + ', ein Wendepunkt ' + m("f''(p)=0") + '. Dann löst du das Gleichungssystem. Bei Übergängen, etwa von Straßen oder Gleisen, heißt <b>knickfrei</b>: gleicher Funktionswert und gleiche Steigung, ' + m("f(p)=g(p)") + ' und ' + m("f'(p)=g'(p)") + '. <b>Ruckfrei</b> heißt zusätzlich gleiche Krümmung: ' + m("f''(p)=g''(p)") + '.',
     beispiel: { aufgabe: 'Eine Parabel ' + m('f(x)=ax^2+bx+c') + ' geht durch ' + m('(0\\,|\\,1)') + ' und hat den Extrempunkt ' + m('(1\\,|\\,-1)') + '.', loesung: m('c=1') + ', aus ' + m("f'(1)=2a+b=0") + ' folgt ' + m('b=-2a') + '. Aus ' + m('f(1)=a-2a+1=-1') + ' folgt ' + m('a=2') + ', also ' + m('f(x)=2x^2-4x+1') + '.' },
     arten: [
       function (st) {                          /* Bedingungen übersetzen */
@@ -57,6 +57,62 @@
           ziel: term({ titel: 'Funktionsterm angeben', frage: 'Berechne ' + m('b') + ' und gib den Funktionsterm an.', praefix: 'f(x)=', loesung: summe([[a, 'x^3'], [b, 'x']]) }),
           tipps: ['Punktsymmetrie zum Ursprung: nur ungerade Exponenten, also ' + m('f(x)=ax^3+bx') + '.', 'Aus ' + m("f'(" + x0 + ')=' + (3 * x0 * x0) + 'a+b=0') + ' folgt ' + m('b=' + (-3 * x0 * x0) + 'a') + '. Eingesetzt: ' + m(summe([[-2 * x0 * x0 * x0, 'a']]) + '=' + dez(y0)) + '.'],
           weg: ['f(x)=ax^3+bx', "f'(" + x0 + ')=' + (3 * x0 * x0) + 'a+b=0\\ \\Rightarrow\\ b=' + (-3 * x0 * x0) + 'a', 'f(' + x0 + ')=' + summe([[-2 * x0 * x0 * x0, 'a']]) + '=' + dez(y0) + '\\ \\Rightarrow\\ a=' + dez(a) + ',\\ b=' + dez(b), 'f(x)=' + summe([[a, 'x^3'], [b, 'x']])] });
+      },
+      function (st) {                          /* Anschlussbedingungen: knickfrei oder ruckfrei */
+        var a = aus([-1, -0.5, 0.5, 1, 2]), b = ganz(-3, 3), c = ganz(-3, 3), p = ohneNull(-2, 2), ruck = muenze(), gk = [a, b, c];
+        var gp = pw(gk, p), g1 = runde(2 * a * p + b, 6), g2 = runde(2 * a, 6);
+        var wort = ruck ? 'ruckfrei' : 'knickfrei', P = '(' + p + ')';
+        var bed = ruck ? "f" + P + "=g" + P + ",\\ f'" + P + "=g'" + P + ",\\ f''" + P + "=g''" + P : "f" + P + "=g" + P + ",\\ f'" + P + "=g'" + P;
+        var opt = ruck ? [{ tex: bed, ok: true }, { tex: "f" + P + "=g" + P + ",\\ f'" + P + "=g'" + P }, { tex: "f''" + P + "=g''" + P }]
+                       : [{ tex: bed, ok: true }, { tex: "f" + P + "=g" + P }, { tex: "f'" + P + "=g'" + P + ",\\ f''" + P + "=g''" + P }];
+        var ziel = [wert({ titel: 'Funktionswert', frage: 'Welchen Wert muss ' + m('f' + P) + ' haben?', praefix: 'f' + P + '=', loesung: gp }),
+                    wert({ titel: 'Steigung', frage: 'Welchen Wert muss ' + m("f'" + P) + ' haben?', praefix: "f'" + P + '=', loesung: g1 })];
+        if (ruck) ziel.push(wert({ titel: 'Krümmung', frage: 'Welchen Wert muss ' + m("f''" + P) + ' haben?', praefix: "f''" + P + '=', loesung: g2 }));
+        return aufgabe(st, { text: 'Eine Straße verläuft bis zur Stelle ' + m('x=' + p) + ' entlang des Graphen von ' + m('g(x)=' + poly(gk)) + '. Danach soll sie entlang des Graphen einer Funktion ' + m('f') + ' weitergehen. Der Übergang bei ' + m('x=' + p) + ' soll <b>' + wort + '</b> sein. Welche Werte müssen ' + (ruck ? m('f' + P) + ', ' + m("f'" + P) + ' und ' + m("f''" + P) : m('f' + P) + ' und ' + m("f'" + P)) + ' haben?',
+          schritte: [S('Bedeutung von ' + wort, 'Was bedeutet „' + wort + '“ an der Stelle ' + m('x=' + p) + '?', wahl({ optionen: opt })),
+                     S('Ableitung von g', 'Bilde ' + m("g'(x)") + '.', term({ praefix: "g'(x)=", loesung: poly(ab(gk)) })),
+                     ruck ? S('Zweite Ableitung von g', 'Bilde ' + m("g''(x)") + '.', term({ praefix: "g''(x)=", loesung: poly(ab(ab(gk))) })) : null],
+          ziel: ziel,
+          tipps: ['Knickfrei: Die Graphen treffen sich ohne Knick, also gleicher Funktionswert und gleiche Steigung. Ruckfrei: zusätzlich gleiche Krümmung, also gleiche zweite Ableitung.',
+                  'Setze ' + m('x=' + p) + ' in ' + m('g(x)') + ', ' + m("g'(x)=" + poly(ab(gk))) + (ruck ? ' und ' + m("g''(x)=" + poly(ab(ab(gk)))) : '') + ' ein.'],
+          weg: [bed, 'f' + P + '=g' + P + '=' + dez(gp), "f'" + P + "=g'" + P + '=' + dez(g1)].concat(ruck ? ["f''" + P + "=g''" + P + '=' + dez(g2)] : []) });
+      },
+      function (st) {                          /* knickfreies Übergangsstück zwischen zwei geraden Strecken */
+        var d, a, b, q, s;
+        do {
+          d = aus([1, 2]);
+          a = d === 1 ? aus([-2, -1, 1, 2]) : aus([-0.5, -0.25, 0.25, 0.5]);
+          b = d === 1 ? ohneNull(-3, 3) : aus([-1.5, -1, -0.5, 0.5, 1, 1.5]);
+          q = runde(a * d * d * d + b * d * d, 6); s = runde(3 * a * d * d + 2 * b * d, 6);
+        } while (q === 0 || s === 0 || Math.abs(q) > 4 || Math.abs(s) > 4);
+        var t = runde(q - s * d, 6), gT = summe([[s, 'x'], [t, '']]), fk2 = [a, b, 0, 0];
+        var f = function (x) { return x >= 0 && x <= d ? a * x * x * x + b * x * x : NaN; };
+        var yMin = Math.floor(Math.min(-1, q - 1.5)), yMax = Math.ceil(Math.max(2, q + 1.5));
+        var bild = Grafik.plot({ x: [-2, d + 2], y: [yMin, yMax], einheit: 30, titel: 'Zwei gerade Strecken und das Übergangsstück dazwischen',
+          kurven: [{ f: function (x) { return x <= 0 ? 0 : NaN; }, kl: 'k2' }, { f: function (x) { return x >= d ? s * x + t : NaN; }, kl: 'k2' }, { f: f }],
+          punkte: [{ x: 0, y: 0, name: 'A', wo: 'u' }, { x: d, y: q, name: 'B', wo: s > 0 ? 'u' : 'r' }] });
+        return aufgabe(st, { text: 'Ein Gleis verläuft für ' + m('x\\le 0') + ' auf der x-Achse und ab ' + m('x=' + d) + ' auf der Geraden ' + m('g(x)=' + gT) + '. Dazwischen soll ein Übergangsstück liegen, das der Graph einer Funktion 3. Grades ' + m('f(x)=ax^3+bx^2+cx+d') + ' ist. An beiden Enden soll der Übergang knickfrei sein. Bestimme ' + m('f(x)') + '.', bild: bild,
+          schritte: [S('Bedingungen bei x = 0', 'Das Gleis kommt auf der x-Achse an. Welche Bedingungen gelten an der Stelle ' + m('x=0') + '?', wahl({ optionen: [{ tex: "f(0)=0,\\ f'(0)=0" }, { tex: 'f(0)=0' }, { tex: "f'(0)=0,\\ f''(0)=0" }] })),
+                     S('Ansatz vereinfachen', 'Aus ' + m("f(0)=0") + ' und ' + m("f'(0)=0") + ' folgt ' + m('d=0') + ' und ' + m('c=0') + '. Welcher Ansatz bleibt?', wahl({ optionen: [{ tex: 'f(x)=ax^3+bx^2' }, { tex: 'f(x)=ax^3+bx' }, { tex: 'f(x)=ax^3' }] })),
+                     S('Anschlusswert bei x = ' + d, 'Welchen Wert muss ' + m('f(' + d + ')') + ' haben, damit das Gleis bei ' + m('x=' + d) + ' auf die Gerade trifft?', wert({ praefix: 'f(' + d + ')=', loesung: q })),
+                     S('a bestimmen', 'Löse das Gleichungssystem aus ' + m('f(' + d + ')=' + dez(q)) + ' und ' + m("f'(" + d + ')=' + dez(s)) + '. Wie groß ist ' + m('a') + '?', wert({ praefix: 'a=', loesung: a }))],
+          ziel: term({ titel: 'Funktionsterm angeben', frage: 'Berechne ' + m('b') + ' und gib den Funktionsterm an.', praefix: 'f(x)=', loesung: poly(fk2) }),
+          tipps: ['Knickfrei bei ' + m('x=0') + ': ' + m("f(0)=0") + ' und ' + m("f'(0)=0") + '. Damit ist ' + m('f(x)=ax^3+bx^2') + '. Knickfrei bei ' + m('x=' + d) + ': ' + m('f(' + d + ')=g(' + d + ')=' + dez(q)) + ' und ' + m("f'(" + d + ')=' + dez(s)) + '.',
+                  'Gleichungssystem: ' + m(summe([[d * d * d, 'a'], [d * d, 'b']]) + '=' + dez(q)) + ' und ' + m(summe([[3 * d * d, 'a'], [2 * d, 'b']]) + '=' + dez(s)) + '.'],
+          weg: ["f(0)=0,\\ f'(0)=0\\ \\Rightarrow\\ f(x)=ax^3+bx^2", H.untereinander(['f(' + d + ')=' + summe([[d * d * d, 'a'], [d * d, 'b']]) + '=' + dez(q), "f'(" + d + ')=' + summe([[3 * d * d, 'a'], [2 * d, 'b']]) + '=' + dez(s)]), 'a=' + dez(a) + ',\\ b=' + dez(b), 'f(x)=' + poly(fk2)] });
+      },
+      function (st) {                          /* ruckfreier Übergangsbogen f(x) = ax³ */
+        var p = aus([1, 2, 3]), a = p === 1 ? aus([-2, -1, 1, 2]) : p === 2 ? aus([-0.5, -0.25, 0.25, 0.5]) : aus([-0.1, 0.1]);
+        var q = runde(a * p * p * p, 6), s = runde(3 * a * p * p, 6), n = runde(q - s * p, 6), k2 = runde(6 * a * p, 6), gT = summe([[s, 'x'], [n, '']]);
+        return aufgabe(st, { text: 'Eine Bahnstrecke verläuft für ' + m('x\\le 0') + ' auf der x-Achse. Danach folgt ein Übergangsbogen, der Graph einer Funktion 3. Grades ' + m('f(x)=ax^3+bx^2+cx+d') + '. Bei ' + m('x=0') + ' soll der Übergang <b>ruckfrei</b> sein. Der Bogen endet im Punkt ' + m('P(' + p + '\\,|\\,' + dez(q) + ')') + '. Ab dort geht die Strecke geradlinig weiter, knickfrei. Bestimme die Gerade ' + m('g') + ', auf der die Strecke weitergeht.',
+          schritte: [S('Ansatz wählen', 'Ruckfrei bei ' + m('x=0') + ' heißt ' + m("f(0)=0,\\ f'(0)=0,\\ f''(0)=0") + '. Welcher Ansatz bleibt übrig?', wahl({ optionen: [{ tex: 'f(x)=ax^3' }, { tex: 'f(x)=ax^3+bx^2' }, { tex: 'f(x)=ax^3+bx^2+cx' }] })),
+                     S('a bestimmen', 'Der Bogen geht durch ' + m('P') + '. Wie groß ist ' + m('a') + '?', wert({ praefix: 'a=', loesung: a })),
+                     S('Steigung in P', 'Wie groß ist die Steigung des Bogens in ' + m('P') + '?', wert({ praefix: "f'(" + p + ')=', loesung: s }))],
+          ziel: term({ titel: 'Gerade angeben', frage: 'Die Gerade ' + m('g') + ' geht durch ' + m('P') + ' und hat dort dieselbe Steigung wie der Bogen. Gib ' + m('g(x)') + ' an.', praefix: 'g(x)=', loesung: gT, form: ['ausmultipliziert'] }),
+          tipps: ['Aus ' + m("f(0)=0") + ', ' + m("f'(0)=0") + ' und ' + m("f''(0)=0") + ' folgt ' + m('d=c=b=0') + ', also ' + m('f(x)=ax^3') + '. Dann ' + m('a\\cdot ' + kl(p) + '^3=' + dez(q)) + '.',
+                  'Knickfrei in ' + m('P') + ': ' + m("g(" + p + ')=f(' + p + ')') + ' und ' + m("g'(" + p + ")=f'(" + p + ')') + '. Nutze ' + m("f'(x)=3ax^2") + ' und ' + m('g(x)=mx+n') + '.'],
+          weg: ['f(x)=ax^3', 'a\\cdot ' + p + '^3=' + dez(q) + '\\ \\Rightarrow\\ a=' + dez(a), "f'(" + p + ')=' + dez(s), 'g(x)=' + gT,
+                "\\text{Bei P nur knickfrei, nicht ruckfrei: }f''(" + p + ')=' + dez(k2) + "\\ne 0=g''(" + p + ')'] });
       }
     ]
   });
