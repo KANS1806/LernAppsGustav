@@ -410,6 +410,32 @@
   });
 
   /* ================= Steckbrief, Extremwerte, Scharen ================= */
+  def('F1', {
+    titel: 'Knickfrei und ruckfrei: ein Gleis verbinden', dauer: 16,
+    texte: [[0, 'Ein Gleis kommt auf der x-Achse an und soll ab x = 2 auf der Geraden g(x) = 1,5x − 1 weiterlaufen (grau). Gesucht ist das Verbindungsstück. Unten siehst du f′ (Steigung, blau) und f″ (Krümmung, orange) der ganzen Strecke.'],
+      [0.2, 'Mit einer geraden Verbindung entstehen bei x = 0 und x = 2 Knicke: Die Steigung springt. Das ist nicht knickfrei.'],
+      [0.45, 'Knickfrei: f(x) = −0,125x³ + 0,75x² erfüllt f(0) = 0, f′(0) = 0, f(2) = 2 und f′(2) = 1,5. Die Steigung springt nicht mehr, aber die Krümmung f″ springt bei x = 0 von 0 auf 1,5. Ein Zug würde dort einen Ruck spüren.'],
+      [0.75, 'Ruckfrei: Zusätzlich gilt f″(0) = 0 und f″(2) = 0. Dafür braucht man sechs Bedingungen, also eine Funktion 5. Grades. Jetzt sind Funktionswert, Steigung und Krümmung an beiden Stellen gleich.']],
+    bild: function (t) {
+      var ph = t < 0.2 ? 0 : t < 0.45 ? 1 : t < 0.75 ? 2 : 3;
+      var mitte = [null, { f: function (x) { return x; }, d: function () { return 1; }, dd: function () { return 0; } },
+        { f: function (x) { return -0.125 * x * x * x + 0.75 * x * x; }, d: function (x) { return -0.375 * x * x + 1.5 * x; }, dd: function (x) { return -0.75 * x + 1.5; } },
+        { f: function (x) { return 0.09375 * Math.pow(x, 5) - 0.5625 * Math.pow(x, 4) + x * x * x; }, d: function (x) { return 0.46875 * Math.pow(x, 4) - 2.25 * x * x * x + 3 * x * x; }, dd: function (x) { return 1.875 * x * x * x - 6.75 * x * x + 6 * x; } }][ph];
+      var k1 = Z.ks({ oben: 40, x: [-2, 4], y: [-1, 5], e: 32 }), k2 = Z.ks({ x: [-2, 4], y: [-1, 3], e: 32, oben: k1.H + 6, xName: 'x', yName: '' });
+      var s = k1.achsen() + k1.kurve(function () { return 0; }, 'cm', -2, 0) + k1.kurve(function (x) { return 1.5 * x - 1; }, 'cm', 2, 4);
+      if (mitte) s += k1.kurve(mitte.f, '', 0, 2, 80);
+      s += k1.punkt(0, 0, '', 'c1') + k1.punkt(2, 2, '', 'c1');
+      s += oben(k1, ['Zwei Gleisstücke', 'gerade Verbindung: Knicke', 'knickfrei (3. Grad)', 'ruckfrei (5. Grad)'][ph], 0, ph === 3 ? 'c2' : '');
+      s += k2.achsen();
+      if (mitte) {
+        s += k2.kurve(function () { return 0; }, 'c1', -2, 0) + k2.kurve(mitte.d, 'c1', 0, 2, 60) + k2.kurve(function () { return 1.5; }, 'c1', 2, 4);
+        s += k2.kurve(function () { return 0; }, 'c2 gestr', -2, 0) + k2.kurve(mitte.dd, 'c2 gestr', 0, 2, 60) + k2.kurve(function () { return 0; }, 'c2 gestr', 2, 4);
+        s += k2.text(-1.9, 2.5, 'f′', 'a-text c1') + k2.text(-1.4, 2.5, 'f″', 'a-text c2');
+      }
+      return Z.svg(Math.max(k1.B, k2.B), k2.H, s, 'Gleisübergang mit Steigung und Krümmung');
+    }
+  });
+
   def('F2', {
     titel: 'Extremwertproblem: Welches Rechteck ist am größten?', dauer: 13,
     texte: [[0, 'Ein Rechteck steht auf der x-Achse, die oberen Ecken liegen auf der Parabel f(x) = −0,5x² + 4,5. Die Breite ist 2u.'],

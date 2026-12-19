@@ -69,7 +69,7 @@
     ['V3', 'Länge von Vektoren und Kollinearität', 'v', ['V2'], 'Betrag, Länge, Abstand zweier Punkte, kollinear, parallel, Vielfaches'],
     ['V4', 'Geraden in Parameterform', 'v', ['V2'], 'Geradengleichung, Stützvektor, Richtungsvektor, Parameter, Punktprobe, Gerade durch zwei Punkte, Strecke'],
     ['V5', 'Lagebeziehungen von Geraden', 'v', ['V3', 'V4', 'G5'], 'parallel, identisch, windschief, Schnittpunkt, schneiden sich, Lage zweier Geraden'],
-    ['F1', 'Steckbriefaufgaben: Funktionen aus Bedingungen bestimmen', 'f', ['A4.3', 'L1'], 'Funktion bestimmen, Rekonstruktion, Bedingungen aufstellen, Steckbrief, Funktionsterm gesucht'],
+    ['F1', 'Steckbriefaufgaben: Funktionen aus Bedingungen bestimmen', 'f', ['A4.3', 'L1'], 'Funktion bestimmen, Rekonstruktion, Bedingungen aufstellen, Steckbrief, Funktionsterm gesucht, knickfrei, ruckfrei, Anschlussbedingungen, Übergang, Trassierung, Krümmung'],
     ['F2', 'Extremwertprobleme mit Nebenbedingung', 'f', ['A4.3'], 'Optimierung, Zielfunktion, Nebenbedingung, maximaler Flächeninhalt, minimal, Extremalproblem'],
     ['F5', 'Funktionen mit Parametern (Funktionenscharen)', 'f', ['A4.3', 'A4.5'], 'Parameter, Schar, Funktionenschar, Ortskurve, abhängig von a, Kurvenschar'],
     ['F6', 'Wurzelfunktion und Umkehrfunktion', 'f', ['A1.1', 'A1.7'], 'Wurzel, Quadratwurzel, umkehren, Umkehrfunktion, x hoch ein halb, Spiegelung an y = x'],
