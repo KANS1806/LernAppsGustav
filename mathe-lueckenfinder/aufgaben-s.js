@@ -281,7 +281,7 @@
     { text: 'In einer Lieferung sind 10 % der Teile defekt. Es werden {n} Teile geprüft. ', X: 'die Anzahl defekter Teile', p: Br(1, 10), tr: 'ein defektes Teil' }
   ];
   A.thema('S8', {
-    kurz: 'Eine <b>Bernoulli-Kette</b> besteht aus ' + m('n') + ' unabhängigen Versuchen mit nur zwei Ausgängen (Treffer mit Wahrscheinlichkeit ' + m('p') + '). Die Anzahl ' + m('X') + ' der Treffer ist <b>binomialverteilt</b>: ' + m('P(X=k)=\\binom{n}{k}\\cdot p^k\\cdot(1-p)^{n-k}') + '. Dabei ist ' + m('\\binom{n}{k}') + ' die Anzahl der Pfade mit genau ' + m('k') + ' Treffern (Taschenrechner: nCr bzw. binompdf).',
+    kurz: 'Eine <b>Bernoulli-Kette</b> besteht aus ' + m('n') + ' unabhängigen Versuchen mit nur zwei Ausgängen (Treffer mit Wahrscheinlichkeit ' + m('p') + '). Die Anzahl ' + m('X') + ' der Treffer ist <b>binomialverteilt</b>: ' + m('P(X=k)=\\binom{n}{k}\\cdot p^k\\cdot(1-p)^{n-k}') + '. Dabei ist ' + m('\\binom{n}{k}') + ' die Anzahl der Pfade mit genau ' + m('k') + ' Treffern (Taschenrechner: nCr bzw. binompdf).' + ' Das Modell passt nur, wenn ' + m('p') + ' gleich bleibt und die Versuche unabhängig sind. Beim Ziehen ohne Zurücklegen aus einer kleinen Urne ist das nicht so.',
     lk: 'Im LK leitest du den <b>Binomialkoeffizienten</b> ' + m('\\binom{n}{k}=\\frac{n!}{k!\\,(n-k)!}') + ' als Anzahl der Pfade selbst her.',
     beispiel: { aufgabe: 'Münze 4-mal: ' + m('P(X=2)') + '?', loesung: m('\\binom{4}{2}\\cdot 0{,}5^2\\cdot 0{,}5^2=6\\cdot\\frac{1}{16}=0{,}375') + '.' },
     arten: [
@@ -311,13 +311,28 @@
           ziel: rund({ titel: 'Wahrscheinlichkeit', frage: 'Multipliziere und runde.', praefix: 'P(X=1)\\approx', loesung: n * pf }),
           tipps: ['Der Treffer kann beim 1., 2., …, ' + n + '. Versuch kommen.', 'Ein Pfad: ' + m(brTex(B.p) + '\\cdot\\left(' + brTex(Br(B.p.d - B.p.n, B.p.d)) + '\\right)^{' + (n - 1) + '}') + '.'],
           weg: ['P(X=1)=' + n + '\\cdot ' + brTex(B.p) + '\\cdot\\left(' + brTex(Br(B.p.d - B.p.n, B.p.d)) + '\\right)^{' + (n - 1) + '}\\approx ' + dez(n * pf, 4)] });
+      },
+      function (st) {                          /* Liegt eine Bernoulli-Kette vor? */
+        var GUT = ['Ein Würfel wird 10-mal geworfen. X ist die Anzahl der Sechsen.', 'Bei einem Test mit 12 Fragen und je 4 Antworten wird jede Antwort zufällig geraten. X ist die Anzahl richtiger Antworten.',
+                   'Aus einer Urne mit 3 roten und 7 blauen Kugeln wird 5-mal mit Zurücklegen gezogen. X ist die Anzahl roter Kugeln.', 'Ein Glücksrad mit 5 gleich großen Feldern (1 Gewinnfeld) wird 8-mal gedreht. X ist die Anzahl der Gewinne.',
+                   'Eine Münze wird 20-mal geworfen. X ist die Anzahl von Kopf.', 'Eine Maschine produziert unabhängig voneinander 2 % Ausschuss. 50 Teile werden geprüft. X ist die Anzahl defekter Teile.'];
+        var SCHLECHT = [['Aus einer Urne mit 3 roten und 2 blauen Kugeln werden 3 Kugeln ohne Zurücklegen gezogen. X ist die Anzahl roter Kugeln.', 'Ohne Zurücklegen ändert sich die Trefferwahrscheinlichkeit von Zug zu Zug.'],
+                        ['Aus einer Gruppe von 6 Kindern (3 Mädchen) werden nacheinander 3 Kinder ausgelost, niemand doppelt. X ist die Anzahl der Mädchen.', 'Niemand wird doppelt gelost: Die Wahrscheinlichkeit ändert sich von Zug zu Zug.'],
+                        ['Eine Basketballspielerin wirft 10 Freiwürfe. Nach jedem Treffer wird sie sicherer und trifft beim nächsten Wurf eher.', 'Die Würfe sind nicht unabhängig, die Trefferwahrscheinlichkeit bleibt nicht gleich.'],
+                        ['Ein Würfel wird 6-mal geworfen. X ist die Summe der Augenzahlen.', 'X zählt keine Treffer: Jeder Wurf hat sechs verschiedene Werte, nicht nur Treffer oder Niete.']];
+        var s = aus(SCHLECHT), g = mische(GUT).slice(0, 3);
+        return aufgabe(st, { text: 'In welcher Situation darfst du nicht mit einer Bernoulli-Kette (Binomialverteilung) rechnen?',
+          schritte: [S('Bedingungen', 'Was muss bei einer Bernoulli-Kette gelten?', wahl({ optionen: [{ html: 'Jeder Versuch hat nur zwei Ausgänge (Treffer oder Niete), die Trefferwahrscheinlichkeit bleibt gleich und die Versuche sind unabhängig.' }, { html: 'Alle Ergebnisse sind gleich wahrscheinlich.' }, { html: 'Die Trefferwahrscheinlichkeit ist 0,5.' }] }))],
+          ziel: mitTitel(wahl({ optionen: [{ html: s[0] }].concat(g.map(function (t) { return { html: t }; })) }), 'Situation wählen', 'Welche Situation ist keine Bernoulli-Kette?'),
+          tipps: ['Prüfe bei jeder Situation: Zählt X Treffer? Bleibt p gleich? Beeinflussen sich die Versuche?', 'Achte auf „ohne Zurücklegen“ bei kleinen Urnen und auf Versuche, die voneinander abhängen.'],
+          weg: [{ text: s[1] + ' Deshalb ist das keine Bernoulli-Kette.' }] });
       }
     ]
   });
 
   /* ================= S9 Kumulierte Binomialverteilung ================= */
   A.thema('S9', {
-    kurz: 'Die <b>kumulierte Binomialverteilung</b> ' + m('P(X\\leq k)') + ' addiert alle Wahrscheinlichkeiten von 0 bis ' + m('k') + ' (Taschenrechner: binomcdf). Übersetze: „höchstens ' + m('k') + '“ = ' + m('P(X\\leq k)') + ', „weniger als ' + m('k') + '“ = ' + m('P(X\\leq k-1)') + ', „mindestens ' + m('k') + '“ = ' + m('1-P(X\\leq k-1)') + ', „zwischen ' + m('a') + ' und ' + m('b') + '“ = ' + m('P(X\\leq b)-P(X\\leq a-1)') + '.',
+    kurz: 'Die <b>kumulierte Binomialverteilung</b> ' + m('P(X\\leq k)') + ' addiert alle Wahrscheinlichkeiten von 0 bis ' + m('k') + ' (Taschenrechner: binomcdf). Übersetze: „höchstens ' + m('k') + '“ = ' + m('P(X\\leq k)') + ', „weniger als ' + m('k') + '“ = ' + m('P(X\\leq k-1)') + ', „mindestens ' + m('k') + '“ = ' + m('1-P(X\\leq k-1)') + ', „zwischen ' + m('a') + ' und ' + m('b') + '“ = ' + m('P(X\\leq b)-P(X\\leq a-1)') + '.' + ' <b>Mindestanzahl:</b> Damit mindestens ein Treffer mit Wahrscheinlichkeit ' + m('s') + ' kommt, löst du ' + m('1-(1-p)^n\\geq s') + ' mit dem Logarithmus und rundest auf.',
     lk: 'Im LK nutzt du die Binomialverteilung auch für <b>Prognose- und Konfidenzintervalle</b> und vergleichst sie mit der Normalverteilung.',
     beispiel: { aufgabe: m('n=10,\\ p=0{,}5') + ': mindestens 7 Treffer?', loesung: m('1-P(X\\leq 6)\\approx 1-0{,}8281=0{,}1719') + '.' },
     arten: [
@@ -339,6 +354,17 @@
           ziel: rund({ titel: 'Differenz', frage: 'Ziehe ab.', praefix: 'P(' + a + '\\leq X\\leq ' + b + ')\\approx', loesung: Fb - Fa, toleranz: 0.00015 }),
           tipps: ['Von allen Werten bis ' + b + ' ziehst du die Werte bis ' + (a - 1) + ' ab.', m('P(' + a + '\\leq X\\leq ' + b + ')=P(X\\leq ' + b + ')-P(X\\leq ' + (a - 1) + ')') + '.'],
           weg: [dez(Fb, 4) + '-' + dez(Fa, 4) + '\\approx ' + dez(Fb - Fa, 4)] });
+      },
+      function (st) {                          /* Mindestanzahl von Versuchen */
+        var p = aus([0.05, 0.1, 0.15, 0.2, 0.25, 0.3]), s = aus([0.9, 0.95, 0.99]), gr = Math.log(1 - s) / Math.log(1 - p), n = Math.ceil(gr - 1e-9);
+        var K = aus([{ t: 'Bei einem Losstand gewinnt jedes Los mit der Wahrscheinlichkeit ' + dezText(p) + '. Wie viele Lose musst du mindestens kaufen, damit du mit mindestens ' + Math.round(s * 100) + ' % Wahrscheinlichkeit mindestens einen Gewinn hast?', e: 'Lose' },
+                     { t: 'Eine Schützin trifft mit der Wahrscheinlichkeit ' + dezText(p) + ' ins Schwarze. Wie oft muss sie mindestens schießen, damit sie mit mindestens ' + Math.round(s * 100) + ' % Wahrscheinlichkeit mindestens einmal ins Schwarze trifft?', e: 'Schüsse' }]);
+        return aufgabe(st, { text: K.t,
+          schritte: [S('Ungleichung aufstellen', 'Mindestens ein Treffer ist das Gegenereignis von „kein Treffer“. Welche Ungleichung muss gelten?', wahl({ optionen: [{ tex: '1-' + dez(1 - p) + '^n\\geq ' + dez(s) }, { tex: dez(1 - p) + '^n\\geq ' + dez(s) }, { tex: '1-' + dez(p) + '^n\\geq ' + dez(s) }] })),
+                     S('Logarithmieren', 'Forme zu ' + m(dez(1 - p) + '^n\\leq ' + dez(runde(1 - s, 4))) + ' um und löse mit dem Logarithmus. Ab welchem Wert gilt die Ungleichung? Runde auf zwei Nachkommastellen.', rund({ praefix: 'n\\geq', loesung: gr }, 2))],
+          ziel: wert({ titel: 'Mindestanzahl', frage: 'Wie viele ' + K.e + ' sind mindestens nötig? Gib eine ganze Zahl an.', praefix: 'n=', loesung: n }),
+          tipps: [m('P(X\\geq 1)=1-P(X=0)=1-' + dez(1 - p) + '^n') + '.', 'Beim Teilen durch ' + m('\\ln(' + dez(1 - p) + ')<0') + ' dreht sich das Ungleichheitszeichen um: ' + m('n\\geq\\frac{\\ln(' + dez(runde(1 - s, 4)) + ')}{\\ln(' + dez(1 - p) + ')}') + '. Runde dann auf.'],
+          weg: ['1-' + dez(1 - p) + '^n\\geq ' + dez(s) + '\\ \\Leftrightarrow\\ ' + dez(1 - p) + '^n\\leq ' + dez(runde(1 - s, 4)), 'n\\geq\\frac{\\ln(' + dez(runde(1 - s, 4)) + ')}{\\ln(' + dez(1 - p) + ')}\\approx ' + dez(gr, 2), { text: 'Also sind mindestens ' + n + ' ' + K.e + ' nötig.' }] });
       }
     ]
   });
@@ -375,6 +401,59 @@
           ziel: mitTitel(wahl({ optionen: opt.map(function (x, i) { return { tex: 'k=' + x, ok: i === 0 }; }) }), 'Höchste Säule', 'Die höchste Säule liegt bei oder direkt neben ' + m('\\mu') + '. Prüfe mit binompdf. Wo ist sie?'),
           tipps: ['Die wahrscheinlichste Trefferzahl liegt nahe bei ' + m('\\mu') + '.', 'Vergleiche ' + m('P(X=' + Math.floor(mu) + ')') + ' und ' + m('P(X=' + Math.ceil(mu) + ')') + ' mit binompdf.'],
           weg: ['\\mu=' + dez(mu), 'P(X=' + best + ')\\approx ' + dez(pmf(n, p, best), 4) + '\\ \\text{ist am größten}'] });
+      }
+    ]
+  });
+  /* ================= S11 Zählprinzipien und Binomialkoeffizient (GK-S2/LK-S2: Urnenmodelle, Ziehen mit/ohne Zurücklegen, mit/ohne Reihenfolge) ================= */
+  function fak(n) { var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+  function fall(n, k) { var r = 1; for (var i = 0; i < k; i++) r *= n - i; return r; }
+  var MODELLE = ['mit Reihenfolge, mit Zurücklegen: ' + m('n^k'), 'mit Reihenfolge, ohne Zurücklegen: ' + m('n\\cdot(n-1)\\cdot\\ldots\\cdot(n-k+1)'), 'ohne Reihenfolge, ohne Zurücklegen: ' + m('\\binom{n}{k}')];
+  function modellWahl(i) { return wahl({ festeReihenfolge: true, optionen: MODELLE.map(function (t, j) { return { html: t, ok: i === j }; }) }); }
+  A.thema('S11', {
+    kurz: 'Zählprinzipien im Urnenmodell: Ziehst du ' + m('k') + '-mal aus ' + m('n') + ' Kugeln <b>mit Zurücklegen</b> und achtest auf die Reihenfolge, gibt es ' + m('n^k') + ' Möglichkeiten. <b>Ohne Zurücklegen</b> mit Reihenfolge sind es ' + m('n\\cdot(n-1)\\cdot\\ldots\\cdot(n-k+1)') + ', für ' + m('k=n') + ' also ' + m('n!') + '. Ohne Reihenfolge (gleichzeitig ziehen, auswählen) teilst du noch durch ' + m('k!') + ': Das ist der <b>Binomialkoeffizient</b> ' + m('\\binom{n}{k}=\\frac{n!}{k!\\,(n-k)!}') + '.',
+    beispiel: { aufgabe: 'Wie viele Möglichkeiten gibt es, aus 5 Personen ein Team aus 2 Personen auszuwählen?', loesung: m('\\frac{5\\cdot 4}{2\\cdot 1}=10=\\binom{5}{2}') + '.' },
+    arten: [
+      function (st) {                          /* mit Reihenfolge, mit Zurücklegen */
+        var K = aus([{ t: 'Ein Zahlenschloss hat {k} Ringe mit den Ziffern 0 bis 9.', n: 10, ks: [3, 4], w: 'Einstellungen' }, { t: 'Ein Würfel wird {k}-mal geworfen. Die Augenzahlen werden der Reihe nach notiert.', n: 6, ks: [2, 3, 4], w: 'Ergebnisse' },
+                     { t: 'Eine Ampelfolge besteht aus {k} Signalen, jedes ist rot, gelb oder grün.', n: 3, ks: [3, 4, 5], w: 'Folgen' }, { t: 'Ein Code besteht aus {k} Buchstaben aus A, B, C, D und E. Buchstaben dürfen sich wiederholen.', n: 5, ks: [2, 3, 4], w: 'Codes' }]);
+        var k = aus(K.ks), N = Math.pow(K.n, k);
+        return aufgabe(st, { text: K.t.replace('{k}', k) + ' Wie viele ' + K.w + ' gibt es? Wie wahrscheinlich ist es, durch zufälliges Raten genau ein bestimmtes Ergebnis zu treffen?',
+          schritte: [S('Modell wählen', 'Welches Zählprinzip passt?', modellWahl(0))],
+          ziel: [wert({ titel: 'Anzahl berechnen', frage: 'Für jede der ' + k + ' Stellen gibt es ' + K.n + ' Möglichkeiten.', praefix: 'N=', loesung: N }),
+                 bruch({ titel: 'Wahrscheinlichkeit', frage: 'Gib die Wahrscheinlichkeit als Bruch an.', praefix: 'P=', loesung: Br(1, N) })],
+          tipps: ['Die Reihenfolge zählt, und jede Möglichkeit darf mehrfach vorkommen (wie Ziehen mit Zurücklegen).', m(K.n + '^{' + k + '}') + ' Möglichkeiten. Genau eine davon ist die gesuchte.'],
+          weg: ['N=' + K.n + '^{' + k + '}=' + N, 'P=\\frac{1}{' + N + '}'] });
+      },
+      function (st) {                          /* mit Reihenfolge, ohne Zurücklegen */
+        var K = aus([{ t: 'Bei einem Lauf starten {n} Kinder. Wie viele Möglichkeiten gibt es für die Plätze 1, 2 und 3?', k: 3 }, { t: 'Aus {n} Bewerbungen werden eine Vorsitzende, eine Stellvertreterin und eine Kassenwartin gewählt. Jede Person kann nur ein Amt haben. Wie viele Möglichkeiten gibt es?', k: 3 },
+                     { t: '{n} Bücher werden nebeneinander ins Regal gestellt. Wie viele Reihenfolgen gibt es?', k: 0 }, { t: 'Aus {n} Liedern werden 2 nacheinander abgespielt, kein Lied doppelt. Wie viele Möglichkeiten gibt es?', k: 2 }]);
+        var n = K.k === 0 ? aus([4, 5, 6]) : aus([5, 6, 7, 8, 10]), k = K.k || n, N = fall(n, k), fakt = []; for (var i = 0; i < k; i++) fakt.push(n - i);
+        return aufgabe(st, { text: K.t.replace('{n}', n),
+          schritte: [S('Modell wählen', 'Welches Zählprinzip passt?', modellWahl(1)),
+                     S('Erste Stelle', 'Wie viele Möglichkeiten gibt es für die erste Stelle, wie viele noch für die zweite?', wert({ praefix: 'n\\cdot(n-1)=' + n + '\\cdot ' + (n - 1) + '=', loesung: n * (n - 1) }))],
+          ziel: wert({ titel: 'Anzahl berechnen', frage: 'Multipliziere für alle ' + k + ' Stellen.', praefix: 'N=', loesung: N }),
+          tipps: ['Die Reihenfolge zählt, aber niemand kommt doppelt vor: Mit jeder Stelle gibt es eine Möglichkeit weniger.', m(fakt.join('\\cdot ')) + (k === n ? ' = ' + m(n + '!') : '') + '.'],
+          weg: ['N=' + fakt.join('\\cdot ') + '=' + N] });
+      },
+      function (st) {                          /* ohne Reihenfolge: Binomialkoeffizient */
+        var K = aus([{ t: 'Aus {n} Personen wird ein Team aus {k} Personen ausgewählt.', w: 'Teams' }, { t: 'Aus einer Urne mit {n} verschiedenen Kugeln werden {k} Kugeln gleichzeitig gezogen.', w: 'Ziehungen' }, { t: 'Von {n} Wahlpflichtkursen soll man {k} belegen.', w: 'Kombinationen' }]);
+        var n = aus([5, 6, 7, 8, 10]), k = aus([2, 3]), geord = fall(n, k), C = bc(n, k);
+        return aufgabe(st, { text: K.t.replace('{n}', n).replace('{k}', k) + ' Wie viele ' + K.w + ' gibt es? Rechne ohne Taschenrechner.',
+          schritte: [S('Modell wählen', 'Welches Zählprinzip passt?', modellWahl(2)),
+                     S('Mit Reihenfolge zählen', 'Zähle zuerst so, als ob die Reihenfolge eine Rolle spielt.', wert({ praefix: n + '\\cdot ' + (n - 1) + (k === 3 ? '\\cdot ' + (n - 2) : '') + '=', loesung: geord })),
+                     S('Gleiche Auswahlen', 'Wie oft wurde dabei jede Auswahl gezählt? Das sind die Reihenfolgen von ' + k + ' Elementen.', wert({ praefix: k + '!=', loesung: fak(k) }))],
+          ziel: wert({ titel: 'Binomialkoeffizient', frage: 'Teile und gib ' + m('\\binom{' + n + '}{' + k + '}') + ' an.', praefix: '\\binom{' + n + '}{' + k + '}=', loesung: C }),
+          tipps: ['Die Reihenfolge spielt keine Rolle: Jede Auswahl wurde beim geordneten Zählen ' + m(k + '!=' + fak(k)) + '-mal gezählt.', m('\\binom{' + n + '}{' + k + '}=\\frac{' + n + '\\cdot ' + (n - 1) + (k === 3 ? '\\cdot ' + (n - 2) : '') + '}{' + (k === 3 ? '3\\cdot 2\\cdot 1' : '2\\cdot 1') + '}') + '.'],
+          weg: ['\\binom{' + n + '}{' + k + '}=\\frac{' + geord + '}{' + fak(k) + '}=' + C] });
+      },
+      function (st) {                          /* Wahrscheinlichkeit beim gleichzeitigen Ziehen */
+        var r = aus([3, 4, 5]), b = aus([3, 4, 5, 6]), k = aus([2, 3]), j = ganz(1, k - 1), N = bc(r + b, k), G = bc(r, j) * bc(b, k - j);
+        return aufgabe(st, { text: 'In einer Urne liegen ' + r + ' rote und ' + b + ' blaue Kugeln. Es werden ' + k + ' Kugeln gleichzeitig gezogen. Wie wahrscheinlich ist es, dass genau ' + j + (j === 1 ? ' rote Kugel' : ' rote Kugeln') + ' dabei ' + (j === 1 ? 'ist' : 'sind') + '?',
+          schritte: [S('Alle Möglichkeiten', 'Wie viele Möglichkeiten gibt es, ' + k + ' von ' + (r + b) + ' Kugeln zu ziehen?', wert({ praefix: '\\binom{' + (r + b) + '}{' + k + '}=', loesung: N })),
+                     S('Günstige Möglichkeiten', 'Wähle ' + j + ' von ' + r + ' roten und ' + (k - j) + ' von ' + b + ' blauen Kugeln.', wert({ praefix: '\\binom{' + r + '}{' + j + '}\\cdot\\binom{' + b + '}{' + (k - j) + '}=', loesung: G }))],
+          ziel: bruch({ titel: 'Wahrscheinlichkeit', frage: 'Teile günstige durch mögliche Fälle und kürze.', praefix: 'P=', loesung: Br(G, N) }),
+          tipps: ['Gleichzeitig ziehen heißt: ohne Zurücklegen, ohne Reihenfolge. Zähle mit Binomialkoeffizienten.', m('P=\\frac{\\binom{' + r + '}{' + j + '}\\cdot\\binom{' + b + '}{' + (k - j) + '}}{\\binom{' + (r + b) + '}{' + k + '}}') + '.'],
+          weg: ['P=\\frac{' + bc(r, j) + '\\cdot ' + bc(b, k - j) + '}{' + N + '}=' + brTex(Br(G, N))] });
       }
     ]
   });

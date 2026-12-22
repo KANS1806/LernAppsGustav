@@ -35,7 +35,7 @@
 
   /* ================= I1 Rekonstruktion von Beständen ================= */
   A.thema('I1', {
-    kurz: 'Kennst du die <b>Änderungsrate</b> (zum Beispiel Zufluss in Liter pro Minute), dann ist die Änderung des Bestands der <b>orientierte Flächeninhalt</b> unter dem Graphen der Rate. Flächen über der t-Achse zählen positiv (Zufluss), Flächen darunter negativ (Abfluss). Endbestand = Anfangsbestand + Änderung.',
+    kurz: 'Kennst du die <b>Änderungsrate</b> (zum Beispiel Zufluss in Liter pro Minute), dann ist die Änderung des Bestands der <b>orientierte Flächeninhalt</b> unter dem Graphen der Rate. Flächen über der t-Achse zählen positiv (Zufluss), Flächen darunter negativ (Abfluss). Endbestand = Anfangsbestand + Änderung.' + ' Ist die Rate nicht konstant, schätzt du mit Rechtecken ab: Die <b>Untersumme</b> nimmt in jedem Streifen den kleinsten, die <b>Obersumme</b> den größten Wert. Solche Produktsummen schreibt man mit dem <b>Summenzeichen</b>, zum Beispiel ' + m('\\sum_{i=1}^{4}r(i)\\cdot 1=r(1)+r(2)+r(3)+r(4)') + '.',
     beispiel: { aufgabe: 'In ein Becken mit 10 m³ fließen 2 Stunden lang 3 m³ pro Stunde, dann 1 Stunde lang 4 m³ pro Stunde ab. Wie viel Wasser ist danach im Becken?', loesung: m('10+2\\cdot 3+1\\cdot(-4)=12') + ', also 12 m³.' },
     arten: [
       function (st) {                          /* stückweise konstante Rate */
@@ -68,6 +68,30 @@
           ziel: mitTitel(wahl({ optionen: [{ tex: 't=' + t0 }, { tex: 't=0' }, { tex: 't=6' }] }), 'Maximum deuten', 'Wann ist die Wassermenge am größten?'),
           tipps: ['Positive Rate: Der Bestand nimmt zu. Negative Rate: Er nimmt ab.', 'Der Bestand ist am größten, wenn die Rate von positiv zu negativ wechselt.'],
           weg: [{ text: 'Bis t = ' + t0 + ' ist die Rate positiv, danach negativ. Also ist bei t = ' + t0 + ' am meisten Wasser im Behälter.' }] });
+      },
+      function (st) {                          /* Unter- und Obersumme */
+        var a = aus([0.25, 0.5, 1]), c = aus([0, 1, 2]), f = function (x) { return a * x * x + c; }, U = f(0) + f(1) + f(2) + f(3), O = f(1) + f(2) + f(3) + f(4);
+        var str = []; [0, 1, 2, 3].forEach(function (i) { str.push({ x1: i, y1: f(i), x2: i + 1, y2: f(i) }, { x1: i + 1, y1: 0, x2: i + 1, y2: f(i + 1) }, { x1: i, y1: f(i + 1), x2: i + 1, y2: f(i + 1) }); });
+        var ft = summe([[a, 't^2'], [c, '']]);
+        var bild = Grafik.plot({ x: [0, 4.5], y: [-0.5, f(4) + 1], einheit: f(4) > 10 ? 18 : 30, kurven: [{ f: function (t) { return t >= 0 && t <= 4 ? f(t) : NaN; } }], strecken: str,
+          flaechen: [0, 1, 2, 3].map(function (i) { return { f: function () { return f(i); }, a: i, b: i + 1 }; }), titel: 'Untersumme (Fläche) und Obersumme (obere Rechtecke)' });
+        return aufgabe(st, { text: 'Die Zuflussrate in einen Tank ist ' + m('r(t)=' + ft) + ' (in m³ pro Stunde, ' + m('t') + ' in Stunden). Schätze die zugeflossene Menge in den ersten 4 Stunden mit 4 Rechtecken der Breite 1 ab: unten mit der Untersumme, oben mit der Obersumme.', bild: bild,
+          schritte: [S('Höhen der Untersumme', 'Die Rate steigt. Welche Funktionswerte sind die Rechteckhöhen der Untersumme?', wahl({ optionen: [{ tex: 'r(0),\\ r(1),\\ r(2),\\ r(3)' }, { tex: 'r(1),\\ r(2),\\ r(3),\\ r(4)' }, { tex: 'r(0),\\ r(2),\\ r(4)' }] }))],
+          ziel: [wert({ titel: 'Untersumme', frage: 'Berechne ' + m('U_4=1\\cdot\\left(r(0)+r(1)+r(2)+r(3)\\right)') + '.', praefix: 'U_4=', loesung: U, einheit: 'm³' }),
+                 wert({ titel: 'Obersumme', frage: 'Berechne ' + m('O_4=1\\cdot\\left(r(1)+r(2)+r(3)+r(4)\\right)') + '.', praefix: 'O_4=', loesung: O, einheit: 'm³' })],
+          tipps: ['Die Rate steigt. Bei der Untersumme nimmst du in jedem Streifen den kleinsten Wert, also den linken Rand. Bei der Obersumme den größten, also den rechten Rand.', 'Funktionswerte: ' + m([0, 1, 2, 3, 4].map(function (i) { return 'r(' + i + ')=' + dez(f(i)); }).join(',\\ ')) + '.'],
+          weg: ['U_4=' + [0, 1, 2, 3].map(function (i) { return dez(f(i)); }).join('+') + '=' + dez(U), 'O_4=' + [1, 2, 3, 4].map(function (i) { return dez(f(i)); }).join('+') + '=' + dez(O), { text: 'Die zugeflossene Menge liegt zwischen ' + dezText(U) + ' m³ und ' + dezText(O) + ' m³. Mit schmaleren Streifen wird die Schätzung genauer.' }] });
+      },
+      function (st) {                          /* Produktsumme mit Summenzeichen */
+        var a = aus([1, 2, 3]), b = ganz(-2, 3), n = aus([3, 4, 5]), dx = aus([0.5, 2]), werte = [], s = 0;
+        for (var i = 1; i <= n; i++) { werte.push(a * i + b); s += a * i + b; }
+        var inn = summe([[a, 'i'], [b, '']]), j = ganz(2, n);
+        return aufgabe(st, { text: 'Produktsummen schreibt man kurz mit dem Summenzeichen. Berechne die Summe ' + m('S') + '.', gegeben: 'S=\\sum_{i=1}^{' + n + '}\\left(' + inn + '\\right)\\cdot ' + dez(dx),
+          schritte: [S('Einen Summanden bestimmen', 'Setze ' + m('i=' + j) + ' ein. Wie heißt dieser Summand?', wert({ praefix: '\\left(' + inn.replace(/i/g, '\\cdot ' + j).replace(/^\\cdot /, '') + '\\right)\\cdot ' + dez(dx) + '=', loesung: (a * j + b) * dx })),
+                     S('Klammerwerte addieren', 'Addiere die Klammerwerte für ' + m('i=1') + ' bis ' + m('i=' + n) + '.', wert({ praefix: werte.map(function (w) { return kl(w); }).join('+') + '=', loesung: s }))],
+          ziel: wert({ titel: 'Summe berechnen', frage: 'Berechne den Wert der Summe.', praefix: 'S=', loesung: s * dx }),
+          tipps: [m('\\sum_{i=1}^{' + n + '}') + ' heißt: Setze nacheinander ' + m('i=1,2,\\ldots,' + n) + ' ein und addiere alle Summanden.', 'Der Faktor ' + m(dez(dx)) + ' (die Streifenbreite) steckt in jedem Summanden. Du kannst ihn ausklammern: ' + m(dez(dx) + '\\cdot(' + werte.join('+') + ')') + '.'],
+          weg: ['\\sum_{i=1}^{' + n + '}\\left(' + inn + '\\right)\\cdot ' + dez(dx) + '=' + dez(dx) + '\\cdot\\left(' + werte.map(function (w) { return kl(w); }).join('+') + '\\right)=' + dez(dx) + '\\cdot ' + s + '=' + dez(s * dx)] });
       }
     ]
   });

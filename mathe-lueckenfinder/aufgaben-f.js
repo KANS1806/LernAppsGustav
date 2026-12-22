@@ -119,7 +119,7 @@
 
   /* ================= F2 Extremwertprobleme ================= */
   A.thema('F2', {
-    kurz: 'Bei einem <b>Extremwertproblem</b> soll eine Größe möglichst groß oder klein werden. 1. Stelle die <b>Zielfunktion</b> auf (die Größe, die extremal werden soll). 2. Nutze die <b>Nebenbedingung</b>, damit nur noch eine Variable vorkommt. 3. Bestimme das Maximum oder Minimum mit der Ableitung. 4. Prüfe, ob der Wert im sinnvollen Bereich liegt.',
+    kurz: 'Bei einem <b>Extremwertproblem</b> soll eine Größe möglichst groß oder klein werden. 1. Stelle die <b>Zielfunktion</b> auf (die Größe, die extremal werden soll). 2. Nutze die <b>Nebenbedingung</b>, damit nur noch eine Variable vorkommt. 3. Bestimme das Maximum oder Minimum mit der Ableitung. 4. Prüfe, ob der Wert im sinnvollen Bereich liegt.' + ' Liegt die Extremstelle nicht im Definitionsbereich, liegt das größte oder kleinste Ergebnis am Rand (<b>Randextremum</b>). Zielfunktionen können auch Brüche wie ' + m('\\frac{1}{r}') + ' enthalten (Verpackungsprobleme).',
     beispiel: { aufgabe: 'Ein Rechteck hat den Umfang 20 cm. Wann ist der Flächeninhalt maximal?', loesung: 'Nebenbedingung ' + m('2x+2y=20') + ', also ' + m('y=10-x') + '. Zielfunktion ' + m('A(x)=x(10-x)=10x-x^2') + '. ' + m("A'(x)=10-2x=0") + ' liefert ' + m('x=5') + '. Das Quadrat mit 5 cm hat den größten Inhalt: 25 cm².' },
     arten: [
       function (st) {                          /* Rechteck: Umfang fest oder Zaun an einer Mauer */
@@ -158,6 +158,29 @@
           ziel: wert({ titel: 'Größtes Volumen berechnen', frage: 'Berechne das größte Volumen.', praefix: 'V_{\\max}=', loesung: Vmax, einheit: 'cm³' }),
           tipps: [m('V(x)=x\\left(' + s + '-2x\\right)^2') + '. Für ' + m('x=' + (s / 2)) + ' bleibt nichts übrig.', m("V'(x)=" + poly(ab(Vk)) + '=0') + '. Teile durch ' + m('12') + ' und nutze die p-q-Formel.'],
           weg: ['V(x)=x\\left(' + s + '-2x\\right)^2=' + poly(Vk), "V'(x)=" + poly(ab(Vk)) + '=0\\ \\Rightarrow\\ x=' + xs + '\\ \\text{oder}\\ x=' + (s / 2), 'V(' + xs + ')=' + dez(Vmax) + '\\ \\text{cm}^3'] });
+      },
+      function (st) {                          /* Randextremum: die Mauer ist zu kurz */
+        var L = aus([40, 60, 80, 100]), M = L / 2 - aus([4, 6, 10]), xs = L / 4, xr = (L - M) / 2, Ak = [-2, L, 0], Amax = xr * M;
+        return aufgabe(st, { text: 'Mit ' + L + ' m Zaun soll an einer Mauer ein rechteckiges Beet eingezäunt werden. An der Mauer braucht man keinen Zaun. Die Mauer ist aber nur ' + M + ' m lang: Die Seite ' + m('y') + ' parallel zur Mauer darf höchstens ' + M + ' m lang sein. ' + m('x') + ' ist die Länge der beiden anderen Seiten. Wie groß kann das Beet höchstens werden?',
+          schritte: [S('Zielfunktion', 'Aus ' + m('2x+y=' + L) + ' folgt ' + m('y=' + L + '-2x') + '. Stelle ' + m('A(x)=x\\cdot y') + ' auf und multipliziere aus.', term({ praefix: 'A(x)=', loesung: poly(Ak), form: ['ausmultipliziert'], roh: 'x\\left(' + L + '-2x\\right)' })),
+                     S('Extremstelle ohne Einschränkung', 'Löse ' + m("A'(x)=0") + '.', wert({ praefix: 'x=', loesung: xs, einheit: 'm' })),
+                     S('Definitionsbereich', 'Wegen ' + m('y=' + L + '-2x\\leq ' + M) + ' darf ' + m('x') + ' nicht zu klein sein. Wie groß muss ' + m('x') + ' mindestens sein?', wert({ praefix: 'x\\geq ', loesung: xr, einheit: 'm' })),
+                     S('Stelle prüfen', 'Liegt ' + m('x=' + dez(xs)) + ' im Definitionsbereich ' + m('\\left[' + dez(xr) + '\\,;\\,' + (L / 2) + '\\right]') + '?', wahl({ festeReihenfolge: true, optionen: [{ html: 'Nein. Auf dem ganzen Definitionsbereich fällt A, das Maximum liegt am linken Rand.', ok: true }, { html: 'Ja, dort liegt das Maximum.', ok: false }] }))],
+          ziel: wert({ titel: 'Größten Flächeninhalt berechnen', frage: 'Berechne den größten Flächeninhalt. Achte auf den Rand des Definitionsbereichs.', praefix: 'A_{\\max}=', loesung: Amax, einheit: 'm²' }),
+          tipps: ['Ohne Einschränkung wäre ' + m('x=' + dez(xs)) + ' am besten, dann wäre ' + m('y=' + (L / 2)) + ' m. Die Mauer ist aber nur ' + M + ' m lang.', 'Wenn die Extremstelle nicht im Definitionsbereich liegt, liegt das Maximum am Rand (Randextremum): ' + m('x=' + dez(xr)) + ', ' + m('y=' + M) + '.'],
+          weg: ['A(x)=' + poly(Ak) + ',\\quad D=\\left[' + dez(xr) + '\\,;\\,' + (L / 2) + '\\right]', "A'(x)=0\\ \\Rightarrow\\ x=" + dez(xs) + '\\notin D', 'A\\ \\text{fällt auf } D\\ \\Rightarrow\\ A_{\\max}=A(' + dez(xr) + ')=' + dez(xr) + '\\cdot ' + M + '=' + dez(Amax) + '\\ \\text{m}^2'] });
+      },
+      function (st) {                          /* Verpackungsproblem: Dose mit kleinster Oberfläche */
+        var V = aus([250, 330, 500, 1000]), r = Math.cbrt(V / (2 * Math.PI)), O = 2 * Math.PI * r * r + 2 * V / r, ber = { r: [1, 6] };
+        var gr = function (o, s, tol) { o.loesung = dez(o.loesung, s); o.toleranz = tol || 0.6 * Math.pow(10, -s); o.bausteine = []; return H.gerundet(o); };
+        return aufgabe(st, { text: 'Eine zylinderförmige Dose soll ' + V + ' cm³ fassen. Für welchen Radius ' + m('r') + ' braucht man am wenigsten Blech (kleinste Oberfläche)?',
+          schritte: [S('Nebenbedingung', 'Aus ' + m('V=\\pi r^2h=' + V) + ' folgt ' + m('h') + '. Gib ' + m('h') + ' in Abhängigkeit von ' + m('r') + ' an.', termIn('r', { praefix: 'h=', loesung: '\\frac{' + V + '}{\\pi r^2}', bausteine: ['r', 'hoch2', 'bruch', 'pi'], bereich: ber })),
+                     S('Zielfunktion', 'Setze in ' + m('O=2\\pi r^2+2\\pi rh') + ' ein und vereinfache.', termIn('r', { praefix: 'O(r)=', loesung: '2\\pi r^2+\\frac{' + 2 * V + '}{r}', bausteine: ['r', 'hoch2', 'hoch', 'bruch', 'pi'], bereich: ber })),
+                     S('Ableitung', 'Leite ab. Schreibe ' + m('\\frac{' + 2 * V + '}{r}=' + 2 * V + 'r^{-1}') + '.', termIn('r', { praefix: "O'(r)=", loesung: '4\\pi r-\\frac{' + 2 * V + '}{r^2}', bausteine: ['r', 'hoch2', 'hoch', 'bruch', 'pi'], bereich: ber }))],
+          ziel: [gr({ titel: 'Radius berechnen', frage: 'Löse ' + m("O'(r)=0") + ' und runde auf zwei Nachkommastellen.', praefix: 'r\\approx', loesung: r, einheit: 'cm' }, 2),
+                 gr({ titel: 'Kleinste Oberfläche', frage: 'Berechne die kleinste Oberfläche. Runde auf eine Nachkommastelle.', praefix: 'O_{\\min}\\approx', loesung: O, einheit: 'cm²' }, 1, 0.3)],
+          tipps: ['Die Zielfunktion ist nicht ganzrational: ' + m('\\frac{1}{r}') + ' hat die Ableitung ' + m('-\\frac{1}{r^2}') + '.', m('4\\pi r=\\frac{' + 2 * V + '}{r^2}') + ', also ' + m('r^3=\\frac{' + V + '}{2\\pi}') + '.'],
+          weg: ['h=\\frac{' + V + '}{\\pi r^2},\\quad O(r)=2\\pi r^2+\\frac{' + 2 * V + '}{r}', "O'(r)=4\\pi r-\\frac{" + 2 * V + "}{r^2}=0\\ \\Rightarrow\\ r=\\sqrt[3]{\\frac{" + V + "}{2\\pi}}\\approx " + dez(r, 2), 'O_{\\min}\\approx ' + dez(O, 1) + '\\ \\text{cm}^2', { text: 'Dann ist h = 2r: Die Dose ist genau so hoch wie breit.' }] });
       }
     ]
   });
@@ -282,7 +305,7 @@
   /* ================= F6 Wurzelfunktion und Umkehrfunktion ================= */
   var WZ = ['x', 'wurzel', 'hoch2', 'bruch'];
   A.thema('F6', {
-    kurz: 'Die <b>Wurzelfunktion</b> ' + m('f(x)=\\sqrt{x}=x^{\\frac{1}{2}}') + ' ist für ' + m('x\\geq 0') + ' definiert. Ihre Ableitung ist ' + m("f'(x)=\\frac{1}{2\\sqrt{x}}") + '. Sie ist die <b>Umkehrfunktion</b> von ' + m('y=x^2') + ' für ' + m('x\\geq 0') + ': Du löst ' + m('y=x^2') + ' nach ' + m('x') + ' auf und vertauschst ' + m('x') + ' und ' + m('y') + '. Der Graph der Umkehrfunktion ist an der Geraden ' + m('y=x') + ' gespiegelt.',
+    kurz: 'Die <b>Wurzelfunktion</b> ' + m('f(x)=\\sqrt{x}=x^{\\frac{1}{2}}') + ' ist für ' + m('x\\geq 0') + ' definiert. Ihre Ableitung ist ' + m("f'(x)=\\frac{1}{2\\sqrt{x}}") + '. Sie ist die <b>Umkehrfunktion</b> von ' + m('y=x^2') + ' für ' + m('x\\geq 0') + ': Du löst ' + m('y=x^2') + ' nach ' + m('x') + ' auf und vertauschst ' + m('x') + ' und ' + m('y') + '. Der Graph der Umkehrfunktion ist an der Geraden ' + m('y=x') + ' gespiegelt.' + ' Auch ' + m('\\frac{1}{x}=x^{-1}') + ' leitest du mit der Potenzregel ab: ' + m("\\left(\\frac{1}{x}\\right)'=-\\frac{1}{x^2}") + '.',
     lk: 'Im LK bildest du Umkehrfunktionen auch allgemein, zum Beispiel von ' + m('f(x)=2x+3') + ': ' + m('\\overline{f}(x)=\\frac{1}{2}x-\\frac{3}{2}') + ', und nutzt sie, um ' + m('\\ln') + ' als Umkehrfunktion von ' + m('e^x') + ' zu verstehen.',
     beispiel: { aufgabe: 'Leite ' + m('f(x)=4\\sqrt{x}') + ' ab und bestimme ' + m("f'(4)") + '.', loesung: m("f'(x)=\\frac{4}{2\\sqrt{x}}=\\frac{2}{\\sqrt{x}}") + ', ' + m("f'(4)=1") + '.' },
     arten: [
@@ -315,6 +338,17 @@
                  wert({ titel: 'Definitionsbereich', frage: 'Ab welchem ' + m('x') + ' ist ' + m('\\overline{f}') + ' definiert? Gib die kleinste Zahl an.', praefix: 'x\\geq ', loesung: e })],
           tipps: [m('y' + (e ? vz(-e) : '') + '=\\left(' + poly([1, -d]) + '\\right)^2') + '. Ziehe die Wurzel (positiv, weil ' + m('x\\geq ' + d) + ').', 'Unter der Wurzel darf nichts Negatives stehen: ' + m(poly([1, -e]) + '\\geq 0') + '.'],
           weg: ['x=' + invY, '\\overline{f}(x)=' + inv, '\\text{definiert für }x\\geq ' + e] });
+      },
+      function (st) {                          /* Ableitung von a/x */
+        var a = aus([-6, -4, -3, -2, 2, 3, 4, 6, 8]), b = ganz(-3, 3), x0 = aus([-2, -1, 1, 2, 3]), ber = { x: [0.5, 4] };
+        var fr = (a < 0 ? '-' : '') + '\\frac{' + Math.abs(a) + '}{x}', f = fr + (b ? summe([[b, 'x']]).replace(/^(?!-)/, '+') : '');
+        var d1 = (a > 0 ? '-' : '') + '\\frac{' + Math.abs(a) + '}{x^2}' + (b ? vz(b) : ''), w = Br(-a + b * x0 * x0, x0 * x0);
+        return aufgabe(st, { text: 'Bestimme die Steigung des Graphen an der Stelle ' + m('x=' + x0) + '.', gegeben: 'f(x)=' + f,
+          schritte: [S('Als Potenz schreiben', 'Schreibe ' + m(fr) + ' als Potenz von ' + m('x') + ' (ohne Bruch).', term({ praefix: fr + '=', loesung: a + 'x^{-1}', form: ['ohneBruch'], bausteine: ['x', 'hoch'], bereich: ber })),
+                     S('Ableitung angeben', 'Leite mit der Potenzregel ab: ' + m("\\left(x^{-1}\\right)'=-x^{-2}=-\\frac{1}{x^2}") + '.', term({ praefix: "f'(x)=", loesung: d1, bausteine: ['x', 'hoch2', 'hoch', 'bruch'], bereich: ber }))],
+          ziel: zahl({ titel: 'Steigung berechnen', frage: 'Setze ' + m('x=' + x0) + ' ein.', praefix: "f'(" + x0 + ')=', loesung: brTex(w) }),
+          tipps: [m('\\frac{1}{x}=x^{-1}') + '. Die Potenzregel gilt auch für negative Exponenten.', m("f'(x)=" + d1) + '. Setze ' + m(String(x0)) + ' ein.'],
+          weg: [fr + '=' + a + 'x^{-1}', "f'(x)=" + (-a) + 'x^{-2}' + (b ? vz(b) : '') + '=' + d1, "f'(" + x0 + ')=' + brTex(w)] });
       }
     ]
   });

@@ -64,7 +64,7 @@
 
   /* ================= V2 Rechnen mit Vektoren ================= */
   A.thema('V2', {
-    kurz: 'Vektoren addierst und subtrahierst du koordinatenweise. Bei der Multiplikation mit einer Zahl (Skalar) wird jede Koordinate mit der Zahl multipliziert: Der Pfeil wird gestreckt, bei negativer Zahl umgedreht. Eine Summe von Vielfachen wie ' + m('2\\vec{a}-3\\vec{b}') + ' heißt Linearkombination. Den Mittelpunkt einer Strecke erhältst du mit ' + m('\\vec{m}=\\frac{1}{2}(\\vec{a}+\\vec{b})') + '.',
+    kurz: 'Vektoren addierst und subtrahierst du koordinatenweise. Bei der Multiplikation mit einer Zahl (Skalar) wird jede Koordinate mit der Zahl multipliziert: Der Pfeil wird gestreckt, bei negativer Zahl umgedreht. Eine Summe von Vielfachen wie ' + m('2\\vec{a}-3\\vec{b}') + ' heißt Linearkombination. Den Mittelpunkt einer Strecke erhältst du mit ' + m('\\vec{m}=\\frac{1}{2}(\\vec{a}+\\vec{b})') + '.' + ' Ein Punkt ' + m('T') + ', der ' + m('\\overline{AB}') + ' im Verhältnis ' + m('k:l') + ' teilt, hat den Ortsvektor ' + m('\\vec{t}=\\vec{a}+\\frac{k}{k+l}\\cdot\\overrightarrow{AB}') + '.',
     beispiel: { aufgabe: 'Berechne ' + m('2\\vec{a}-\\vec{b}') + ' für ' + m('\\vec{a}=\\begin{pmatrix}1\\\\0\\\\3\\end{pmatrix}') + ' und ' + m('\\vec{b}=\\begin{pmatrix}4\\\\-1\\\\2\\end{pmatrix}') + '.', loesung: m('\\begin{pmatrix}2\\\\0\\\\6\\end{pmatrix}-\\begin{pmatrix}4\\\\-1\\\\2\\end{pmatrix}=\\begin{pmatrix}-2\\\\1\\\\4\\end{pmatrix}') },
     arten: [
       function (st) {                          /* Linearkombination */
@@ -96,6 +96,16 @@
           ziel: vek({ titel: 'D berechnen', frage: 'Gehe von ' + m('A') + ' aus um ' + m('\\overrightarrow{BC}') + ' weiter.', praefix: '\\vec{d}=', loesung: vT(d) }),
           tipps: ['Gegenüberliegende Seiten eines Parallelogramms sind gleich lang und parallel: ' + m('\\overrightarrow{AD}=\\overrightarrow{BC}') + '.', m('\\vec{d}=\\vec{a}+\\overrightarrow{BC}') + '.'],
           weg: ['\\overrightarrow{BC}=' + vT(minus(c, b)), '\\vec{d}=' + vT(a) + '+' + vT(minus(c, b)) + '=' + vT(d)] });
+      },
+      function (st) {                          /* Teilungspunkt einer Strecke */
+        var v = aus([[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [1, 1]]), k = v[0], l = v[1], s = k + l, a = zufallsV(4), d = mal(s, nichtNull(2)), b = plus(a, d), at = mal(k / s, d), t = plus(a, at), r = Br(k, s);
+        return aufgabe(st, { text: 'Der Punkt ' + m('T') + ' liegt auf der Strecke ' + m('\\overline{AB}') + ' mit ' + m(pT('A', a)) + ' und ' + m(pT('B', b)) + '. Er teilt die Strecke von ' + m('A') + ' aus im Verhältnis ' + m(k + ':' + l) + '. Bestimme den Ortsvektor von ' + m('T') + '.',
+          schritte: [S('Verbindungsvektor', 'Berechne ' + m('\\overrightarrow{AB}') + '.', vek({ praefix: '\\overrightarrow{AB}=', loesung: vT(d) })),
+                     S('Anteil bestimmen', 'Welcher Bruchteil von ' + m('\\overrightarrow{AB}') + ' führt von ' + m('A') + ' zu ' + m('T') + '?', zahl({ praefix: 'r=', loesung: brTex(r) })),
+                     S('Teilstück berechnen', 'Berechne ' + m('\\overrightarrow{AT}=' + brTex(r) + '\\cdot\\overrightarrow{AB}') + '.', vek({ praefix: '\\overrightarrow{AT}=', loesung: vT(at) }))],
+          ziel: vek({ titel: 'Ortsvektor von T', frage: 'Gehe von ' + m('A') + ' aus um ' + m('\\overrightarrow{AT}') + ' weiter.', praefix: '\\vec{t}=', loesung: vT(t) }),
+          tipps: ['Beim Verhältnis ' + m(k + ':' + l) + ' wird die Strecke in ' + s + ' gleiche Teile zerlegt. Von ' + m('A') + ' bis ' + m('T') + ' sind es ' + k + ' davon.', m('\\vec{t}=\\vec{a}+' + brTex(r) + '\\cdot\\overrightarrow{AB}') + '.'],
+          weg: ['\\overrightarrow{AB}=' + vT(d), '\\vec{t}=' + vT(a) + '+' + brTex(r) + '\\cdot ' + vT(d) + '=' + vT(t)] });
       }
     ]
   });
@@ -139,7 +149,7 @@
   function gT(name, a, u, p) { return name + ':\\ \\vec{x}=' + vT(a) + '+' + (p || 'r') + '\\cdot ' + vT(u); }
   H.gT = gT;
   A.thema('V4', {
-    kurz: 'Eine Gerade im Raum beschreibst du in Parameterform: ' + m('g:\\ \\vec{x}=\\vec{p}+r\\cdot\\vec{u}') + '. Der Stützvektor ' + m('\\vec{p}') + ' führt zu einem Punkt der Geraden, der Richtungsvektor ' + m('\\vec{u}') + ' gibt die Richtung an. Jeder Wert von ' + m('r') + ' liefert einen Punkt. Durch zwei Punkte ' + m('A') + ' und ' + m('B') + ' geht ' + m('\\vec{x}=\\vec{a}+r\\cdot\\overrightarrow{AB}') + '. Für ' + m('0\\leq r\\leq 1') + ' erhältst du die Strecke ' + m('\\overline{AB}') + '.',
+    kurz: 'Eine Gerade im Raum beschreibst du in Parameterform: ' + m('g:\\ \\vec{x}=\\vec{p}+r\\cdot\\vec{u}') + '. Der Stützvektor ' + m('\\vec{p}') + ' führt zu einem Punkt der Geraden, der Richtungsvektor ' + m('\\vec{u}') + ' gibt die Richtung an. Jeder Wert von ' + m('r') + ' liefert einen Punkt. Durch zwei Punkte ' + m('A') + ' und ' + m('B') + ' geht ' + m('\\vec{x}=\\vec{a}+r\\cdot\\overrightarrow{AB}') + '. Für ' + m('0\\leq r\\leq 1') + ' erhältst du die Strecke ' + m('\\overline{AB}') + '.' + ' Bei <b>Bewegungen</b> ist der Parameter die Zeit: ' + m('\\vec{x}(t)=\\vec{p}+t\\cdot\\vec{v}') + ' mit Startpunkt ' + m('\\vec{p}') + ' und Geschwindigkeitsvektor ' + m('\\vec{v}') + '. Die Geschwindigkeit ist ' + m('\\left|\\vec{v}\\right|') + '.',
     beispiel: { aufgabe: 'Liegt ' + m('P(5\\,|\\,1\\,|\\,7)') + ' auf ' + m('g:\\ \\vec{x}=\\begin{pmatrix}1\\\\3\\\\1\\end{pmatrix}+r\\begin{pmatrix}2\\\\-1\\\\3\\end{pmatrix}') + '?', loesung: 'Aus ' + m('1+2r=5') + ' folgt ' + m('r=2') + '. Probe: ' + m('3-2=1') + ' und ' + m('1+6=7') + '. Also ja.' },
     arten: [
       function (st) {                          /* Gerade durch zwei Punkte */
@@ -168,6 +178,28 @@
           ziel: vek({ titel: 'Stützvektor addieren', frage: 'Addiere den Stützvektor.', praefix: '\\vec{x}=', loesung: vT(p) }),
           tipps: ['Setze ' + m('r=' + r) + ' in die Geradengleichung ein.', 'Rechne ' + m(vT(a) + '+' + kl(r) + '\\cdot' + vT(u)) + '.'],
           weg: ['\\vec{x}=' + vT(a) + '+' + vT(ru) + '=' + vT(p)] });
+      },
+      function (st) {                          /* geradlinige Bewegung mit Zeitparameter */
+        var p = [ganz(-20, 20), ganz(-20, 20), aus([20, 30, 40, 50])], v = laengenV(), t0 = aus([2, 3, 4, 5]), q2 = skal(v, v), L = Math.sqrt(q2);
+        if (v[2] < 0 && p[2] + t0 * v[2] < 0) v[2] = -v[2];
+        var tv = mal(t0, v), q = plus(p, tv);
+        return aufgabe(st, { text: 'Eine Drohne fliegt geradlinig mit gleichbleibender Geschwindigkeit. Ihre Position nach ' + m('t') + ' Sekunden ist ' + m('\\vec{x}(t)=' + vT(p) + '+t\\cdot ' + vT(v)) + ' (Angaben in Metern). Wo ist die Drohne nach ' + t0 + ' Sekunden, und wie schnell fliegt sie?',
+          schritte: [S('Weg in ' + t0 + ' Sekunden', 'Berechne ' + m(t0 + '\\cdot\\vec{v}') + '.', vek({ praefix: t0 + '\\cdot\\vec{v}=', loesung: vT(tv) })),
+                     S('Quadrate addieren', 'Die Geschwindigkeit ist die Länge von ' + m('\\vec{v}') + '. Berechne zuerst ' + m('v_1^2+v_2^2+v_3^2') + '.', wert({ praefix: kl(v[0]) + '^2+' + kl(v[1]) + '^2+' + kl(v[2]) + '^2=', loesung: q2 }))],
+          ziel: [vek({ titel: 'Position nach ' + t0 + ' Sekunden', frage: 'Setze ' + m('t=' + t0) + ' ein.', praefix: '\\vec{x}(' + t0 + ')=', loesung: vT(q) }),
+                 wert({ titel: 'Geschwindigkeit', frage: 'Wie viele Meter legt die Drohne pro Sekunde zurück?', praefix: '\\left|\\vec{v}\\right|=', loesung: L, einheit: 'm/s' })],
+          tipps: ['Der Stützvektor ist die Startposition (' + m('t=0') + '). In jeder Sekunde kommt einmal ' + m('\\vec{v}') + ' dazu.', 'Die Geschwindigkeit ist der Betrag ' + m('\\left|\\vec{v}\\right|=\\sqrt{v_1^2+v_2^2+v_3^2}') + '.'],
+          weg: ['\\vec{x}(' + t0 + ')=' + vT(p) + '+' + vT(tv) + '=' + vT(q), '\\left|\\vec{v}\\right|=\\sqrt{' + q2 + '}=' + L + '\\ \\text{m/s}'] });
+      },
+      function (st) {                          /* Punkt auf der Strecke? */
+        var a = zufallsV(4), w = nichtNull(2), d = mal(4, w), b = plus(a, d), r0 = aus([0.25, 0.5, 0.75, 0.5, -0.5, 1.25, 1.5, 2, -1]), p = plus(a, mal(r0, d)), drauf = r0 >= 0 && r0 <= 1;
+        var i = [0, 1, 2].filter(function (k) { return d[k] !== 0; })[0];
+        return aufgabe(st, { text: 'Liegt der Punkt ' + m(pT('P', p)) + ' auf der Strecke ' + m('\\overline{AB}') + ' mit ' + m(pT('A', a)) + ' und ' + m(pT('B', b)) + '?',
+          schritte: [S('Richtungsvektor', 'Die Gerade durch ' + m('A') + ' und ' + m('B') + ' ist ' + m('\\vec{x}=\\vec{a}+r\\cdot\\overrightarrow{AB}') + '. Berechne ' + m('\\overrightarrow{AB}') + '.', vek({ praefix: '\\overrightarrow{AB}=', loesung: vT(d) })),
+                     S('Parameter bestimmen', 'Setze ' + m('\\vec{p}') + ' ein und löse die ' + K3[i] + '-Zeile nach ' + m('r') + ' auf. Die anderen Zeilen liefern dasselbe ' + m('r') + '.', zahl({ praefix: 'r=', loesung: brTex(Br(r0 * 4, 4)) }))],
+          ziel: mitTitel(wahl({ festeReihenfolge: true, optionen: [{ html: 'Ja, denn r liegt zwischen 0 und 1.', ok: drauf }, { html: 'Nein. P liegt zwar auf der Geraden AB, aber nicht zwischen A und B.', ok: !drauf }] }), 'Entscheiden', 'Zur Strecke gehören nur die Punkte mit ' + m('0\\leq r\\leq 1') + '. Liegt ' + m('P') + ' auf ' + m('\\overline{AB}') + '?'),
+          tipps: ['Für ' + m('r=0') + ' erhältst du ' + m('A') + ', für ' + m('r=1') + ' erhältst du ' + m('B') + '.', K3[i] + '-Zeile: ' + m(dez(a[i]) + vzv(d[i], 'r') + '=' + dez(p[i])) + '.'],
+          weg: ['\\overrightarrow{AB}=' + vT(d), dez(a[i]) + vzv(d[i], 'r') + '=' + dez(p[i]) + '\\ \\Rightarrow\\ r=' + brTex(Br(r0 * 4, 4)), { text: drauf ? 'r liegt zwischen 0 und 1, also liegt P auf der Strecke.' : 'r liegt nicht zwischen 0 und 1. P liegt auf der Geraden, aber außerhalb der Strecke.' }] });
       }
     ]
   });
