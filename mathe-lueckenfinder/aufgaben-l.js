@@ -70,7 +70,7 @@
 
   /* ================= L2 Skalarprodukt ================= */
   A.thema('L2', {
-    kurz: 'Das <b>Skalarprodukt</b> ist ' + m('\\vec{a}\\cdot\\vec{b}=a_1b_1+a_2b_2+a_3b_3') + '. Ist es 0, stehen die Vektoren <b>senkrecht</b> (orthogonal) aufeinander. Für den Winkel gilt ' + m('\\cos(\\alpha)=\\frac{\\vec{a}\\cdot\\vec{b}}{\\left|\\vec{a}\\right|\\cdot\\left|\\vec{b}\\right|}') + '.',
+    kurz: 'Das <b>Skalarprodukt</b> ist ' + m('\\vec{a}\\cdot\\vec{b}=a_1b_1+a_2b_2+a_3b_3') + '. Ist es 0, stehen die Vektoren <b>senkrecht</b> (orthogonal) aufeinander. Für den Winkel gilt ' + m('\\cos(\\alpha)=\\frac{\\vec{a}\\cdot\\vec{b}}{\\left|\\vec{a}\\right|\\cdot\\left|\\vec{b}\\right|}') + '.' + ' Ein Dreieck ' + m('ABC') + ' hat bei ' + m('A') + ' einen rechten Winkel, wenn ' + m('\\overrightarrow{AB}\\cdot\\overrightarrow{AC}=0') + '.',
     beispiel: { aufgabe: 'Sind ' + m('\\begin{pmatrix}1\\\\2\\\\3\\end{pmatrix}') + ' und ' + m('\\begin{pmatrix}4\\\\1\\\\-2\\end{pmatrix}') + ' orthogonal?', loesung: m('4+2-6=0') + ', also ja.' },
     arten: [
       function (st) {                          /* Orthogonalität prüfen */
@@ -104,6 +104,19 @@
           ziel: wert({ titel: 't bestimmen', frage: 'Löse ' + m('\\vec{a}\\cdot\\vec{b}=0') + '.', praefix: 't=', loesung: t }),
           tipps: ['Orthogonal: ' + m('\\vec{a}\\cdot\\vec{b}=0') + '.', m(ins + '=0') + '.'],
           weg: ['\\vec{a}\\cdot\\vec{b}=' + ins + '=0', 't=' + t] });
+      },
+      function (st) {                          /* rechter Winkel im Dreieck */
+        var u, w, v;
+        do { u = nichtNull(2); w = nichtNull(2); v = kreuz(u, w); var g = v.reduce(function (s, x) { return H.ggt(s, x); }, 0) || 1; v = v.map(function (x) { return x / g; }); } while (kollinear(u, w) || Math.max.apply(null, v.map(Math.abs)) > 6);
+        var R = zufallsV(3), rv = ganz(0, 2), N = ['A', 'B', 'C'], P = [];
+        P[rv] = R; P[(rv + 1) % 3] = plus(R, u); P[(rv + 2) % 3] = plus(R, v);
+        var sp = [0, 1, 2].map(function (i) { return skal(minus(P[(i + 1) % 3], P[i]), minus(P[(i + 2) % 3], P[i])); });
+        var vek2 = function (i, j) { return '\\overrightarrow{' + N[i] + N[j] + '}'; };
+        return aufgabe(st, { text: 'Das Dreieck ' + m('ABC') + ' hat einen rechten Winkel. Bestimme, in welcher Ecke er liegt.', gegeben: pT('A', P[0]) + ',\\ ' + pT('B', P[1]) + ',\\ ' + pT('C', P[2]),
+          schritte: [0, 1, 2].map(function (i) { return S('Winkel bei ' + N[i], 'Berechne ' + m(vek2(i, (i + 1) % 3) + '\\cdot ' + vek2(i, (i + 2) % 3)) + '.', wert({ praefix: vek2(i, (i + 1) % 3) + '\\cdot ' + vek2(i, (i + 2) % 3) + '=', loesung: sp[i] })); }),
+          ziel: mitTitel(wahl({ festeReihenfolge: true, optionen: N.map(function (n, i) { return { html: 'Der rechte Winkel liegt bei ' + n + '.', ok: i === rv }; }) }), 'Rechten Winkel angeben', 'Bei welcher Ecke ist das Skalarprodukt der beiden Seitenvektoren 0?'),
+          tipps: ['Bei der Ecke ' + m('A') + ' treffen sich die Seiten ' + m('\\overrightarrow{AB}') + ' und ' + m('\\overrightarrow{AC}') + '. Ist ihr Skalarprodukt 0, ist der Winkel bei ' + m('A') + ' ein rechter.', 'Prüfe die drei Ecken nacheinander.'],
+          weg: [0, 1, 2].map(function (i) { return vek2(i, (i + 1) % 3) + '\\cdot ' + vek2(i, (i + 2) % 3) + '=' + sp[i]; }).concat([{ text: 'Das Skalarprodukt ist bei ' + N[rv] + ' gleich 0. Dort liegt der rechte Winkel.' }]) });
       }
     ]
   });
@@ -151,7 +164,7 @@
 
   /* ================= L4 Koordinatenform und Normalenvektor ================= */
   A.thema('L4', {
-    kurz: 'Ein <b>Normalenvektor</b> ' + m('\\vec{n}') + ' steht senkrecht auf der Ebene. Aus den Spannvektoren erhältst du ihn mit dem Kreuzprodukt ' + m('\\vec{n}=\\vec{u}\\times\\vec{v}') + '. Die <b>Koordinatenform</b> lautet ' + m('n_1x+n_2y+n_3z=d') + '. ' + m('d') + ' bekommst du, indem du einen Punkt der Ebene einsetzt.',
+    kurz: 'Ein <b>Normalenvektor</b> ' + m('\\vec{n}') + ' steht senkrecht auf der Ebene. Aus den Spannvektoren erhältst du ihn mit dem Kreuzprodukt ' + m('\\vec{n}=\\vec{u}\\times\\vec{v}') + '. Die <b>Koordinatenform</b> lautet ' + m('n_1x+n_2y+n_3z=d') + '. ' + m('d') + ' bekommst du, indem du einen Punkt der Ebene einsetzt.' + ' Ohne Kreuzprodukt: Setze drei Punkte in ' + m('n_1x+n_2y+n_3z=d') + ' ein (mit einem festen ' + m('d') + ', zum Beispiel ' + m('d=1') + ') und löse das Gleichungssystem wie bei einer Steckbriefaufgabe.',
     lk: 'Im LK auch die <b>Normalenform</b> ' + m('\\left(\\vec{x}-\\vec{p}\\right)\\cdot\\vec{n}=0') + ' und die Hessesche Normalenform für Abstände.',
     beispiel: { aufgabe: 'Ebene durch ' + m('P(1\\,|\\,2\\,|\\,3)') + ' mit ' + m('\\vec{n}=\\begin{pmatrix}2\\\\-1\\\\1\\end{pmatrix}') + '.', loesung: m('2x-y+z=d') + ', ' + m('d=2-2+3=3') + ', also ' + m('2x-y+z=3') + '.' },
     arten: [
@@ -186,6 +199,24 @@
           ziel: mitTitel(jaNein(skal(n, Q) === d, 'Ja, Q liegt in E.', 'Nein, Q liegt nicht in E.'), 'Entscheiden', 'Liegt ' + m('Q') + ' in ' + m('E') + '?'),
           tipps: ['Koordinatenform: ' + m(summe([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']]) + '=d') + '.', m('Q') + ' liegt in ' + m('E') + ', wenn beim Einsetzen ' + m('d') + ' herauskommt.'],
           weg: ['E:\\ ' + ebT(n, d), skT(n, Q) + '=' + skal(n, Q) + (skal(n, Q) === d ? '=d' : '\\neq d')] });
+      },
+      function (st) {                          /* Ebene durch drei Punkte mit einem Gleichungssystem */
+        var n, P, d, det;
+        do {
+          n = [ohneNull(-3, 3), ohneNull(-3, 3), aus([1, -1])]; P = [];
+          for (var i = 0; i < 3; i++) { var x = ganz(-2, 2), y = ganz(-2, 2); P.push([x, y, 0]); }
+          d = ohneNull(-6, 6);
+          P.forEach(function (p) { p[2] = (d - n[0] * p[0] - n[1] * p[1]) / n[2]; });
+          det = kreuz(minus(P[1], P[0]), minus(P[2], P[0]));
+        } while (!det.some(Boolean) || P.some(function (p) { return Math.abs(p[2]) > 9; }));
+        var N3 = ['A', 'B', 'C'], gl = function (p) { return summe([[p[0], 'n_1'], [p[1], 'n_2'], [p[2], 'n_3']]) + '=' + d; };
+        var falsch = P[0].slice(); falsch.reverse();
+        return aufgabe(st, { text: 'Bestimme eine Koordinatengleichung ' + m('n_1x+n_2y+n_3z=' + d) + ' der Ebene durch ' + m(pT('A', P[0])) + ', ' + m(pT('B', P[1])) + ' und ' + m(pT('C', P[2])) + '. Setze dazu die Punkte ein und löse das Gleichungssystem.',
+          schritte: [S('Gleichung für A', 'Setze ' + m('A') + ' in ' + m('n_1x+n_2y+n_3z=' + d) + ' ein. Welche Gleichung entsteht?', wahl({ optionen: [{ tex: gl(P[0]) }, { tex: gl(falsch) === gl(P[0]) ? summe([[P[0][0], 'n_1'], [P[0][1], 'n_2'], [P[0][2], 'n_3']]) + '=0' : gl(falsch) }, { tex: summe([[P[0][0], 'n_1'], [P[0][1], 'n_2'], [P[0][2], 'n_3']]) + '=' + (-d) }] })),
+                     S('Erste Unbekannte', 'Stelle die Gleichungen für ' + m('B') + ' und ' + m('C') + ' genauso auf und löse das System mit dem Gauß-Verfahren. Wie groß ist ' + m('n_3') + '?', wert({ praefix: 'n_3=', loesung: n[2] }))],
+          ziel: vek({ titel: 'Normalenvektor angeben', frage: 'Gib ' + m('n_1') + ', ' + m('n_2') + ' und ' + m('n_3') + ' als Vektor an.', praefix: '\\vec{n}=', loesung: vT(n) }),
+          tipps: ['Gleichungssystem: ' + m(lgsT(P.map(gl))) + '.', 'Ziehe Gleichungen voneinander ab, damit Unbekannte wegfallen. Probe: Jeder Punkt muss die Gleichung erfüllen.'],
+          weg: [lgsT(P.map(gl)), 'n_1=' + n[0] + ',\\ n_2=' + n[1] + ',\\ n_3=' + n[2], 'E:\\ ' + ebT(n, d)] });
       }
     ]
   });
@@ -193,7 +224,7 @@
   /* ================= L5 Spurpunkte ================= */
   function ggT(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var h = a % b; a = b; b = h; } return a; }
   A.thema('L5', {
-    kurz: 'Die <b>Spurpunkte</b> sind die Schnittpunkte einer Ebene mit den Koordinatenachsen. Für den Spurpunkt auf der x-Achse setzt du ' + m('y=0') + ' und ' + m('z=0') + '. Mit den drei Spurpunkten kannst du die Ebene zeichnen. Fehlt eine Variable in der Koordinatenform, ist die Ebene parallel zu dieser Achse.',
+    kurz: 'Die <b>Spurpunkte</b> sind die Schnittpunkte einer Ebene mit den Koordinatenachsen. Für den Spurpunkt auf der x-Achse setzt du ' + m('y=0') + ' und ' + m('z=0') + '. Mit den drei Spurpunkten kannst du die Ebene zeichnen. Fehlt eine Variable in der Koordinatenform, ist die Ebene parallel zu dieser Achse.' + ' Mit den Achsenabschnitten ' + m('a') + ', ' + m('b') + ', ' + m('c') + ' lautet die <b>Achsenabschnittsform</b> ' + m('\\frac{x}{a}+\\frac{y}{b}+\\frac{z}{c}=1') + '. Die <b>Spurgerade</b> in der x-y-Ebene geht durch ' + m('S_x') + ' und ' + m('S_y') + '.',
     beispiel: { aufgabe: 'Spurpunkte von ' + m('2x+3y+6z=6') + '.', loesung: m('S_x(3\\,|\\,0\\,|\\,0)') + ', ' + m('S_y(0\\,|\\,2\\,|\\,0)') + ', ' + m('S_z(0\\,|\\,0\\,|\\,1)') + '.' },
     arten: [
       function (st) {                          /* drei Spurpunkte */
@@ -219,6 +250,17 @@
           ziel: mitTitel(wahl({ optionen: lagen.map(function (t, i) { return { html: t, ok: i === 0 }; }) }), 'Lage deuten', 'Welche Aussage stimmt?'),
           tipps: ['Fehlt ' + m('x') + ', darf ' + m('x') + ' beliebig sein: Die Ebene läuft parallel zur x-Achse.', zwei ? 'Fehlen zwei Variablen, ist die Ebene parallel zur Koordinatenebene dieser beiden.' : 'Prüfe, welche Koordinate beliebig sein darf.'],
           weg: [{ text: (zwei ? 'Es fehlen ' + fehlen.join(' und ') + '. ' : 'Es fehlt ' + XYZ[fehlt] + '. ') + lagen[0] }] });
+      },
+      function (st) {                          /* Achsenabschnittsform */
+        var q = [ohneNull(-6, 6), ohneNull(-6, 6), ohneNull(-6, 6)], L = Math.abs(q[0]), namen = ['S_x', 'S_y', 'S_z'];
+        L = Math.abs(L * q[1]) / ggT(L, q[1]); L = Math.abs(L * q[2]) / ggT(L, q[2]);
+        var n = q.map(function (x) { return L / x; }), aa = '\\frac{x}{' + q[0] + '}+\\frac{y}{' + q[1] + '}+\\frac{z}{' + q[2] + '}=1';
+        return aufgabe(st, { text: 'Eine Ebene schneidet die Koordinatenachsen in ' + m('S_x(' + q[0] + '\\,|\\,0\\,|\\,0)') + ', ' + m('S_y(0\\,|\\,' + q[1] + '\\,|\\,0)') + ' und ' + m('S_z(0\\,|\\,0\\,|\\,' + q[2] + ')') + '. Bestimme eine Koordinatengleichung der Form ' + m('n_1x+n_2y+n_3z=' + L) + '.',
+          schritte: [S('Achsenabschnittsform', 'Welche Gleichung hat die Ebene in Achsenabschnittsform?', wahl({ optionen: [{ tex: aa }, { tex: q[0] + 'x' + vz(q[1]) + 'y' + vz(q[2]) + 'z=1' }, { tex: '\\frac{x}{' + q[0] + '}+\\frac{y}{' + q[1] + '}+\\frac{z}{' + q[2] + '}=0' }] })),
+                     S('Mit ' + L + ' multiplizieren', 'Multipliziere die Gleichung mit ' + m(String(L)) + '. Welche Zahl steht dann vor ' + m('x') + '?', wert({ praefix: 'n_1=', loesung: n[0] }))],
+          ziel: vek({ titel: 'Koordinatengleichung', frage: 'Gib die Zahlen vor ' + m('x') + ', ' + m('y') + ' und ' + m('z') + ' als Vektor an.', praefix: '\\vec{n}=', loesung: vT(n) }),
+          tipps: ['Achsenabschnittsform: ' + m('\\frac{x}{a}+\\frac{y}{b}+\\frac{z}{c}=1') + ', wobei ' + m('a') + ', ' + m('b') + ', ' + m('c') + ' die Achsenabschnitte sind.', 'Probe: ' + m('S_x') + ' eingesetzt ergibt ' + m(n[0] + '\\cdot ' + kl(q[0]) + '=' + L) + '.'],
+          weg: [aa, '\\left|\\cdot ' + L + '\\right.:\\quad ' + ebT(n, L)] });
       }
     ]
   });

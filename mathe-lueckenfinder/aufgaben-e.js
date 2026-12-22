@@ -18,7 +18,7 @@
 
   /* ================= E1 Exponentielles Wachstum ================= */
   A.thema('E1', {
-    kurz: 'Bei <b>exponentiellem Wachstum</b> wird der Bestand in jedem Zeitschritt mit demselben <b>Wachstumsfaktor</b> ' + m('b') + ' multipliziert: ' + m('f(t)=a\\cdot b^t') + '. ' + m('a') + ' ist der Anfangsbestand. Wachstum um ' + m('p\\,\\%') + ': ' + m('b=1+\\frac{p}{100}') + ', Abnahme um ' + m('p\\,\\%') + ': ' + m('b=1-\\frac{p}{100}') + '. Die <b>Halbwertszeit</b> ist die Zeit, in der sich der Bestand halbiert.',
+    kurz: 'Bei <b>exponentiellem Wachstum</b> wird der Bestand in jedem Zeitschritt mit demselben <b>Wachstumsfaktor</b> ' + m('b') + ' multipliziert: ' + m('f(t)=a\\cdot b^t') + '. ' + m('a') + ' ist der Anfangsbestand. Wachstum um ' + m('p\\,\\%') + ': ' + m('b=1+\\frac{p}{100}') + ', Abnahme um ' + m('p\\,\\%') + ': ' + m('b=1-\\frac{p}{100}') + '. Die <b>Halbwertszeit</b> ist die Zeit, in der sich der Bestand halbiert.' + ' <b>Modell erkennen:</b> Gleiche Differenzen aufeinanderfolgender Werte bedeuten lineares Wachstum, gleiche Quotienten exponentielles Wachstum.',
     beispiel: { aufgabe: '500 € werden mit 2 % pro Jahr verzinst. Wie viel ist es nach 10 Jahren?', loesung: m('f(t)=500\\cdot 1{,}02^t') + ', ' + m('f(10)\\approx 609{,}50') + ' €.' },
     arten: [
       function (st) {                          /* Prozent -> Wachstumsfaktor -> Wert */
@@ -48,6 +48,19 @@
           ziel: wert({ titel: 'Rest berechnen', frage: 'Halbiere entsprechend oft.', praefix: '', loesung: a / Math.pow(2, n), einheit: ein }),
           tipps: ['Nach jeder Halbwertszeit ist nur noch die Hälfte da.', m(a + '\\cdot\\left(\\frac{1}{2}\\right)^{' + n + '}') + '.'],
           weg: ['\\frac{' + (n * T) + '}{' + T + '}=' + n, a + '\\cdot\\left(\\frac{1}{2}\\right)^{' + n + '}=' + dez(a / Math.pow(2, n))] });
+      },
+      function (st) {                          /* Modell erkennen: linear, quadratisch oder exponentiell */
+        var typ = ganz(0, 2), xs = [0, 1, 2, 3, 4], ys;
+        if (typ === 0) { var a0 = aus([2, 5, 10, 20]), k = aus([3, 4, 5, -2, -3]); if (a0 + 4 * k <= 0) k = -k; ys = xs.map(function (x) { return a0 + k * x; }); }
+        else if (typ === 1) { var a1 = aus([1, 2, 3]), c1 = aus([1, 2, 5]); ys = xs.map(function (x) { return a1 * x * x + c1; }); }
+        else { var a2 = aus([1, 2, 3, 5]), q = aus([2, 3]); if (muenze()) { a2 = aus([16, 32, 48, 81]); q = a2 === 81 ? 1 / 3 : 0.5; } ys = xs.map(function (x) { return runde(a2 * Math.pow(q, x), 4); }); }
+        var tab = H.tafel([[['x']].concat(xs.map(String)), [['y']].concat(ys.map(function (y) { return dez(y); }))]);
+        var MOD = ['linear', 'quadratisch', 'exponentiell'], KON = ['Die Differenzen aufeinanderfolgender y-Werte sind gleich.', 'Erst die Differenzen der Differenzen sind gleich.', 'Die Quotienten aufeinanderfolgender y-Werte sind gleich.'];
+        return aufgabe(st, { text: 'Die Tabelle zeigt Messwerte. Welches Modell passt genau: linear, quadratisch oder exponentiell?', bild: tab,
+          schritte: [S('Muster suchen', 'Bilde Differenzen ' + m('y_{k+1}-y_k') + ' und Quotienten ' + m('\\frac{y_{k+1}}{y_k}') + '. Was gilt?', wahl({ festeReihenfolge: true, optionen: KON.map(function (t, i) { return { html: t, ok: i === typ }; }) }))],
+          ziel: mitTitel(wahl({ festeReihenfolge: true, optionen: MOD.map(function (t, i) { return { html: 'Das Wachstum ist ' + t + '.', ok: i === typ }; }) }), 'Modell wählen', 'Welches Modell passt?'),
+          tipps: ['Linear: gleicher Zuwachs pro Schritt. Exponentiell: gleicher Faktor pro Schritt.', 'Quadratisch: Die Zuwächse selbst wachsen gleichmäßig, die zweiten Differenzen sind konstant.'],
+          weg: [{ text: 'Differenzen: ' + ys.slice(1).map(function (y, i) { return dezText(runde(y - ys[i], 4)); }).join('; ') + '. Quotienten: ' + ys.slice(1).map(function (y, i) { return dezText(runde(y / ys[i], 3)); }).join('; ') + '.' }, { text: KON[typ] + ' Das Wachstum ist ' + MOD[typ] + '.' }] });
       }
     ]
   });
@@ -127,7 +140,7 @@
 
   /* ================= E4 Wachstums- und Zerfallsmodelle ================= */
   A.thema('E4', {
-    kurz: 'Modelle mit der e-Funktion: <b>exponentielles Wachstum</b> ' + m('f(t)=a\\cdot e^{kt}') + ' (' + m('k>0') + ') oder <b>Zerfall</b> (' + m('k<0') + '). Verdopplungszeit ' + m('T_2=\\frac{\\ln(2)}{k}') + ', Halbwertszeit ' + m('T_{1/2}=\\frac{\\ln(2)}{\\left|k\\right|}') + '. <b>Begrenztes Wachstum</b> (zum Beispiel Abkühlung): ' + m('f(t)=S-c\\cdot e^{-kt}') + ' mit der Grenze ' + m('S') + '.',
+    kurz: 'Modelle mit der e-Funktion: <b>exponentielles Wachstum</b> ' + m('f(t)=a\\cdot e^{kt}') + ' (' + m('k>0') + ') oder <b>Zerfall</b> (' + m('k<0') + '). Verdopplungszeit ' + m('T_2=\\frac{\\ln(2)}{k}') + ', Halbwertszeit ' + m('T_{1/2}=\\frac{\\ln(2)}{\\left|k\\right|}') + '. <b>Begrenztes Wachstum</b> (zum Beispiel Abkühlung): ' + m('f(t)=S-c\\cdot e^{-kt}') + ' mit der Grenze ' + m('S') + '.' + ' Jede Funktion ' + m('a\\cdot q^t') + ' lässt sich als ' + m('a\\cdot e^{\\ln(q)\\cdot t}') + ' schreiben, also ' + m('k=\\ln(q)') + '. Für ' + m('f(t)=a\\cdot e^{kt}') + ' gilt ' + m("f'(t)=k\\cdot f(t)") + ': Die Änderungsrate ist proportional zum Bestand.',
     beispiel: { aufgabe: 'Halbwertszeit von ' + m('f(t)=100\\cdot e^{-0{,}2t}') + '.', loesung: m('e^{-0{,}2t}=\\frac{1}{2}') + ', ' + m('t=\\frac{\\ln(0{,}5)}{-0{,}2}\\approx 3{,}47') + '.' },
     arten: [
       function (st) {                          /* Halbwertszeit / Verdopplungszeit */
@@ -158,6 +171,24 @@
           ziel: rund({ titel: 'Zeit berechnen', frage: 'Löse nach ' + m('t') + ' auf.', praefix: 't\\approx', loesung: t, einheit: 'min' }, 1),
           tipps: [m(eT(-k, 0, 't') + '=\\frac{' + (Z - U) + '}{' + c + '}') + '.', m('t=\\frac{\\ln\\left(' + brTex(q) + '\\right)}{' + dez(-k) + '}') + '.'],
           weg: [eT(-k, 0, 't') + '=' + brTex(q), summe([[-k, 't']]) + '=\\ln\\left(' + brTex(q) + '\\right)', 't\\approx ' + dez(t, 1) + '\\ \\text{min}'] });
+      },
+      function (st) {                          /* a·q^t in a·e^(kt) umschreiben */
+        var a = aus([50, 100, 200, 500]), q = aus([1.05, 1.1, 1.2, 1.5, 2, 0.9, 0.8, 0.5]), k = Math.log(q);
+        return aufgabe(st, { text: 'Ein Bestand wird durch ' + m('f(t)=' + a + '\\cdot ' + dez(q) + '^t') + ' beschrieben. Schreibe ihn in der Form ' + m('f(t)=' + a + '\\cdot e^{kt}') + '. Runde ' + m('k') + ' auf ' + stellen(3) + '.',
+          schritte: [S('Ansatz', 'Was muss für ' + m('k') + ' gelten?', wahl({ optionen: [{ tex: 'e^{k}=' + dez(q) }, { tex: 'k=e^{' + dez(q) + '}' }, { tex: 'k=' + dez(q) + '-1' }] }))],
+          ziel: rund({ titel: 'k berechnen', frage: 'Wende ' + m('\\ln') + ' an und runde.', praefix: 'k=\\ln(' + dez(q) + ')\\approx', loesung: k }, 3),
+          tipps: ['Jede positive Zahl lässt sich als e-Potenz schreiben: ' + m('q=e^{\\ln(q)}') + '. Also ist ' + m('q^t=e^{\\ln(q)\\cdot t}') + '.', m('k=\\ln(' + dez(q) + ')') + '. ' + (q < 1 ? 'Bei Abnahme ist ' + m('k') + ' negativ.' : 'Bei Wachstum ist ' + m('k') + ' positiv.')],
+          weg: [dez(q) + '=e^{\\ln(' + dez(q) + ')}', 'k=\\ln(' + dez(q) + ')\\approx ' + dez(k, 3), 'f(t)\\approx ' + a + '\\cdot e^{' + dez(k, 3) + 't}'] });
+      },
+      function (st) {                          /* Änderungsrate proportional zum Bestand */
+        var a = aus([100, 200, 500]), k = aus([0.02, 0.05, 0.1, 0.2, -0.05, -0.1]), B = aus([300, 400, 600, 800, 1000]);
+        if (k < 0) B = aus([20, 50, 80]);
+        return aufgabe(st, { text: 'Ein Bestand wird durch ' + m('f(t)=' + a + '\\cdot ' + eT(k, 0, 't')) + ' beschrieben (' + m('t') + ' in Jahren). Wie groß ist die momentane Änderungsrate in dem Moment, in dem der Bestand ' + B + ' beträgt?',
+          schritte: [S('Ableitung', 'Leite ' + m('f') + ' ab.', term({ praefix: "f'(t)=", loesung: dez(runde(a * k, 6)) + eT(k, 0, 't'), variable: 't', bausteine: ['t', 'ehoch', 'bruch'] })),
+                     S('Zusammenhang erkennen', 'Vergleiche ' + m("f'(t)") + ' mit ' + m('f(t)') + '. Was gilt?', wahl({ optionen: [{ tex: "f'(t)=" + dez(k) + '\\cdot f(t)' }, { tex: "f'(t)=f(t)" }, { tex: "f'(t)=" + a + '\\cdot f(t)' }] }))],
+          ziel: wert({ titel: 'Änderungsrate berechnen', frage: 'Setze ' + m('f(t)=' + B) + ' ein.', praefix: "f'(t)=", loesung: runde(k * B, 6), einheit: 'pro Jahr' }),
+          tipps: ['Bei exponentiellem Wachstum ist die Änderungsrate proportional zum Bestand: ' + m("f'(t)=k\\cdot f(t)") + '.', m("f'(t)=" + dez(k) + '\\cdot ' + B) + '.'],
+          weg: ["f'(t)=" + dez(runde(a * k, 6)) + eT(k, 0, 't') + '=' + dez(k) + '\\cdot f(t)', "f'(t)=" + dez(k) + '\\cdot ' + B + '=' + dez(runde(k * B, 6))] });
       }
     ]
   });
@@ -200,7 +231,7 @@
 
   /* ================= E6 Integrale mit der e-Funktion ================= */
   A.thema('E6', {
-    kurz: 'Eine Stammfunktion von ' + m('e^x') + ' ist ' + m('e^x') + '. Bei linearer innerer Funktion teilst du durch die innere Ableitung: ' + m('e^{kx}\\to\\frac{1}{k}e^{kx}') + '. Damit berechnest du Integrale und Flächen wie gewohnt mit ' + m('F(b)-F(a)') + '.',
+    kurz: 'Eine Stammfunktion von ' + m('e^x') + ' ist ' + m('e^x') + '. Bei linearer innerer Funktion teilst du durch die innere Ableitung: ' + m('e^{kx}\\to\\frac{1}{k}e^{kx}') + '. Damit berechnest du Integrale und Flächen wie gewohnt mit ' + m('F(b)-F(a)') + '.' + ' Eine vorgelegte Stammfunktion ' + m('F') + ' weist du nach, indem du ableitest: Es muss ' + m("F'=f") + ' gelten.',
     lk: 'Im LK auch <b>uneigentliche Integrale</b>, zum Beispiel ' + m('\\int_0^{\\infty}e^{-x}\\,\\mathrm{d}x=\\lim_{b\\to\\infty}\\left(1-e^{-b}\\right)=1') + ', und Rotationsvolumen ' + m('V=\\pi\\int_a^b f(x)^2\\,\\mathrm{d}x') + '. Übungen dazu findest du im Thema <b>K3</b>.',
     beispiel: { aufgabe: 'Berechne ' + m('\\int_0^1 2e^{2x}\\,\\mathrm{d}x') + '.', loesung: m('\\left[e^{2x}\\right]_0^1=e^2-1\\approx 6{,}39') + '.' },
     arten: [
@@ -231,6 +262,15 @@
           ziel: rund({ titel: 'Mittelwert', frage: 'Teile durch die Länge des Zeitraums.', praefix: '\\overline{P}\\approx', loesung: mw, einheit: 'kW' }),
           tipps: [m('e^{-kt}\\to-\\frac{1}{k}e^{-kt}') + '.', m('\\overline{P}=\\frac{1}{' + T + '}\\int_0^{' + T + '}P(t)\\,\\mathrm{d}t') + '.'],
           weg: ['\\int_0^{' + T + '}P(t)\\,\\mathrm{d}t\\approx ' + dez(I, 2), '\\overline{P}\\approx ' + dez(mw, 2) + '\\ \\text{kW}'] });
+      },
+      function (st) {                          /* vorgelegte Stammfunktion nachweisen */
+        var k = aus([1, -1, 2]), a = aus([1, 2, -1, 3]), b = ganz(-3, 3), c1 = k * a, c0 = a + k * b, richtig = muenze(), g0 = richtig ? c0 : c0 + aus([-2, -1, 1, 2]);
+        var e = eT(k, 0), F = '\\left(' + poly([a, b]) + '\\right)' + e, f = '\\left(' + poly([c1, g0]) + '\\right)' + e, F1 = '\\left(' + poly([c1, c0]) + '\\right)' + e;
+        return aufgabe(st, { text: 'Prüfe, ob ' + m('F') + ' eine Stammfunktion von ' + m('f') + ' ist.', gegeben: H.untereinander(['F(x)=' + F, 'f(x)=' + f]),
+          schritte: [S('F ableiten', 'Leite ' + m('F') + ' mit der Produktregel ab und klammere ' + m(e) + ' aus.', term({ praefix: "F'(x)=", loesung: F1, bausteine: EB, bereich: { x: [-1.5, 1.5] } }))],
+          ziel: mitTitel(wahl({ festeReihenfolge: true, optionen: [{ html: 'Ja, F′ = f. F ist eine Stammfunktion von f.', ok: g0 === c0 }, { html: 'Nein, F′ ist nicht gleich f.', ok: g0 !== c0 }] }), 'Vergleichen', 'Vergleiche ' + m("F'(x)") + ' mit ' + m('f(x)') + '.'),
+          tipps: ['Eine vorgelegte Stammfunktion weist du durch Ableiten nach: Es muss ' + m("F'=f") + ' gelten.', 'Produktregel: ' + m("\\left(u\\cdot v\\right)'=u'v+uv'") + ' mit ' + m('u=' + poly([a, b])) + ' und ' + m('v=' + e) + '.'],
+          weg: ["F'(x)=" + a + '\\cdot ' + e + '+\\left(' + poly([a, b]) + '\\right)\\cdot ' + (k === 1 ? '' : kl(k) + '\\cdot ') + e + '=' + F1, { text: g0 === c0 ? 'F′ stimmt mit f überein.' : 'F′ stimmt nicht mit f überein.' }] });
       }
     ]
   });

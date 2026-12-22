@@ -31,7 +31,7 @@
 
   /* ================= K1 Kettenregel ================= */
   A.thema('K1', {
-    kurz: 'Eine <b>verkettete Funktion</b> ' + m('f(x)=u(v(x))') + ' hat eine äußere Funktion ' + m('u') + ' und eine innere Funktion ' + m('v') + '. <b>Kettenregel:</b> ' + m("f'(x)=u'(v(x))\\cdot v'(x)") + ', also „äußere Ableitung mal innere Ableitung“. Die innere Funktion bleibt beim Ableiten der äußeren unverändert stehen.',
+    kurz: 'Eine <b>verkettete Funktion</b> ' + m('f(x)=u(v(x))') + ' hat eine äußere Funktion ' + m('u') + ' und eine innere Funktion ' + m('v') + '. <b>Kettenregel:</b> ' + m("f'(x)=u'(v(x))\\cdot v'(x)") + ', also „äußere Ableitung mal innere Ableitung“. Die innere Funktion bleibt beim Ableiten der äußeren unverändert stehen.' + ' <b>Lineare Näherung:</b> Nahe bei ' + m('x_0') + ' gilt ' + m("f(x)\\approx f(x_0)+f'(x_0)\\cdot(x-x_0)") + '. Die Potenzregel gilt auch für <b>rationale Exponenten</b>: ' + m("\\left(x^{\\frac{p}{q}}\\right)'=\\frac{p}{q}x^{\\frac{p}{q}-1}") + ', zum Beispiel ' + m('\\sqrt[3]{x^2}=x^{\\frac{2}{3}}') + '.',
     beispiel: { aufgabe: 'Leite ' + m('f(x)=(3x-1)^4') + ' ab.', loesung: m("f'(x)=4(3x-1)^3\\cdot 3=12(3x-1)^3") + '.' },
     arten: [
       function (st) {                          /* Potenz einer linearen Funktion */
@@ -64,6 +64,31 @@
           ziel: term({ titel: 'Ableitung angeben', frage: 'Multipliziere mit der inneren Ableitung.', praefix: "f'(x)=", loesung: f1, bausteine: TRIG }),
           tipps: [m("\\left(\\sin(z)\\right)'=\\cos(z)") + ' und ' + m("\\left(\\cos(z)\\right)'=-\\sin(z)") + '.', 'Die innere Ableitung ' + m(dez(b)) + ' kommt als Faktor dazu.'],
           weg: ["v'(x)=" + dez(b), "f'(x)=" + f1] });
+      },
+      function (st) {                          /* lokale lineare Approximation */
+        var w = aus([2, 3, 4, 5]), a = aus([1, 2, 3, 4]), x0 = ganz(-2, 3), b = w * w - a * x0, h = aus([0.1, -0.1, 0.2, 0.05]), x1 = runde(x0 + h, 4);
+        var inn = poly([a, b]), f1 = Br(a, 2 * w), naeh = w + a * h / (2 * w), echt = Math.sqrt(a * x1 + b);
+        return aufgabe(st, { text: 'Nähere ' + m('f(' + dez(x1) + ')') + ' mit der Tangente an der Stelle ' + m('x_0=' + x0) + ' an (lokale lineare Näherung). Runde auf ' + stellen(4) + '.', gegeben: 'f(x)=\\sqrt{' + inn + '}',
+          schritte: [S('Funktionswert', 'Berechne ' + m('f(' + x0 + ')') + '.', wert({ praefix: 'f(' + x0 + ')=', loesung: w })),
+                     S('Ableitung an der Stelle', 'Leite mit der Kettenregel ab: ' + m("f'(x)=\\frac{" + a + '}{2\\sqrt{' + inn + '}}') + '. Berechne ' + m("f'(" + x0 + ')') + '.', zahl({ praefix: "f'(" + x0 + ')=', loesung: brTex(f1) }))],
+          ziel: rund({ titel: 'Näherungswert', frage: 'Rechne ' + m("f(x_0+h)\\approx f(x_0)+f'(x_0)\\cdot h") + ' mit ' + m('h=' + dez(h)) + '.', praefix: 'f(' + dez(x1) + ')\\approx', loesung: naeh }, 4, 0.0006),
+          tipps: ['Nahe bei ' + m('x_0') + ' liegt der Graph fast auf der Tangente: ' + m("f(x)\\approx f(x_0)+f'(x_0)\\cdot(x-x_0)") + '.', m(w + '+' + brTex(f1) + '\\cdot ' + kl(h)) + '.'],
+          weg: ['f(' + x0 + ')=\\sqrt{' + (w * w) + '}=' + w + ',\\quad f\'(' + x0 + ')=' + brTex(f1), 'f(' + dez(x1) + ')\\approx ' + w + '+' + brTex(f1) + '\\cdot ' + kl(h) + '\\approx ' + dez(naeh, 4), { text: 'Zum Vergleich: Der genaue Wert ist etwa ' + String(runde(echt, 4)).replace('.', ',') + '.' }] });
+      },
+      function (st) {                          /* Potenzen mit rationalen Exponenten ableiten */
+        var F = aus([{ w: '\\sqrt[3]{x^2}', p: 2, q: 3, x0: [8, 27] }, { w: '\\sqrt{x^3}', p: 3, q: 2, x0: [4, 9] }, { w: '\\sqrt[4]{x}', p: 1, q: 4, x0: [16, 81] }, { w: '\\frac{1}{\\sqrt{x}}', p: -1, q: 2, x0: [4, 9] }, { w: '\\sqrt[3]{x}', p: 1, q: 3, x0: [8, 27] }]);
+        var c = aus([1, 2, 3, 6]), r = Br(F.p, F.q), r1 = Br(F.p - F.q, F.q), x0 = aus(F.x0), wurzel = Math.round(Math.pow(x0, 1 / F.q));
+        var cr = Br(c * F.p, F.q), wert0 = Br(c * F.p * Math.pow(wurzel, F.p - F.q) * (F.p - F.q < 0 ? 1 : 1), F.q);
+        if (F.p - F.q < 0) wert0 = Br(c * F.p, F.q * Math.pow(wurzel, F.q - F.p));
+        var ex = function (b) { return b.d === 1 ? String(b.n) : (b.n < 0 ? '-' : '') + '\\frac{' + Math.abs(b.n) + '}{' + b.d + '}'; };
+        var fT = (c === 1 ? '' : c) + (F.p < 0 ? '\\cdot ' : '') + F.w, pot = (c === 1 ? '' : c) + 'x^{' + ex(r) + '}', d1 = brTex(cr).replace(/^1$/, '') + 'x^{' + ex(r1) + '}';
+        var optionen = [{ tex: 'x^{' + ex(r) + '}' }, { tex: 'x^{' + ex(Br(F.q, F.p)) + '}' }, { tex: 'x^{' + ex(Br(-F.p, F.q)) + '}' }];
+        return aufgabe(st, { text: 'Bestimme die Steigung des Graphen an der Stelle ' + m('x=' + x0) + '.', gegeben: 'f(x)=' + fT,
+          schritte: [S('Als Potenz schreiben', 'Welche Potenz ist ' + m(F.w) + '?', wahl({ optionen: optionen })),
+                     S('Ableiten', 'Leite ' + m(pot) + ' mit der Potenzregel ab.', term({ praefix: "f'(x)=", loesung: d1, bereich: { x: [0.5, 4] }, bausteine: ['x', 'hoch', 'bruch', 'wurzel'] }))],
+          ziel: zahl({ titel: 'Steigung berechnen', frage: 'Setze ' + m('x=' + x0) + ' ein. Es gilt ' + m((F.q === 2 ? '\\sqrt{' : '\\sqrt[' + F.q + ']{') + x0 + '}=' + wurzel) + '.', praefix: "f'(" + x0 + ')=', loesung: brTex(wert0) }),
+          tipps: [m('\\sqrt[q]{x^p}=x^{\\frac{p}{q}}') + ' und ' + m('\\frac{1}{x^r}=x^{-r}') + '. Die Potenzregel ' + m("\\left(x^r\\right)'=r\\cdot x^{r-1}") + ' gilt auch für rationale ' + m('r') + '.', m("f'(x)=" + d1) + '.'],
+          weg: ['f(x)=' + pot, "f'(x)=" + brTex(cr) + '\\cdot x^{' + ex(r) + '-1}=' + d1, "f'(" + x0 + ')=' + brTex(wert0)] });
       }
     ]
   });
@@ -444,7 +469,7 @@
                 { was: 'Die Masse von Äpfeln', ein: 'g', mu: aus([150, 180, 200]), sd: aus([10, 12, 20]) }]);
   }
   A.thema('K10', {
-    kurz: 'Eine <b>stetige</b> Zufallsgröße ' + m('X') + ' heißt <b>normalverteilt</b> mit Erwartungswert ' + m('\\mu') + ' und Standardabweichung ' + m('\\sigma') + ', wenn ihre Dichtefunktion die Glockenkurve ' + m('\\varphi(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}') + ' ist. Wahrscheinlichkeiten sind Flächen unter der Kurve: ' + m('P(a\\leq X\\leq b)=\\int_a^b\\varphi(x)\\,dx') + ' (Taschenrechner: normalcdf). Das Maximum liegt bei ' + m('\\mu') + ', die Wendestellen bei ' + m('\\mu\\pm\\sigma') + '. Größeres ' + m('\\sigma') + ': breitere, flachere Kurve.',
+    kurz: 'Eine <b>stetige</b> Zufallsgröße ' + m('X') + ' heißt <b>normalverteilt</b> mit Erwartungswert ' + m('\\mu') + ' und Standardabweichung ' + m('\\sigma') + ', wenn ihre Dichtefunktion die Glockenkurve ' + m('\\varphi(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}') + ' ist. Wahrscheinlichkeiten sind Flächen unter der Kurve: ' + m('P(a\\leq X\\leq b)=\\int_a^b\\varphi(x)\\,dx') + ' (Taschenrechner: normalcdf). Das Maximum liegt bei ' + m('\\mu') + ', die Wendestellen bei ' + m('\\mu\\pm\\sigma') + '. Größeres ' + m('\\sigma') + ': breitere, flachere Kurve.' + ' Die <b>Verteilungsfunktion</b> ' + m('F(x)=P(X\\leq x)') + ' steigt von 0 bis 1. Einzelne Werte haben die Wahrscheinlichkeit 0.',
     beispiel: { aufgabe: m('\\mu=170,\\ \\sigma=10') + ': ' + m('P(X\\leq 180)') + '.', loesung: m('P(X\\leq 180)\\approx 0{,}8413') + ' (eine Standardabweichung über ' + m('\\mu') + ').' },
     arten: [
       function (st) {                          /* P(X ≤ a) oder P(X ≥ a) */
@@ -474,6 +499,17 @@
           ziel: H.loesungen([K.mu - K.sd, K.mu + K.sd], { was: 'Wendestelle' }).map(function (z, i) { z.titel = i ? 'Rechte Wendestelle' : 'Linke Wendestelle'; return z; }),
           tipps: ['Die Glockenkurve ist symmetrisch zu ' + m('x=\\mu') + '.', 'Die Wendestellen liegen eine Standardabweichung links und rechts von ' + m('\\mu') + '.'],
           weg: ['x_{max}=' + K.mu, '\\varphi(\\mu)\\approx ' + dez(hoehe, 4), 'x_{W1}=' + (K.mu - K.sd) + ',\\ x_{W2}=' + (K.mu + K.sd)] });
+      },
+      function (st) {                          /* stetige Zufallsgröße und Verteilungsfunktion */
+        var K = nvKontext(), z = aus([1, 2]), a = K.mu + z * K.sd, F = Phi(z), fall = ganz(0, 2);
+        var FR = [{ f: 'Wie groß ist ' + m('P(X=' + dez(K.mu) + ')') + '?', o: ['0, denn bei einer stetigen Zufallsgröße hat ein einzelner Wert keine Fläche unter der Dichtefunktion.', 'Die Höhe der Glockenkurve an der Stelle μ.', '0,5, denn μ liegt in der Mitte.'] },
+                  { f: 'Was gibt der Wert ' + m('F(' + dez(a) + ')\\approx ' + dez(F, 4)) + ' der Verteilungsfunktion an?', o: ['P(X ≤ ' + H.dezText(a) + '), also die Fläche unter der Glockenkurve links von ' + H.dezText(a) + '.', 'Die Höhe der Glockenkurve an der Stelle ' + H.dezText(a) + '.', 'P(X ≥ ' + H.dezText(a) + '), also die Fläche rechts von ' + H.dezText(a) + '.'] },
+                  { f: 'Wie sieht der Graph der Verteilungsfunktion ' + m('F(x)=P(X\\leq x)') + ' aus?', o: ['Er steigt von 0 bis 1 an, am stärksten bei x = μ, und ist punktsymmetrisch zu (μ | 0,5).', 'Er ist eine Glockenkurve mit dem Hochpunkt bei x = μ.', 'Er fällt von 1 auf 0, am stärksten bei x = μ.'] }][fall];
+        return aufgabe(st, { text: K.was + ' ist normalverteilt mit ' + m('\\mu=' + K.mu) + ' und ' + m('\\sigma=' + K.sd) + '. ' + FR.f,
+          schritte: [S('Grundidee', 'Wie werden Wahrscheinlichkeiten bei einer stetigen Zufallsgröße bestimmt?', wahl({ optionen: [{ html: 'Als Fläche unter der Dichtefunktion, also mit einem Integral.' }, { html: 'Als Höhe der Dichtefunktion an einer Stelle.' }, { html: 'Durch Abzählen der möglichen Werte.' }] }))],
+          ziel: mitTitel(wahl({ optionen: FR.o.map(function (t) { return { html: t }; }) }), 'Antwort wählen', 'Welche Aussage stimmt?'),
+          tipps: [m('P(a\\leq X\\leq b)=\\int_a^b\\varphi(x)\\,dx') + '. Die Verteilungsfunktion ist ' + m('F(x)=P(X\\leq x)=\\int_{-\\infty}^{x}\\varphi(t)\\,dt') + '.', 'Ein Integral über ein Intervall der Länge 0 ist 0. ' + m('F') + ' ist eine Stammfunktion von ' + m('\\varphi') + ': Wo ' + m('\\varphi') + ' am größten ist, steigt ' + m('F') + ' am stärksten.'],
+          weg: [{ text: FR.o[0] }] });
       }
     ]
   });

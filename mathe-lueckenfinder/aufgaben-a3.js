@@ -38,7 +38,7 @@
     return { t1: t1, t2: t1 + dt, dt: dt, q1: q1, q2: q1 + r * dt, r: r, betrag: betrag };
   }
   A.thema('A3.1', {
-    kurz: 'Die mittlere Änderungsrate gibt an, wie stark sich eine Größe in einem Intervall im Durchschnitt ändert. Du berechnest sie als Quotient ' + m('\\frac{f(b)-f(a)}{b-a}') + '. Am Graphen ist das die Steigung der Sekante durch die beiden Punkte.',
+    kurz: 'Die mittlere Änderungsrate gibt an, wie stark sich eine Größe in einem Intervall im Durchschnitt ändert. Du berechnest sie als Quotient ' + m('\\frac{f(b)-f(a)}{b-a}') + '. Am Graphen ist das die Steigung der Sekante durch die beiden Punkte.' + ' Die <b>Sekante</b> durch zwei Punkte des Graphen hat diese Steigung, ihre Gleichung ist ' + m('s(x)=mx+b') + '.',
     beispiel: { aufgabe: 'Berechne die mittlere Änderungsrate von ' + m('f(x)=x^2') + ' im Intervall ' + m('[1\\,;\\,3]') + '.', loesung: m('\\frac{f(3)-f(1)}{3-1}=\\frac{9-1}{2}=4') },
     arten: [
       function (st) {                          /* aus dem Funktionsterm */
@@ -98,6 +98,18 @@
           ziel: zahl({ titel: 'Höhenunterschied durch Schritte nach rechts teilen', frage: 'Teile den Höhenunterschied durch die Schritte nach rechts.', praefix: 'm=', loesung: String(mw) }),
           tipps: ['Lies die Koordinaten von ' + m('P') + ' und ' + m('Q') + ' am Gitter ab.', 'Rechne ' + m('m=\\frac{y_Q-y_P}{x_Q-x_P}') + '.'],
           weg: [punkt('P', u, fu) + ',\\quad ' + punkt('Q', v, fv), 'm=\\frac{' + fv + '-' + kl(fu) + '}{' + v + '-' + kl(u) + '}=\\frac{' + (fv - fu) + '}{' + (v - u) + '}', 'm=' + mw] });
+      },
+      function (st) {                          /* Gleichung der Sekante */
+        var a = aus([-2, -1, 1, 2]), b = ganz(-4, 4), c = ganz(-5, 5), x1 = ganz(-3, 1), x2 = x1 + aus([1, 2, 3]);
+        var f = function (x) { return a * x * x + b * x + c; }, y1 = f(x1), y2 = f(x2), ms = (y2 - y1) / (x2 - x1), n = y1 - ms * x1;
+        return aufgabe(st, { text: 'Bestimme die Gleichung der Sekante durch die Punkte des Graphen von ' + m('f') + ' an den Stellen ' + m('x_1=' + x1) + ' und ' + m('x_2=' + x2) + '.', gegeben: 'f(x)=' + poly([a, b, c]),
+          schritte: [S('Ersten Punkt berechnen', 'Berechne ' + m('f(' + x1 + ')') + '.', ganzzahl({ praefix: 'f(' + x1 + ')=', loesung: String(y1) })),
+                     S('Zweiten Punkt berechnen', 'Berechne ' + m('f(' + x2 + ')') + '.', ganzzahl({ praefix: 'f(' + x2 + ')=', loesung: String(y2) })),
+                     S('Steigung der Sekante', 'Berechne den Differenzenquotienten ' + m('m=\\frac{f(x_2)-f(x_1)}{x_2-x_1}') + '.', ganzzahl({ praefix: 'm=', loesung: String(ms) })),
+                     S('y-Achsenabschnitt', 'Setze einen der Punkte und ' + m('m') + ' in ' + m('y=mx+b') + ' ein und löse nach ' + m('b') + ' auf.', ganzzahl({ praefix: 'b=', loesung: String(n) }))],
+          ziel: term({ titel: 'Sekantengleichung aufschreiben', frage: 'Setze ' + m('m') + ' und ' + m('b') + ' in ' + m('s(x)=mx+b') + ' ein.', praefix: 's(x)=', loesung: poly([ms, n]) }),
+          tipps: ['Die Sekante geht durch ' + m('P(' + x1 + '\\,|\\,f(' + x1 + '))') + ' und ' + m('Q(' + x2 + '\\,|\\,f(' + x2 + '))') + '. Ihre Steigung ist die mittlere Änderungsrate.', m('m=\\frac{' + y2 + '-' + kl(y1) + '}{' + x2 + '-' + kl(x1) + '}=' + ms) + '. Dann ' + m(y1 + '=' + ms + '\\cdot ' + kl(x1) + '+b') + '.'],
+          weg: ['f(' + x1 + ')=' + y1 + ',\\quad f(' + x2 + ')=' + y2, 'm=\\frac{' + y2 + '-' + kl(y1) + '}{' + x2 + '-' + kl(x1) + '}=' + ms, 'b=' + y1 + '-' + kl(ms) + '\\cdot ' + kl(x1) + '=' + n, 's(x)=' + poly([ms, n])] });
       }
     ]
   });
