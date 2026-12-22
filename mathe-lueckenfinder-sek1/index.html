@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-Lückenfinder Sek I</title>
+<meta name="claude:search" content="Übungs-App für Mathematik der Klassen 5 bis 10 auf Deutsch, mit der Basis aus der Grundschule: Schülerinnen und Schüler suchen ein Thema, lesen eine Kurzübersicht, prüfen die Voraussetzungen und üben in drei Stufen von Schritt für Schritt bis allein. Themen sind etwa Dezimalzahlen, Brüche, Prozentrechnung, Gleichungen, Flächen und Körper, lineare Funktionen, Pythagoras und Wahrscheinlichkeit.">
+<style>
+/* Layout: Kopfzeile, darunter eine Seite (Suche, Thema, Kurzcheck oder Üben); beim Rechnen liegt das Tastenfeld fest am unteren Rand. */
+:root{
+  --paper:#F6F8FC; --grid:rgba(43,79,168,.085); --surface:#FFFFFF; --line:#D3DBEA;
+  --ink:#1B2540; --muted:#56627C; --accent:#2B4FA8; --accent-ink:#FFFFFF; --accent-soft:#E5EBFA;
+  --zwei:#C25E0C; --gitter:#DFE5F1;
+  --good:#22814F; --good-soft:#DDF3E7; --warn:#9A6600; --warn-soft:#FFF1CC; --help:#B4462E; --help-soft:#FBE3DC;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121826; --grid:rgba(150,175,255,.07); --surface:#1A2234; --line:#2E3A55;
+    --ink:#E7ECF6; --muted:#9CA8C1; --accent:#88A6FF; --accent-ink:#0E1424; --accent-soft:#222E4E;
+    --zwei:#FFA45E; --gitter:#27324A;
+    --good:#5BCB8F; --good-soft:#173A2A; --warn:#F2C14E; --warn-soft:#3B3116; --help:#FF8F74; --help-soft:#432421;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121826; --grid:rgba(150,175,255,.07); --surface:#1A2234; --line:#2E3A55;
+  --ink:#E7ECF6; --muted:#9CA8C1; --accent:#88A6FF; --accent-ink:#0E1424; --accent-soft:#222E4E;
+  --zwei:#FFA45E; --gitter:#27324A;
+  --good:#5BCB8F; --good-soft:#173A2A; --warn:#F2C14E; --warn-soft:#3B3116; --help:#FF8F74; --help-soft:#432421;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; display:flex; flex-direction:column; overflow:hidden;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink); font-family:var(--font-body); font-size:17px; line-height:1.45;
+  -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
+}
+button,input{font:inherit; color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+.kopf{flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 16px; background:var(--surface); border-bottom:2px solid var(--line)}
+.marke{display:flex; align-items:baseline; gap:9px; text-decoration:none; color:var(--ink); min-width:0}
+.marke b{font-family:var(--font-display); font-weight:700; font-size:1.12rem; letter-spacing:-.01em; white-space:nowrap}
+.marke span{font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--warn); background:var(--warn-soft); border-radius:999px; padding:2px 9px}
+.ansicht{display:flex; align-items:center; gap:8px; font-size:.82rem; color:var(--muted)}
+.schalter{display:inline-flex; border:2px solid var(--line); border-radius:999px; background:var(--surface); padding:2px}
+.schalter button{border:0; background:transparent; border-radius:999px; padding:4px 12px; min-height:32px; font-weight:600; font-size:.84rem; color:var(--muted); cursor:pointer}
+.schalter button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+
+main{flex:1 1 auto; min-height:0; overflow-y:auto; padding:14px 16px 28px}
+.breit{max-width:860px; margin:0 auto; display:flex; flex-direction:column; gap:16px}
+h1,h2,h3{font-family:var(--font-display); margin:0; text-wrap:balance; letter-spacing:-.01em}
+h1{font-size:1.5rem; font-weight:700}
+h2{font-size:1.08rem; font-weight:700}
+.klein{font-size:.86rem; color:var(--muted); margin:0}
+.karte{background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:12px}
+.zurueck{align-self:flex-start; display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:4px 12px 4px 8px; border-radius:999px; border:2px solid var(--line); background:var(--surface); color:var(--muted); font-weight:600; font-size:.9rem; text-decoration:none}
+.zurueck:hover{border-color:var(--accent); color:var(--accent)}
+.knopf{display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; border:2px solid var(--accent); background:var(--surface); color:var(--accent); border-radius:999px; padding:8px 16px; min-height:44px; font-family:var(--font-display); font-weight:600; font-size:.95rem; cursor:pointer}
+.knopf:hover{background:var(--accent-soft)}
+.knopf.voll{background:var(--accent); color:var(--accent-ink)}
+.knopf.voll:hover{filter:brightness(1.08); background:var(--accent)}
+.knopf:disabled{opacity:.45; cursor:default}
+.chip{display:inline-flex; align-items:center; gap:5px; font-size:.76rem; font-weight:600; border-radius:999px; padding:2px 9px; white-space:nowrap; background:var(--paper); color:var(--muted); border:1px solid var(--line)}
+.chip.sicher{background:var(--good-soft); color:var(--good); border-color:transparent}
+.chip.unsicher{background:var(--warn-soft); color:var(--warn); border-color:transparent}
+.chip.ekurs{background:var(--accent-soft); color:var(--accent); border-color:transparent}
+.ekurs-hinweis{margin:4px 0 0; color:var(--accent); font-weight:600}
+.d-hilfe{stroke:var(--muted); stroke-width:1.5; stroke-dasharray:5 4; fill:none}
+.d-hervor-linie{stroke:var(--accent); stroke-width:3; fill:none; stroke-linecap:round}
+.b-spitze{fill:var(--accent)}
+.d-fett{font-weight:700}
+.d-griech{font-style:italic}
+.b-balken{fill:var(--accent)}
+.b-voll{fill:var(--accent); stroke:var(--ink); stroke-width:1.5}
+.b-leer{fill:var(--surface); stroke:var(--ink); stroke-width:1.5}
+.d-winkel.b-winkelbogen{stroke:var(--accent); stroke-width:2}
+.b-p{fill:var(--muted); font-weight:500}
+.b-name{font-size:12px}
+.schriftlich{border-collapse:collapse; font:600 1.45rem var(--font-body); font-variant-numeric:tabular-nums; color:var(--ink)}
+.schriftlich td{width:1.15em; text-align:center; padding:1px 0}
+.schriftlich tr.strich td{border-bottom:2.5px solid var(--ink)}
+.tafel.stellen td, .tafel.stellen th{min-width:2.4em; text-align:center; font-size:1.15rem}
+.chip.luecke{background:var(--help-soft); color:var(--help); border-color:transparent}
+
+/* Start */
+.suche{position:relative}
+.suche input{width:100%; min-height:56px; border:2px solid var(--line); border-radius:14px; background:var(--surface); padding:10px 16px 10px 48px; font-size:1.08rem}
+.suche input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.suche svg{position:absolute; left:16px; top:50%; width:22px; height:22px; transform:translateY(-50%); color:var(--muted); pointer-events:none}
+.liste{display:flex; flex-direction:column; gap:8px; margin:0; padding:0; list-style:none}
+.thema{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); background:var(--surface); border:2px solid var(--line); border-radius:12px; padding:10px 14px; min-height:56px}
+a.thema:hover{border-color:var(--accent)}
+.thema .nr{flex:none; min-width:46px; text-align:center; font:600 .78rem/1 var(--font-body); color:var(--accent); background:var(--accent-soft); border-radius:8px; padding:6px 6px; font-variant-numeric:tabular-nums}
+.thema .t{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px}
+.thema .t b{font-weight:600; font-size:.98rem}
+.thema .t small{color:var(--muted); font-size:.8rem}
+.thema.folgt{opacity:.62}
+.thema .pfeil{flex:none; color:var(--muted)}
+.jgs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.jgs button{display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; border:2px solid var(--line); background:var(--surface); border-radius:12px; padding:10px 12px; min-height:64px; cursor:pointer}
+.jgs button b{font-family:var(--font-display); font-weight:700}
+.jgs button small{color:var(--muted); font-size:.78rem}
+.jgs button[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.jgs button:disabled{opacity:.5; cursor:default}
+.bereich{display:flex; flex-direction:column; gap:8px}
+.bereich h3{font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; margin-top:6px}
+.leer{color:var(--muted); margin:0}
+
+/* Themenseite */
+.beispiel{border-radius:12px; padding:10px 14px; background:var(--paper); border:2px dashed var(--line); display:flex; flex-direction:column; gap:4px}
+.beispiel h3, .kasten h3{font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.beispiel p{margin:0}
+/* Erklär-Animationen */
+.anim{margin:0; border-radius:12px; padding:10px 14px 12px; background:var(--paper); border:2px solid var(--line); display:flex; flex-direction:column; gap:8px}
+.anim h3{font-size:.85rem; color:var(--muted); font-weight:600; margin:0}
+.anim-bild{display:flex; justify-content:center}
+.a-svg{display:block; width:100%; max-width:520px; height:auto}
+.anim-text{margin:0; min-height:4.4em; font-size:.95rem}
+.anim-steuer{display:flex; gap:12px; align-items:center}
+.anim-steuer .knopf{flex:none; min-width:9.5em}
+.anim-regler{flex:1; min-width:0; height:44px; border:none; background:none; padding:0; box-shadow:none; accent-color:var(--accent); cursor:pointer}
+.anim .c0{--f:var(--ink)} .anim .c1{--f:var(--accent)} .anim .c2{--f:var(--zwei)} .anim .c3{--f:var(--good)} .anim .c4{--f:var(--help)} .anim .cm{--f:var(--muted)}
+.a-linie{stroke:var(--f,var(--ink)); stroke-width:1.6; fill:none; stroke-linecap:round; stroke-linejoin:round}
+.a-pfeil{stroke:var(--f,var(--zwei)); stroke-width:2.2; fill:none; stroke-linecap:round}
+.a-pfeil.spitze, .g-achse.spitze{fill:var(--f,var(--zwei)); stroke:none}
+.g-achse.spitze{fill:var(--ink)}
+.a-bogen{stroke:var(--f,var(--zwei)); stroke-width:2; fill:none}
+.a-rw{stroke:var(--ink); stroke-width:1.3; fill:none}
+.a-flaeche{fill:var(--f,var(--accent)); fill-opacity:.2; stroke:var(--f,var(--accent)); stroke-width:1.4; stroke-linejoin:round}
+.a-wuerfel{fill:color-mix(in srgb, var(--f,var(--accent)) 30%, var(--paper)); stroke:var(--f,var(--accent)); stroke-width:1.2; stroke-linejoin:round}
+.a-wuerfel.hell{fill:color-mix(in srgb, var(--f,var(--accent)) 16%, var(--paper))}
+.a-wuerfel.dunkel{fill:color-mix(in srgb, var(--f,var(--accent)) 48%, var(--paper))}
+.a-voll{fill:var(--f,var(--accent)); stroke:none}
+.a-text{font:13px var(--font-body); fill:var(--f,var(--ink)); paint-order:stroke; stroke:var(--paper); stroke-width:3px; stroke-linejoin:round}
+.a-marke{font:600 14px var(--font-body); fill:var(--f,var(--ink)); paint-order:stroke; stroke:var(--paper); stroke-width:4px; stroke-linejoin:round}
+.anim .g-kurve{stroke:var(--f,var(--accent))}
+.anim .g-flaeche{fill:var(--f,var(--accent)); opacity:.22}
+.anim .g-punkt{fill:var(--f,var(--ink)); stroke:var(--paper)}
+.anim .g-name{fill:var(--f,var(--ink)); stroke:var(--paper)}
+.anim .gestr{stroke-dasharray:5 4}
+.anim .blass{opacity:.4}
+.anim .duenn{stroke-width:1.1}
+.anim .dick{stroke-width:3}
+:root[data-ansicht="handy"] .anim{padding:8px 10px 10px}
+:root[data-ansicht="handy"] .anim-text{font-size:.9rem}
+:root[data-ansicht="handy"] .anim-steuer .knopf{min-width:8.6em}
+details.lk{border:2px solid var(--line); border-radius:12px; padding:8px 14px; background:var(--surface)}
+details.lk summary{cursor:pointer; font-weight:600}
+.stufen{display:flex; flex-direction:column; gap:8px; list-style:none; margin:0; padding:0}
+.stufe{display:flex; align-items:center; gap:12px; border:2px solid var(--line); border-radius:12px; padding:8px 8px 8px 14px; background:var(--surface)}
+.stufe .t{flex:1 1 auto; min-width:0}
+.stufe .t b{display:block; font-weight:600}
+.stufe .t small{display:block; color:var(--muted); font-size:.84rem}
+.reihe{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+
+/* Aufgabe */
+.aufkopf{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.aufkopf .titel{flex:1 1 auto; min-width:0; font-family:var(--font-display); font-weight:700; font-size:1rem}
+.reiter{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none}
+.reiter::-webkit-scrollbar{display:none}
+.reiter button{flex:1 0 auto; display:flex; align-items:center; justify-content:center; gap:7px; border:2px solid var(--line); background:var(--surface); border-radius:12px; padding:6px 10px; min-height:42px; font-weight:600; font-size:.88rem; color:var(--muted); cursor:pointer; white-space:nowrap}
+.reiter button .n{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-size:.8rem}
+.reiter button[aria-current="true"]{border-color:var(--accent); color:var(--ink); background:var(--accent-soft)}
+.reiter button[aria-current="true"] .n{background:var(--accent); color:var(--accent-ink)}
+.reiter button.fertig .n{background:var(--good); color:#fff}
+.aufgabe{gap:12px}
+.lauf{display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:.86rem; color:var(--muted); font-weight:600}
+.pillen{display:inline-flex; gap:6px}
+.pillen i{width:26px; height:8px; border-radius:999px; background:var(--line)}
+.pillen i.jetzt{background:var(--accent)}
+.pillen i.gut{background:var(--good)} .pillen i.ok{background:var(--warn)} .pillen i.hilfe{background:var(--help)}
+.plan ol{margin:2px 0 0; padding-left:1.3em; display:flex; flex-direction:column; gap:2px}
+.schritte{display:flex; flex-direction:column; gap:10px}
+.schritt{border:2px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; background:var(--surface)}
+.schritt.aktiv{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.schritt.todo{opacity:.5; background:var(--paper)}
+.schritt.todo .sinhalt{display:none}
+.skopf{display:flex; align-items:center; gap:10px}
+.skopf h3{font-size:.98rem; font-weight:600}
+.sn{flex:none; display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:.85rem}
+.schritt.aktiv .sn{background:var(--accent); color:var(--accent-ink)}
+.schritt.fertig .sn{background:var(--good); color:#fff}
+.sinhalt{display:flex; flex-direction:column; gap:10px}
+.frage{margin:0}
+.ergebniszeile{font-size:1.12rem; color:var(--good); overflow-x:auto}
+.ergebniszeile.gezeigt{color:var(--help)}
+.ergebniszeile svg{max-width:150px}
+.zahlen{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.zahlen div{border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px}
+.zahlen b{font-family:var(--font-display); font-size:1.7rem; line-height:1; font-variant-numeric:tabular-nums}
+.zahlen span{font-size:.82rem}
+.zahlen .gut{background:var(--good-soft); color:var(--good)} .zahlen .ok{background:var(--warn-soft); color:var(--warn)} .zahlen .hilfe{background:var(--help-soft); color:var(--help)}
+.auftrag{margin:0; font-weight:600; font-size:1.04rem}
+.gegeben{font-size:1.45rem; padding:2px 0; overflow-x:auto}
+.nb{white-space:nowrap}
+.bild{display:flex; justify-content:center}
+.bild > svg{max-width:400px}
+.eingabe{display:flex; align-items:center; gap:10px}
+.praefix{flex:none; font-size:1.4rem; white-space:nowrap}
+.feldplatz{flex:1 1 auto; min-width:0}
+.einheit{flex:none; font-weight:600; color:var(--muted)}
+.leeren{flex:none; width:44px; height:44px; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; display:grid; place-items:center}
+.leeren:hover{border-color:var(--accent); color:var(--accent)}
+.leeren svg{width:20px; height:20px}
+.optionen{display:grid; grid-template-columns:1fr; gap:8px}
+.optionen.kurz{grid-template-columns:repeat(4,minmax(0,1fr))}
+.optionen.bilder{grid-template-columns:repeat(4,minmax(0,1fr))}
+.option{display:flex; align-items:center; justify-content:flex-start; gap:10px; text-align:left; border:2px solid var(--line); background:var(--surface); border-radius:12px; padding:10px 14px; min-height:52px; cursor:pointer}
+.optionen.kurz .option, .optionen.bilder .option{justify-content:center; text-align:center; font-size:1.15rem; padding:8px}
+.option:hover{border-color:var(--accent)}
+.option[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 2px var(--accent) inset}
+.option.falsch{border-color:var(--help); background:var(--help-soft); opacity:.7}
+.option.richtig{border-color:var(--good); background:var(--good-soft); box-shadow:0 0 0 2px var(--good) inset}
+.option:disabled{cursor:default}
+.option svg{width:100%; max-width:170px}
+.meldung{display:flex; align-items:flex-start; gap:10px; border-radius:12px; padding:10px 14px; border:2px solid transparent; font-weight:600}
+.meldung .zeichen{flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:.95rem; font-weight:700; margin-top:1px}
+.meldung small{display:block; font-weight:400; color:var(--muted); font-size:.9rem}
+.meldung[data-status="richtig"]{background:var(--good-soft); border-color:var(--good)} .meldung[data-status="richtig"] .zeichen{background:var(--good)}
+.meldung[data-status="form"]{background:var(--warn-soft); border-color:var(--warn)} .meldung[data-status="form"] .zeichen{background:var(--warn)}
+.meldung[data-status="falsch"]{background:var(--help-soft); border-color:var(--help)} .meldung[data-status="falsch"] .zeichen{background:var(--help)}
+.meldung[data-status="hinweis"]{background:var(--accent-soft); border-color:var(--accent)} .meldung[data-status="hinweis"] .zeichen{background:var(--accent); color:var(--accent-ink)}
+.kasten{border-radius:12px; padding:10px 14px; background:var(--paper); border:2px dashed var(--line); font-size:.98rem; display:flex; flex-direction:column; gap:4px}
+.kasten p{margin:0}
+.rechnung{font-size:1.15rem; overflow-x:auto; padding:2px 0}
+table.tab{border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.98rem}
+table.tab th, table.tab td{border:1px solid var(--line); padding:6px 14px; text-align:right}
+table.tab th{background:var(--accent-soft); font-weight:600; text-align:center}
+.ergebnis{display:flex; flex-direction:column; gap:8px; list-style:none; margin:0; padding:0}
+.ergebnis li{display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:2px solid var(--line); border-radius:12px; padding:10px 14px; background:var(--surface)}
+.ergebnis li b{flex:1 1 200px; font-weight:600}
+.ladefehler{max-width:860px; margin:16px auto; padding:14px 18px; border-radius:12px; background:var(--help-soft); border:2px solid var(--help)}
+
+/* Graphen */
+.graf{display:block; width:100%; height:auto}
+.g-gitter{stroke:var(--gitter); stroke-width:1; fill:none}
+.g-achse{stroke:var(--ink); stroke-width:1.5; fill:none}
+.g-spitze{fill:var(--ink)}
+.g-zahl{font:11px var(--font-body); fill:var(--muted)}
+.graf-klein .g-zahl{font-size:8.5px}
+.g-achsname{font:italic 13px Georgia,"Times New Roman",serif; fill:var(--muted)}
+.g-kurve{stroke:var(--accent); stroke-width:2.6; fill:none; stroke-linecap:round; stroke-linejoin:round}
+.graf-klein .g-kurve{stroke-width:2.2}
+.g-kurve.k2{stroke:var(--zwei)}
+.g-flaeche{fill:var(--accent); opacity:.18; stroke:none}
+.tafel{border-collapse:collapse; font-size:1.05rem; margin:4px auto; background:var(--surface)}
+.tafel th,.tafel td{border:1px solid var(--line); padding:5px 10px; text-align:center; font-weight:normal}
+.tafel th{background:var(--accent-soft)}
+.g-strecke{stroke:var(--zwei); stroke-width:2; fill:none}
+.g-punkt{fill:var(--ink); stroke:var(--surface); stroke-width:1.5}
+.g-name{font:700 15px var(--font-body); fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:4px}
+.d-flaeche{fill:var(--accent-soft)}
+.d-seite{stroke:var(--ink); stroke-width:2; fill:none; stroke-linecap:round}
+.d-seite.d-hervor{stroke:var(--accent); stroke-width:4}
+.d-winkel{stroke:var(--muted); stroke-width:1.5; fill:none}
+.d-punktchen{fill:var(--muted)}
+.d-text{font:600 16px var(--font-body); fill:var(--ink)}
+
+#tasten{--tf-grund:var(--surface)}
+body.ohne-tasten #tasten{display:none}
+
+/* breiter Bildschirm: Bild neben Text und Eingabe */
+@media (min-width:720px){
+  :root:not([data-ansicht="handy"]) .aufgabe.mit-bild{display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); column-gap:20px; align-items:start}
+  :root:not([data-ansicht="handy"]) .aufgabe.mit-bild > .bild{grid-row:1 / span 8}
+  :root:not([data-ansicht="handy"]) .aufgabe.mit-bild > *:not(.bild){grid-column:2}
+}
+/* Handy */
+:root[data-ansicht="handy"] body{font-size:16px}
+:root[data-ansicht="handy"] .kopf{padding:6px 10px}
+:root[data-ansicht="handy"] .marke span, :root[data-ansicht="handy"] .ansicht > span{display:none}
+:root[data-ansicht="handy"] main{padding:10px 10px 20px}
+:root[data-ansicht="handy"] .breit{gap:12px}
+:root[data-ansicht="handy"] h1{font-size:1.25rem}
+:root[data-ansicht="handy"] .karte{padding:12px; gap:10px; border-radius:12px}
+:root[data-ansicht="handy"] .jgs{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-ansicht="handy"] .gegeben{font-size:1.2rem}
+:root[data-ansicht="handy"] .praefix{font-size:1.12rem}
+:root[data-ansicht="handy"] .eingabe{gap:6px}
+:root[data-ansicht="handy"] .leeren{width:40px; height:40px; border-radius:10px}
+:root[data-ansicht="handy"] .optionen.bilder{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-ansicht="handy"] .reiter button .name{display:none}
+:root[data-ansicht="handy"] .reiter button[aria-current="true"] .name{display:inline}
+:root[data-ansicht="handy"] .bild > svg{max-width:250px; max-height:200px}
+:root[data-ansicht="handy"] .bild > table{font-size:.9rem}
+:root[data-ansicht="handy"] .knopf{min-height:40px; padding:6px 13px; font-size:.88rem}
+</style>
+<link rel="stylesheet" href="lib/mathlive/mathlive-fonts.css">
+<link rel="stylesheet" href="termfeld.css">
+<script src="lib/rahmen.js"></script>
+<script src="lib/mathlive/mathlive.min.js"></script>
+<script src="termcheck.js"></script>
+<script src="termfeld.js"></script>
+<script src="grafik.js"></script>
+<script src="bilder.js"></script>
+<script src="erklaer.js"></script>
+<script src="erklaer-funktionen.js"></script>
+<script src="erklaer-stochastik.js"></script>
+<script src="erklaer-geometrie.js"></script>
+<script src="katalog.js"></script>
+<script src="aufgaben-kern.js"></script>
+<script src="aufgaben-grundlagen.js"></script>
+<script src="aufgaben-gs.js"></script>
+<script src="aufgaben-k5.js"></script>
+<script src="aufgaben-k6.js"></script>
+<script src="aufgaben-k7.js"></script>
+<script src="aufgaben-k8.js"></script>
+<script src="aufgaben-k9.js"></script>
+<script src="aufgaben-k10.js"></script>
+<script>if (window.TermFeld) TermFeld.einrichten();</script>
+</head>
+<body class="ohne-tasten">
+
+<header class="kopf">
+  <a class="marke" href="#start"><b>Mathe-Lückenfinder</b><span>Klasse 5 bis 10</span></a>
+  <div class="ansicht">
+    <span id="ansicht-label">Ansicht</span>
+    <div class="schalter" role="group" aria-labelledby="ansicht-label">
+      <button type="button" id="ansicht-ipad" data-ansicht="ipad" aria-pressed="true">iPad</button>
+      <button type="button" id="ansicht-handy" data-ansicht="handy" aria-pressed="false">Handy</button>
+    </div>
+  </div>
+</header>
+
+<main id="seite"></main>
+
+<div id="tasten"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
