@@ -207,6 +207,7 @@ details.lk summary{cursor:pointer; font-weight:600}
 .nb{white-space:nowrap}
 .bild{display:flex; justify-content:center}
 .bild > svg{max-width:400px}
+.bild:has(.b-gross) > svg{max-width:520px}   /* Geodreieck: Skala muss lesbar sein */
 .eingabe{display:flex; align-items:center; gap:10px}
 .praefix{flex:none; font-size:1.4rem; white-space:nowrap}
 .feldplatz{flex:1 1 auto; min-width:0}
@@ -275,6 +276,7 @@ body.ohne-tasten #tasten{display:none}
 /* breiter Bildschirm: Bild neben Text und Eingabe */
 @media (min-width:720px){
   :root:not([data-ansicht="handy"]) .aufgabe.mit-bild{display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); column-gap:20px; align-items:start}
+  :root:not([data-ansicht="handy"]) .aufgabe.mit-bild:has(.b-gross){grid-template-columns:minmax(0,460px) minmax(0,1fr)}
   :root:not([data-ansicht="handy"]) .aufgabe.mit-bild > .bild{grid-row:1 / span 8}
   :root:not([data-ansicht="handy"]) .aufgabe.mit-bild > *:not(.bild){grid-column:2}
 }
@@ -295,6 +297,7 @@ body.ohne-tasten #tasten{display:none}
 :root[data-ansicht="handy"] .reiter button .name{display:none}
 :root[data-ansicht="handy"] .reiter button[aria-current="true"] .name{display:inline}
 :root[data-ansicht="handy"] .bild > svg{max-width:250px; max-height:200px}
+:root[data-ansicht="handy"] .bild:has(.b-gross) > svg{max-width:none!important; max-height:240px}
 :root[data-ansicht="handy"] .bild > table{font-size:.9rem}
 :root[data-ansicht="handy"] .knopf{min-height:40px; padding:6px 13px; font-size:.88rem}
 </style>

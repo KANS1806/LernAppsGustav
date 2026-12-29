@@ -1,4 +1,4 @@
-/* Aufgaben – Klasse 6: 6.1 bis 6.18 (Schulinterner Lehrplan Jg. 6, Westermann Mathematik 6) */
+/* Aufgaben – Klasse 6: 6.1 bis 6.23 (Schulinterner Lehrplan Jg. 6, Westermann Mathematik 6) */
 (function (A) {
   'use strict';
   var H = A.H, U = A.S1, B = U.B, ganz = H.ganz, aus = H.aus, mische = H.mische, muenze = H.muenze, m = H.m, runde = H.runde,
@@ -730,5 +730,297 @@
       ziel: dzahl({ titel: 'Umrechnen', frage: 'Rechne um.', praefix: (zuL ? tz(hl) + '\\,\\text{hl}' : tz(l) + '\\,\\ell') + '=', loesung: zuL ? l : hl, einheit: zuL ? 'l' : 'hl' }),
       tipps: ['1 hl = 100 l. „Hekto“ bedeutet hundert.', zuL ? 'Zur kleineren Einheit: mal 100.' : 'Zur größeren Einheit: durch 100.'],
       weg: [zuL ? tz(hl) + '\\cdot 100=' + tz(l) : tz(l) + ':100=' + tz(hl)] });
+  });
+
+  /* ================= Ergänzungen 29.12.2026: Punkte der Checklisten zu den Klassenarbeiten Nr. 4, 5 und 6 ================= */
+  function gem(g, z, n) { return g + '\\tfrac{' + z + '}{' + n + '}'; }
+  var PROFI = '★ Für Profis: ';
+
+  /* ---------- 6.19 Teiler und Vielfache aufschreiben, Primfaktoren ---------- */
+  function primfaktoren(n) { var l = []; for (var p = 2; n > 1; p++) while (n % p === 0) { l.push(p); n /= p; } return l; }
+  A.thema('6.19', {
+    kurz: 'Ein <b>Teiler</b> teilt eine Zahl ohne Rest. Teiler findest du in Paaren: ' + m('20=1\\cdot 20=2\\cdot 10=4\\cdot 5') + ', also hat 20 die Teiler 1, 2, 4, 5, 10 und 20. <b>Vielfache</b> bekommst du mit der Malreihe: 6, 12, 18, 24, … Für Profis: Jede Zahl ab 2, die keine Primzahl ist, kannst du als Produkt aus lauter Primzahlen schreiben. Das ist die <b>Primfaktorzerlegung</b>: ' + m('84=2\\cdot 2\\cdot 3\\cdot 7') + '.',
+    beispiel: { aufgabe: 'Schreibe alle Teiler von 18 auf.', loesung: m('18=1\\cdot 18=2\\cdot 9=3\\cdot 6') + '. Die Teiler sind 1, 2, 3, 6, 9 und 18.' },
+    arten: [
+      function (st) {                          /* alle Teiler */
+        var n = aus([12, 14, 15, 16, 18, 20, 21, 24, 27, 28, 30, 32]), t = teiler(n), p = [], i;
+        for (i = 0; i < t.length && t[i] * t[i] <= n; i++) p.push([t[i], n / t[i]]);
+        var letztes = p[p.length - 1], ohne = t.filter(function (x) { return x !== letztes[0]; }), falsch = ganz(2, n - 1);
+        while (n % falsch === 0) falsch = ganz(2, n - 1);
+        var mit = t.concat(falsch).sort(function (a, b) { return a - b; });
+        return aufgabe(st, { text: 'Finde alle Teiler von ' + n + '.',
+          schritte: p.slice(1).map(function (q) { return S('Teilerpaar mit ' + q[0], 'Welche Zahl gehört dazu?', ganzzahl({ praefix: n + '=' + q[0] + '\\cdot\\square\\quad\\square=', loesung: String(q[1]) })); }),
+          ziel: wahl({ titel: 'Alle Teiler', frage: 'In welcher Liste stehen alle Teiler von ' + n + ' und keine falsche Zahl?', optionen: [{ html: t.join(', '), ok: true }, { html: ohne.join(', ') }, { html: mit.join(', ') }, { html: t.slice(1, -1).join(', ') }] }),
+          tipps: ['Suche Teilerpaare. Beginne mit 1 · ' + n + '.', 'Die 1 und die Zahl selbst sind immer Teiler.'],
+          weg: [n + '=' + p.map(function (q) { return q[0] + '\\cdot ' + q[1]; }).join('=')].concat([{ text: 'Teiler von ' + n + ': ' + t.join(', ') + '.' }]) });
+      },
+      function (st) {                          /* Anzahl der Teiler */
+        var n = aus([6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 25]), t = teiler(n);
+        return aufgabe(st, { text: 'Schreibe alle Teiler von ' + n + ' in dein Heft. Wie viele sind es?',
+          schritte: [S('Kleinster Teiler', 'Was ist der kleinste Teiler?', ganzzahl({ loesung: '1' })), S('Größter Teiler', 'Was ist der größte Teiler?', ganzzahl({ loesung: String(n) }))],
+          ziel: ganzzahl({ titel: 'Teiler zählen', frage: 'Wie viele Teiler hat ' + n + '?', loesung: String(t.length), einheit: 'Teiler', andere: [String(t.length - 2)], andereText: 'Fast. Zähle auch die 1 und die ' + n + ' mit.' }),
+          tipps: ['Prüfe der Reihe nach: 1, 2, 3, 4, …', 'Schreibe Teilerpaare auf: 1 · ' + n + ', …'],
+          weg: [{ text: 'Teiler von ' + n + ': ' + t.join(', ') + '. Das sind ' + t.length + ' Teiler.' }] });
+      },
+      function (st) {                          /* Vielfache */
+        var a = ganz(3, 12), l = [1, 2, 3, 4, 5].map(function (i) { return i * a; });
+        return aufgabe(st, { text: 'Hier stehen die ersten fünf Vielfachen von ' + a + '. Welche Zahlen fehlen?', gegeben: l[0] + ';\\;' + l[1] + ';\\;\\square;\\;\\square;\\;' + l[4],
+          schritte: [S('Abstand', 'Wie groß ist der Schritt von einer Zahl zur nächsten?', ganzzahl({ loesung: String(a) }))],
+          ziel: [ganzzahl({ titel: 'Drittes Vielfaches', frage: 'Welche Zahl steht in der ersten Lücke?', praefix: '3\\cdot ' + a + '=', loesung: String(l[2]) }),
+                 ganzzahl({ titel: 'Viertes Vielfaches', frage: 'Welche Zahl steht in der zweiten Lücke?', praefix: '4\\cdot ' + a + '=', loesung: String(l[3]) })],
+          tipps: ['Die Vielfachen von ' + a + ' sind die Zahlen der Malreihe von ' + a + '.', 'Rechne immer ' + a + ' dazu.'],
+          weg: [l.join(';\\;')] });
+      },
+      function (st) {                          /* Primfaktorzerlegung */
+        var n = aus([12, 18, 20, 24, 28, 30, 36, 40, 42, 45, 50, 54, 60, 63, 66, 70, 75, 84, 90, 100]), f = primfaktoren(n), k = f[0], r = f.slice();
+        var zus = [f[0] * f[1]].concat(f.slice(2)).sort(function (a, b) { return a - b; });
+        r[r.length - 1] = r[r.length - 1] === 3 ? 5 : 3;
+        function mal(l) { return l.join('\\cdot '); }
+        return aufgabe(st, { text: PROFI + 'Zerlege ' + n + ' in Primfaktoren.',
+          schritte: [S('Kleinste Primzahl', 'Durch welche kleinste Primzahl kannst du ' + n + ' teilen?', ganzzahl({ loesung: String(k) })),
+                     S('Teilen', 'Teile ' + n + ' durch diese Primzahl.', ganzzahl({ praefix: n + ':' + k + '=', loesung: String(n / k) }))],
+          ziel: wahl({ titel: 'Primfaktorzerlegung', frage: 'Welches Produkt ist richtig und besteht nur aus Primzahlen?', optionen: [{ tex: mal(f), ok: true }, { tex: mal(zus) }, { tex: '1\\cdot ' + n }, { tex: mal(r.sort(function (a, b) { return a - b; })) }] }),
+          tipps: ['Primzahlen sind 2, 3, 5, 7, 11, … Zerlege so lange, bis nur noch Primzahlen dastehen.', 'Rechne zur Kontrolle das Produkt aus. Es muss ' + n + ' ergeben.'],
+          weg: [n + '=' + mal(f)] });
+      }
+    ]
+  });
+
+  /* ---------- 6.20 Brüche am Zahlenstrahl ---------- */
+  function bruchStrahl(n, bis, pfeile) { var z = []; for (var i = 0; i <= bis; i++) z.push(i); return B.zahlenstrahl({ von: 0, bis: bis, schritt: 1 / n, haupt: n, zahlen: z, pfeile: pfeile, titel: 'Zahlenstrahl von 0 bis ' + bis }); }
+  function abstaende(n) { return S('Nenner finden', 'Wie viele gleich große Abstände sind es von 0 bis 1? Zähle die Abstände, nicht die Striche.', ganzzahl({ loesung: String(n), einheit: 'Abstände', andere: [String(n + 1), String(n - 1)], andereText: 'Achtung: Zähle die Abstände zwischen den Strichen, nicht die Striche.' })); }
+  function teilerfremd(n, von, bis) { var z; do { z = ganz(von, bis); } while (ggt(z, n) !== 1); return z; }
+  A.thema('6.20', {
+    kurz: 'Am Zahlenstrahl zeigt der <b>Nenner</b>, in wie viele gleich große Abstände die Strecke von 0 bis 1 geteilt ist. Der <b>Zähler</b> zeigt, wie viele Abstände du von 0 aus gehst. Rechts von der 1 ist der Bruch größer als 1: Bei 3 Abständen bis zur 1 steht am vierten Strich nach der 0 der Bruch ' + m('\\frac{4}{3}=1\\tfrac{1}{3}') + '.',
+    beispiel: { aufgabe: 'Von 0 bis 1 sind es 5 Abstände. Ein Pfeil zeigt auf den 3. Strich nach der 0. Wie heißt der Bruch?', loesung: 'Nenner 5, Zähler 3: ' + m('\\frac{3}{5}') + '.' },
+    arten: [
+      function (st) {                          /* ablesen zwischen 0 und 1 */
+        var n = aus([3, 4, 5, 6, 8, 10]), z = teilerfremd(n, 1, n - 1);
+        return aufgabe(st, { text: 'Auf welchen Bruch zeigt der Pfeil?', bild: bruchStrahl(n, 1, [{ x: z / n, name: 'A' }]),
+          schritte: [abstaende(n), S('Zähler finden', 'Wie viele Abstände sind es von 0 bis A?', ganzzahl({ loesung: String(z), einheit: 'Abstände' }))],
+          ziel: bzahl({ titel: 'Bruch aufschreiben', frage: 'Schreibe den Bruch auf.', praefix: 'A=', loesung: fr(z, n) }),
+          tipps: ['Der Nenner ist die Anzahl der Abstände von 0 bis 1.', 'Von 0 bis 1 sind es ' + n + ' Abstände. Zähle jetzt von 0 bis A.'],
+          weg: ['A=' + fr(z, n)] });
+      },
+      function (st) {                          /* ablesen zwischen 1 und 2 */
+        var n = aus([3, 4, 5, 6, 8]), r = teilerfremd(n, 1, n - 1), z = n + r;
+        return aufgabe(st, { text: 'Der Pfeil zeigt auf eine Zahl, die größer als 1 ist. Wie heißt sie?', bild: bruchStrahl(n, 2, [{ x: z / n, name: 'A' }]),
+          schritte: [abstaende(n), S('Von 0 bis A zählen', 'Wie viele Abstände sind es von 0 bis A?', ganzzahl({ loesung: String(z), einheit: 'Abstände' }))],
+          ziel: [bzahl({ titel: 'Als Bruch', frage: 'Schreibe A als Bruch. Der Zähler ist größer als der Nenner.', praefix: 'A=', loesung: fr(z, n) }),
+                 bzahl({ titel: 'Als gemischte Zahl', frage: 'A ist ein Ganzes und ein Bruch. Welcher Bruch kommt zu dem Ganzen dazu?', praefix: 'A=1+', loesung: fr(r, n) })],
+          tipps: ['Zähle zuerst die Abstände von 0 bis 1. Das ist der Nenner.', 'Von 1 bis A sind es ' + r + ' Abstände.'],
+          weg: ['A=' + fr(z, n) + '=' + gem(1, r, n)] });
+      },
+      function (st) {                          /* eintragen: richtige Stelle finden */
+        var n = aus([4, 5, 6, 8]), z, l;
+        do { z = teilerfremd(n, 2, 2 * n - 1); } while (z === n);
+        l = [z]; while (l.length < 4) { var x = ganz(1, 2 * n - 1); if (x !== n && l.indexOf(x) < 0) l.push(x); }
+        l.sort(function (a, b) { return a - b; });
+        return aufgabe(st, { text: 'Welcher Pfeil zeigt auf ' + m(fr(z, n)) + '?', bild: bruchStrahl(n, 2, l.map(function (x, i) { return { x: x / n, name: 'ABCD'[i] }; })),
+          schritte: [abstaende(n), S('Schritte ab 0', 'Wie viele Abstände musst du von 0 aus gehen?', ganzzahl({ loesung: String(z), einheit: 'Abstände' }))],
+          ziel: wahl({ titel: 'Stelle finden', frage: 'Wähle den Pfeil.', festeReihenfolge: true, optionen: l.map(function (x, i) { return { html: 'ABCD'[i], ok: x === z }; }) }),
+          tipps: ['Der Zähler sagt dir, wie viele Abstände du von 0 aus gehst.', z > n ? 'Der Zähler ist größer als der Nenner. Die Stelle liegt rechts von der 1.' : 'Der Zähler ist kleiner als der Nenner. Die Stelle liegt links von der 1.'],
+          weg: [{ text: 'Gehe von 0 aus ' + z + ' Abstände nach rechts. Dort steht Pfeil ' + 'ABCD'[l.indexOf(z)] + '.' }] });
+      }
+    ]
+  });
+
+  /* ---------- 6.21 Rechnen mit gemischten Zahlen ---------- */
+  /* Ergebnis immer als Ganze und Bruch, Zähler z über Nenner n */
+  function gemZiel(g, z, n) {
+    var b = Br(z, n);
+    return [ganzzahl({ titel: 'Ganze', frage: 'Wie viele Ganze hat das Ergebnis?', praefix: '\\text{Ganze: }', loesung: String(g) }),
+            bzahl({ titel: 'Bruch', frage: 'Welcher Bruch gehört zum Ergebnis?' + (b.d !== n ? ' Kürze ihn.' : ''), praefix: '\\text{Bruch: }', loesung: brTex(b) })];
+  }
+  function gemEnde(g, z, n) { var b = Br(z, n); return gem(g, z, n) + (b.d !== n ? '=' + gem(g, b.n, b.d) : ''); }
+  A.thema('6.21', {
+    kurz: 'Bei gemischten Zahlen rechnest du die <b>Ganzen</b> und die <b>Brüche getrennt</b>: ' + m('1\\tfrac{2}{7}+3\\tfrac{4}{7}=4\\tfrac{6}{7}') + '. Ist der Bruch im Ergebnis größer als 1, machst du daraus ein Ganzes mehr: ' + m('3\\tfrac{6}{5}=4\\tfrac{1}{5}') + '. Reicht beim Subtrahieren der erste Bruch nicht aus, wandelst du ein Ganzes um: ' + m('4\\tfrac{1}{5}=3\\tfrac{6}{5}') + '.',
+    beispiel: { aufgabe: 'Rechne ' + m('5\\tfrac{3}{4}-2\\tfrac{1}{4}') + '.', loesung: 'Ganze: 5 − 2 = 3. Brüche: ' + m('\\frac{3}{4}-\\frac{1}{4}=\\frac{2}{4}=\\frac{1}{2}') + '. Ergebnis: ' + m('3\\tfrac{1}{2}') + '.' },
+    arten: [
+      function (st) {                          /* addieren ohne Übergang */
+        var n = ganz(4, 10), a = ganz(1, n - 2), c = ganz(1, n - 1 - a), g = ganz(1, 6), h = ganz(1, 4);
+        return aufgabe(st, { text: 'Addiere die gemischten Zahlen.', gegeben: gem(g, a, n) + '+' + gem(h, c, n),
+          schritte: [S('Ganze addieren', 'Addiere die Ganzen.', ganzzahl({ praefix: g + '+' + h + '=', loesung: String(g + h) })), S('Zähler addieren', 'Addiere die Zähler. Der Nenner bleibt ' + n + '.', ganzzahl({ praefix: a + '+' + c + '=', loesung: String(a + c) }))],
+          ziel: gemZiel(g + h, a + c, n),
+          tipps: ['Rechne die Ganzen und die Brüche getrennt.', 'Ganze: ' + g + ' + ' + h + '. Zähler: ' + a + ' + ' + c + '.'],
+          weg: [gem(g, a, n) + '+' + gem(h, c, n) + '=' + gemEnde(g + h, a + c, n)] });
+      },
+      function (st) {                          /* subtrahieren ohne Übergang */
+        var n = ganz(4, 10), a = ganz(2, n - 1), c = ganz(1, a - 1), h = ganz(1, 4), g = h + ganz(1, 5);
+        return aufgabe(st, { text: 'Subtrahiere die gemischten Zahlen.', gegeben: gem(g, a, n) + '-' + gem(h, c, n),
+          schritte: [S('Ganze subtrahieren', 'Subtrahiere die Ganzen.', ganzzahl({ praefix: g + '-' + h + '=', loesung: String(g - h) })), S('Zähler subtrahieren', 'Subtrahiere die Zähler. Der Nenner bleibt ' + n + '.', ganzzahl({ praefix: a + '-' + c + '=', loesung: String(a - c) }))],
+          ziel: gemZiel(g - h, a - c, n),
+          tipps: ['Rechne die Ganzen und die Brüche getrennt.', 'Ganze: ' + g + ' − ' + h + '. Zähler: ' + a + ' − ' + c + '.'],
+          weg: [gem(g, a, n) + '-' + gem(h, c, n) + '=' + gemEnde(g - h, a - c, n)] });
+      },
+      function (st) {                          /* addieren mit Übergang */
+        var n = ganz(3, 9), a = ganz(2, n - 1), c = ganz(n - a + 1, n - 1), g = ganz(1, 5), h = ganz(1, 4), s = a + c;
+        return aufgabe(st, { text: 'Addiere die gemischten Zahlen. Achtung: Die Brüche ergeben zusammen mehr als ein Ganzes.', gegeben: gem(g, a, n) + '+' + gem(h, c, n),
+          schritte: [S('Ganze addieren', 'Addiere die Ganzen.', ganzzahl({ praefix: g + '+' + h + '=', loesung: String(g + h) })), S('Zähler addieren', 'Addiere die Zähler.', ganzzahl({ praefix: a + '+' + c + '=', loesung: String(s) })),
+                     S('Ein Ganzes abgeben', n + ' Teile sind ein Ganzes. Wie viele Teile bleiben übrig?', ganzzahl({ praefix: s + '-' + n + '=', loesung: String(s - n), einheit: 'Teile' }))],
+          ziel: gemZiel(g + h + 1, s - n, n),
+          tipps: [m(fr(n, n)) + ' ist ein Ganzes. Es kommt also ein Ganzes dazu.', 'Ganze: ' + (g + h) + ' + 1. Vom Bruch bleiben ' + (s - n) + ' Teile.'],
+          weg: [gem(g, a, n) + '+' + gem(h, c, n) + '=' + gem(g + h, s, n) + '=' + gemEnde(g + h + 1, s - n, n)] });
+      },
+      function (st) {                          /* subtrahieren mit Übergang */
+        var n = ganz(3, 9), c = ganz(2, n - 1), a = ganz(1, c - 1), h = ganz(1, 4), g = h + ganz(2, 5), z = a + n - c;
+        return aufgabe(st, { text: PROFI + 'Subtrahiere die gemischten Zahlen. Wandle zuerst ein Ganzes um.', gegeben: gem(g, a, n) + '-' + gem(h, c, n),
+          schritte: [S('Ein Ganzes umwandeln', 'Nimm ein Ganzes von der ' + g + ' weg und gib es zum Bruch. Wie heißt der neue Zähler?', ganzzahl({ praefix: gem(g, a, n) + '=' + (g - 1) + '\\tfrac{\\square}{' + n + '}\\quad\\square=', loesung: String(a + n) })),
+                     S('Zähler subtrahieren', 'Subtrahiere jetzt die Zähler.', ganzzahl({ praefix: (a + n) + '-' + c + '=', loesung: String(z) }))],
+          ziel: gemZiel(g - 1 - h, z, n),
+          tipps: ['Du kannst ' + m(fr(c, n)) + ' nicht von ' + m(fr(a, n)) + ' wegnehmen. Wandle ein Ganzes in ' + m(fr(n, n)) + ' um.', 'Rechne ' + m(gem(g - 1, a + n, n) + '-' + gem(h, c, n)) + '.'],
+          weg: [gem(g, a, n) + '-' + gem(h, c, n) + '=' + gem(g - 1, a + n, n) + '-' + gem(h, c, n) + '=' + gemEnde(g - 1 - h, z, n)] });
+      }
+    ]
+  });
+
+  /* ---------- 6.22 Sachaufgaben mit Brüchen ---------- */
+  var PAARE = [[1, 2, 1, 3], [1, 2, 1, 4], [1, 2, 1, 5], [1, 2, 2, 5], [1, 3, 1, 4], [1, 3, 1, 6], [2, 5, 1, 10], [1, 4, 3, 8], [1, 2, 3, 8], [1, 3, 2, 5], [1, 4, 1, 6]];   // Summe kleiner als 1
+  function sache(st, plus, texte, einheit) {
+    var p = aus(PAARE), a = p[0], b = p[1], c = p[2], d = p[3], h, hn = kgv(b, d), x, y, op = plus ? '+' : '-', e;
+    if (a * d < c * b || (plus && muenze())) { h = a; a = c; c = h; h = b; b = d; d = h; }
+    x = a * hn / b; y = c * hn / d; e = Br(plus ? x + y : x - y, hn);
+    return aufgabe(st, { text: aus(texte)(m(fr(a, b)), m(fr(c, d))),
+      schritte: [S('Rechenart', 'Was musst du rechnen?', wahl({ festeReihenfolge: true, optionen: [{ tex: fr(a, b) + '+' + fr(c, d), ok: plus }, { tex: fr(a, b) + '-' + fr(c, d), ok: !plus }] })),
+                 S('Gemeinsamer Nenner', 'Bestimme den Hauptnenner.', ganzzahl({ praefix: '\\text{kgV}(' + b + ',' + d + ')=', loesung: String(hn) })),
+                 S('Ersten Bruch erweitern', 'Wie heißt der Zähler?', ganzzahl({ praefix: fr(a, b) + '=' + fr('\\square', hn) + '\\quad\\square=', loesung: String(x) })),
+                 S('Zweiten Bruch erweitern', 'Wie heißt der Zähler?', ganzzahl({ praefix: fr(c, d) + '=' + fr('\\square', hn) + '\\quad\\square=', loesung: String(y) }))],
+      ziel: bzahl({ titel: 'Ergebnis', frage: 'Rechne aus. Kürze, wenn möglich.', loesung: brTex(e), einheit: einheit }),
+      tipps: [plus ? 'Beide Teile kommen zusammen. Du addierst.' : 'Etwas geht weg oder du suchst den Unterschied. Du subtrahierst.', 'Mache die Brüche gleichnamig: ' + m(fr(x, hn) + op + fr(y, hn)) + '.'],
+      weg: [fr(a, b) + op + fr(c, d) + '=' + fr(x, hn) + op + fr(y, hn) + '=' + fr(plus ? x + y : x - y, hn) + (e.d !== hn ? '=' + brTex(e) : '')] });
+  }
+  A.thema('6.22', {
+    kurz: 'So löst du Sachaufgaben mit Brüchen: 1. Lies genau und überlege, was gesucht ist. 2. Kommt etwas zusammen, addierst du. Geht etwas weg oder suchst du den Unterschied, subtrahierst du. 3. Mache die Brüche gleichnamig und rechne. 4. Schreibe einen Antwortsatz. Das <b>Ganze</b> ist immer 1, zum Beispiel alle Bücher oder die ganze Klasse.',
+    beispiel: { aufgabe: m('\\frac{1}{3}') + ' der Bücher sind Romane, ' + m('\\frac{1}{2}') + ' sind Comics. Welcher Bruchteil bleibt übrig?', loesung: m('\\frac{2}{6}+\\frac{3}{6}=\\frac{5}{6}') + ', Rest: ' + m('1-\\frac{5}{6}=\\frac{1}{6}') + '. Es bleibt ein Sechstel übrig.' },
+    arten: [
+      function (st) {
+        return sache(st, true, [
+          function (a, b) { return 'Ali läuft ' + a + ' km zum Bus und dann noch ' + b + ' km zur Schule. Wie weit läuft er insgesamt?'; },
+          function (a, b) { return 'Mia fährt mit dem Rad ' + a + ' km zu Ben. Zusammen fahren sie noch ' + b + ' km zum Park. Wie weit fährt Mia insgesamt?'; },
+          function (a, b) { return 'Ein Wanderweg geht ' + a + ' km durch den Wald und ' + b + ' km am See entlang. Wie lang ist der Weg?'; }], 'km');
+      },
+      function (st) {
+        return sache(st, false, [
+          function (a, b) { return 'Im Krug sind ' + a + ' l Saft. Mia trinkt ' + b + ' l. Wie viel Liter bleiben übrig?'; },
+          function (a, b) { return 'In einer Flasche sind ' + a + ' l Wasser. Tom gießt ' + b + ' l in die Blumenvase. Wie viel Liter sind noch in der Flasche?'; },
+          function (a, b) { return 'Lea trinkt am Morgen ' + a + ' l Tee, Ben trinkt ' + b + ' l. Wie viel Liter trinkt Lea mehr?'; }], 'l');
+      },
+      function (st) {                          /* Rest vom Ganzen */
+        var p = aus(PAARE), a = p[0], b = p[1], c = p[2], d = p[3], hn = kgv(b, d), s = a * hn / b + c * hn / d, e = Br(hn - s, hn);
+        var t = aus([['der Bücher im Regal sind Romane', 'sind Comics', 'Welcher Bruchteil der Bücher bleibt übrig?'], ['der Kinder kommen mit dem Bus', 'kommen mit dem Rad', 'Der Rest geht zu Fuß. Welcher Bruchteil ist das?'],
+          ['vom Beet ist mit Tomaten bepflanzt', 'ist mit Bohnen bepflanzt', 'Welcher Bruchteil vom Beet ist noch frei?'], ['der Pizza isst Tom', 'isst Lea', 'Welcher Bruchteil der Pizza bleibt übrig?']]);
+        return aufgabe(st, { text: m(fr(a, b)) + ' ' + t[0] + ', ' + m(fr(c, d)) + ' ' + t[1] + '. ' + t[2],
+          schritte: [S('Gemeinsamer Nenner', 'Bestimme den Hauptnenner.', ganzzahl({ praefix: '\\text{kgV}(' + b + ',' + d + ')=', loesung: String(hn) })),
+                     S('Beide Teile addieren', 'Rechne ' + m(fr(a * hn / b, hn) + '+' + fr(c * hn / d, hn)) + '. Wie heißt der Zähler?', ganzzahl({ loesung: String(s) }))],
+          ziel: bzahl({ titel: 'Rest', frage: 'Das Ganze ist 1. Wie groß ist der Rest? Kürze, wenn möglich.', loesung: brTex(e), andere: s * 2 === hn ? [] : [brTex(Br(s, hn))], andereText: 'Das sind die beiden Teile zusammen. Gesucht ist der Rest bis zum Ganzen.' }),
+          tipps: ['Addiere zuerst die beiden Teile. Rechne dann 1 minus das Ergebnis.', 'Das Ganze sind ' + m(fr(hn, hn)) + '. Rechne ' + m(fr(hn, hn) + '-' + fr(s, hn)) + '.'],
+          weg: [fr(a * hn / b, hn) + '+' + fr(c * hn / d, hn) + '=' + fr(s, hn), '1-' + fr(s, hn) + '=' + fr(hn - s, hn) + (e.d !== hn ? '=' + brTex(e) : '')] });
+      }
+    ]
+  });
+
+  /* ---------- 6.14: gleichnamig subtrahieren und drei Brüche addieren ---------- */
+  A.THEMEN['6.14'].arten.push(function (st) {
+    var n = ganz(4, 12), a = ganz(2, n - 1), c = ganz(1, a - 1), e = Br(a - c, n);
+    return aufgabe(st, { text: 'Rechne und kürze das Ergebnis.', gegeben: fr(a, n) + '-' + fr(c, n),
+      schritte: [S('Zähler subtrahieren', 'Subtrahiere die Zähler. Der Nenner bleibt ' + n + '.', ganzzahl({ praefix: a + '-' + c + '=', loesung: String(a - c) }))],
+      ziel: bzahl({ titel: 'Ergebnis', frage: 'Schreibe das Ergebnis als Bruch und kürze, wenn möglich.', praefix: fr(a, n) + '-' + fr(c, n) + '=', loesung: brTex(e) }),
+      tipps: ['Bei gleichen Nennern werden nur die Zähler subtrahiert.', 'Prüfe, ob ' + (a - c) + ' und ' + n + ' einen gemeinsamen Teiler haben.'],
+      weg: [fr(a, n) + '-' + fr(c, n) + '=' + fr(a - c, n) + (e.d !== n ? '=' + brTex(e) : '')] });
+  }, function (st) {
+    var l = mische(aus([[2, 4, 8], [2, 3, 6], [2, 4, 6], [2, 5, 10], [3, 4, 6], [3, 6, 9], [2, 3, 4], [3, 4, 12]])), hn = kgv(kgv(l[0], l[1]), l[2]), z = l.map(function (n) { return hn / n; }), s = z[0] + z[1] + z[2], e = Br(s, hn);
+    var auf = l.map(function (n) { return fr(1, n); }).join('+');
+    return aufgabe(st, { text: PROFI + 'Addiere die drei Brüche. Das Ergebnis darf größer als 1 sein. Schreibe es dann als einen Bruch.', gegeben: auf,
+      schritte: [S('Hauptnenner', 'Welche kleinste Zahl ist ein Vielfaches von allen drei Nennern?', ganzzahl({ praefix: '\\text{kgV}(' + l.join(',') + ')=', loesung: String(hn) }))].concat(l.map(function (n, i) {
+        return S(['Ersten', 'Zweiten', 'Dritten'][i] + ' Bruch erweitern', 'Wie heißt der Zähler?', ganzzahl({ praefix: fr(1, n) + '=' + fr('\\square', hn) + '\\quad\\square=', loesung: String(z[i]) })); })),
+      ziel: bzahl({ titel: 'Ergebnis', frage: 'Addiere die drei Zähler. Kürze, wenn möglich.', praefix: auf + '=', loesung: brTex(e) }),
+      tipps: ['Suche einen Nenner, der zu allen drei Brüchen passt.', 'Rechne ' + z.join(' + ') + ' im Zähler. Der Nenner ist ' + hn + '.'],
+      weg: [z.map(function (x) { return fr(x, hn); }).join('+') + '=' + fr(s, hn) + (e.d !== hn ? '=' + brTex(e) : '')] });
+  });
+
+  /* ---------- 6.15: Rest am gestreckten Winkel ---------- */
+  A.THEMEN['6.15'].arten.push(function (st) {
+    var g = ganz(15, 165); if (g === 90) g = 95;
+    return aufgabe(st, { text: 'Zwei Winkel ergeben zusammen einen gestreckten Winkel. Einer ist ' + g + '° groß. Wie groß ist der andere?', bild: B.nebenwinkel({ grad: g, ta: g + '°', tb: '?' }),
+      schritte: [S('Gestreckter Winkel', 'Wie groß ist ein gestreckter Winkel?', ganzzahl({ loesung: '180', einheit: '°' }))],
+      ziel: ganzzahl({ titel: 'Anderer Winkel', frage: 'Rechne 180° minus den bekannten Winkel.', praefix: '180°-' + g + '°=', loesung: String(180 - g), einheit: '°' }),
+      tipps: ['Die beiden Winkel liegen an einer geraden Linie. Zusammen sind es 180°.', 'Rechne 180 − ' + g + '.'],
+      weg: ['180°-' + g + '°=' + (180 - g) + '°'] });
+  });
+
+  /* ---------- 6.23 Winkel mit dem Geodreieck ---------- */
+  function winkelWert(spitz) { return spitz ? ganz(2, 7) * 10 + 5 : ganz(10, 16) * 10 + 5; }
+  function messen(st, links) {
+    var spitz = muenze(), g = winkelWert(spitz);
+    return aufgabe(st, { text: 'Miss den blauen Winkel mit dem Geodreieck.', bild: B.geodreieck({ grad: g, links: links }),
+      schritte: [S('Anfang finden', 'Ein Schenkel liegt an der langen Kante. Auf welcher Seite steht dort die 0 deiner Skala?', textWahl(['links', 'rechts'], links ? 0 : 1)),
+                 S('Winkelart schätzen', 'Ist der Winkel spitz oder stumpf?', textWahl(['spitz (kleiner als 90°)', 'stumpf (größer als 90°)'], spitz ? 0 : 1))],
+      ziel: ganzzahl({ titel: 'Winkel ablesen', frage: 'Lies den Winkel ab.', praefix: '\\alpha=', loesung: String(g), einheit: '°', toleranz: 2, andere: [String(180 - g)], andereText: 'Du hast die falsche Skala abgelesen. Der Winkel ist ' + (spitz ? 'spitz, also kleiner' : 'stumpf, also größer') + ' als 90°.' }),
+      tipps: ['Nimm die Skala, die an dem Schenkel auf der langen Kante mit 0 beginnt.', 'Der Winkel ist ' + (spitz ? 'spitz. Er ist kleiner' : 'stumpf. Er ist größer') + ' als 90°.'],
+      weg: [{ text: 'Von der 0 ' + (links ? 'links' : 'rechts') + ' aus gezählt zeigt der zweite Schenkel auf ' + g + '°.' }] });
+  }
+  A.thema('6.23', {
+    kurz: 'So <b>misst</b> du: 1. Lege die Mitte der langen Kante (die 0 vom Lineal) genau auf den Scheitelpunkt S. 2. Ein Schenkel liegt an der langen Kante. 3. Nimm die Skala, die an diesem Schenkel mit 0 beginnt, und lies am anderen Schenkel ab. So <b>zeichnest</b> du: Zeichne einen Schenkel, lege das Geodreieck genauso an, markiere die Gradzahl mit einem Punkt und verbinde S mit dem Punkt. Überlege immer zuerst: Ist der Winkel spitz oder stumpf?',
+    beispiel: { aufgabe: 'Ein Schenkel zeigt auf dem Geodreieck auf 55 und 125. Der Winkel ist spitz. Wie groß ist er?', loesung: 'Ein spitzer Winkel ist kleiner als 90°. Also sind es 55°.' },
+    arten: [
+      function (st) { return messen(st, false); },
+      function (st) { return messen(st, true); },
+      function (st) {                          /* zeichnen: Punkt an der richtigen Stelle */
+        var g = winkelWert(muenze()), links = muenze(), l = [g, 180 - g], x;
+        while (l.length < 4) { x = winkelWert(muenze()); if (l.every(function (y) { return Math.abs(x - y) >= 20; })) l.push(x); }
+        l.sort(function (a, b) { return links ? a - b : b - a; });
+        return aufgabe(st, { text: 'Du willst einen Winkel von ' + g + '° zeichnen. Der erste Schenkel ist schon da. An welcher Stelle machst du den Punkt für den zweiten Schenkel?', bild: B.geodreieck({ links: links, punkte: l.map(function (w, i) { return { grad: w, name: 'ABCD'[i] }; }) }),
+          schritte: [S('Winkelart', 'Ist ein Winkel von ' + g + '° spitz oder stumpf?', textWahl(['spitz (kleiner als 90°)', 'stumpf (größer als 90°)'], g < 90 ? 0 : 1)),
+                     S('Anfang finden', 'Auf welcher Seite liegt der erste Schenkel? Dort beginnst du bei 0.', textWahl(['links', 'rechts'], links ? 0 : 1))],
+          ziel: wahl({ titel: 'Punkt setzen', frage: 'Wähle den richtigen Punkt.', festeReihenfolge: true, optionen: l.map(function (w, i) { return { html: 'ABCD'[i], ok: w === g }; }) }),
+          tipps: ['Beginne bei der 0 am ersten Schenkel und zähle hoch bis ' + g + '.', g < 90 ? 'Der Winkel ist spitz. Der Punkt liegt auf der Seite vom ersten Schenkel.' : 'Der Winkel ist stumpf. Der Punkt liegt auf der anderen Seite.'],
+          weg: [{ text: 'Der Punkt ' + 'ABCD'[l.indexOf(g)] + ' liegt bei ' + g + '°. Zeichne den Winkel jetzt auch in dein Heft.' }] });
+      },
+      function (st) {                          /* Fehler finden */
+        var g = winkelWert(muenze()), ok = muenze(0.4), links = muenze(), bild = ok ? g : 180 - g;
+        return aufgabe(st, { text: 'Ben sollte einen Winkel von ' + g + '° zeichnen. Das ist sein Bild. Hat er richtig gezeichnet?', bild: B.geodreieck({ grad: bild, links: links, ohne: true }),
+          schritte: [S('Aufgabe ansehen', 'Welche Winkelart hat ' + g + '°?', textWahl(['spitz', 'stumpf'], g < 90 ? 0 : 1)), S('Bild ansehen', 'Welche Winkelart hat der Winkel im Bild?', textWahl(['spitz', 'stumpf'], bild < 90 ? 0 : 1))],
+          ziel: wahl({ titel: 'Entscheiden', frage: 'Was stimmt?', festeReihenfolge: true, optionen: [{ html: 'Der Winkel kann stimmen. Die Winkelart passt.', ok: ok }, { html: 'Der Winkel ist falsch. Ben hat die falsche Skala benutzt.', ok: !ok }] }),
+          tipps: ['Du musst nicht messen. Vergleiche nur mit 90°.', g + '° ist ' + (g < 90 ? 'kleiner' : 'größer') + ' als 90°.'],
+          weg: [{ text: g + '° ist ' + (g < 90 ? 'spitz' : 'stumpf') + '. Der Winkel im Bild ist ' + (bild < 90 ? 'spitz' : 'stumpf') + '. ' + (ok ? 'Das passt zusammen.' : 'Ben hat an der falschen Skala abgelesen und ' + bild + '° gezeichnet.') }] });
+      }
+    ]
+  });
+
+  /* ---------- 6.16: Kreise mit dem Zirkel zeichnen ---------- */
+  A.THEMEN['6.16'].kurz += ' Am Zirkel stellst du immer den <b>Radius</b> ein. Ist der Durchmesser gegeben, halbierst du ihn zuerst.';
+  A.THEMEN['6.16'].arten.push(function (st) {   /* Zirkel einstellen */
+    var d = ganz(5, 17), r = d / 2, ausD = muenze(0.7); if (!ausD) { r = ganz(2, 8); d = 2 * r; }
+    return aufgabe(st, { text: 'Du willst einen Kreis mit dem ' + (ausD ? 'Durchmesser ' + d : 'Radius ' + r) + ' cm zeichnen. Wie weit öffnest du den Zirkel?',
+      schritte: [S('Was stellst du ein?', 'Welche Länge stellst du am Zirkel ein?', textWahl(['den Radius', 'den Durchmesser'], 0)), S('Was ist gegeben?', 'Welche Länge steht in der Aufgabe?', textWahl(['der Radius', 'der Durchmesser'], ausD ? 1 : 0))],
+      ziel: dzahl({ titel: 'Zirkel öffnen', frage: 'Wie viele Zentimeter stellst du ein?', loesung: r, einheit: 'cm', andere: [tz(ausD ? d : 2 * r)], andereText: 'Das ist der Durchmesser. Am Zirkel stellst du den Radius ein.' }),
+      tipps: ['Von der Zirkelspitze bis zur Mine ist es genau ein Radius.', ausD ? 'Halbiere den Durchmesser: ' + d + ' : 2.' : 'Der Radius steht schon in der Aufgabe.'],
+      weg: [{ text: (ausD ? 'r = ' + d + ' cm : 2 = ' + tt(r) + ' cm. ' : '') + 'Stelle den Zirkel auf ' + tt(r) + ' cm ein. Zeichne den Kreis jetzt in dein Heft.' }] });
+  }, function (st) {                            /* Kreis auf Karopapier */
+    var k = ganz(2, 6);
+    return aufgabe(st, { text: 'Du willst diesen Kreis ins Heft übertragen. 2 Kästchen sind 1 cm. Auf wie viele Zentimeter stellst du den Zirkel ein?', bild: B.karoKreis({ r: k }),
+      schritte: [S('Kästchen zählen', 'Wie viele Kästchen sind es von M bis zum Kreis?', ganzzahl({ loesung: String(k), einheit: 'Kästchen', andere: [String(2 * k)], andereText: 'Das ist der Durchmesser. Zähle nur von M bis zum Rand.' }))],
+      ziel: dzahl({ titel: 'Zirkel öffnen', frage: 'Rechne in Zentimeter um.', loesung: k / 2, einheit: 'cm', andere: [String(k)], andereText: k + ' ist die Anzahl der Kästchen (oder der Durchmesser in cm). Gesucht ist der Radius in cm. 2 Kästchen sind 1 cm.' }),
+      tipps: ['Zähle die Kästchen von M waagerecht bis zum Kreis.', '2 Kästchen sind 1 cm. Teile die Anzahl durch 2.'],
+      weg: [k + ':2=' + tz(k / 2)] });
+  }, function (st) {                            /* Reihenfolge */
+    var r = ganz(3, 7), o = [{ html: 'Zirkel auf ' + r + ' cm öffnen, in M einstechen, einmal ganz herumdrehen.', ok: true }, { html: 'Zirkel auf ' + 2 * r + ' cm öffnen, in M einstechen, einmal ganz herumdrehen.' }, { html: 'Zirkel auf ' + r + ' cm öffnen, neben M einstechen, einmal ganz herumdrehen.' }];
+    return aufgabe(st, { text: 'Du willst einen Kreis um M mit dem Radius ' + r + ' cm zeichnen. Welche Anleitung ist richtig?',
+      schritte: [S('Einstechen', 'Wo stichst du mit der Zirkelspitze ein?', textWahl(['im Mittelpunkt M', 'auf dem Kreisrand'], 0)), S('Öffnen', 'Wie weit öffnest du den Zirkel?', ganzzahl({ loesung: String(r), einheit: 'cm' }))],
+      ziel: wahl({ titel: 'Anleitung wählen', frage: 'Wähle die richtige Anleitung.', optionen: o }),
+      tipps: ['Die Zirkelspitze steckt immer im Mittelpunkt.', 'Die Öffnung vom Zirkel ist der Radius.'],
+      weg: [{ text: o[0].html }] });
+  });
+
+  /* ---------- 6.17: Drehsymmetrie ---------- */
+  A.THEMEN['6.17'].kurz += ' Eine Figur ist <b>drehsymmetrisch</b>, wenn sie nach einer Drehung um weniger als 360° wieder genauso aussieht. Den kleinsten Drehwinkel berechnest du so: 360° durch die Anzahl der gleichen Teile.';
+  A.THEMEN['6.17'].arten.push(function (st) {
+    var n = aus([3, 4, 5, 6, 8, 9, 10, 12]), p = [], i;
+    for (i = 0; i < 2 * n; i++) { var w = Math.PI / 2 + i * Math.PI / n, R = i % 2 ? (n < 5 ? 1.2 : 1.9) : 3; p.push([R * Math.cos(w), R * Math.sin(w)]); }
+    return aufgabe(st, { text: PROFI + 'Der Stern hat lauter gleiche Zacken. Um wie viel Grad musst du ihn mindestens drehen, damit er wieder genauso aussieht?', bild: B.vieleck({ punkte: p, titel: 'Stern mit gleichen Zacken' }),
+      schritte: [S('Zacken zählen', 'Wie viele gleiche Zacken hat der Stern?', ganzzahl({ loesung: String(n), einheit: 'Zacken' })), S('Volle Drehung', 'Wie viel Grad hat eine volle Drehung?', ganzzahl({ loesung: '360', einheit: '°' }))],
+      ziel: ganzzahl({ titel: 'Drehwinkel', frage: 'Teile die volle Drehung durch die Anzahl der Zacken.', loesung: String(360 / n), einheit: '°' }),
+      tipps: ['Nach einer Drehung um eine Zacke sieht der Stern wieder gleich aus.', 'Rechne 360° : ' + n + '.'],
+      weg: ['360°:' + n + '=' + 360 / n + '°'] });
   });
 })(typeof Aufgaben !== 'undefined' ? Aufgaben : require('./aufgaben-kern.js'));
