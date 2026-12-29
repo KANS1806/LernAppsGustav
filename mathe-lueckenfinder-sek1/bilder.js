@@ -321,6 +321,48 @@
     return svg(160, 160, s, 'Uhr', 150);
   }
 
+  /* Geodreieck mit zwei Skalen, Scheitel in der Mitte der langen Kante. o = { grad: zweiter Schenkel (gemessen vom ersten aus), links: erster Schenkel liegt links,
+     punkte: [{ grad, name }] (Marken am Rand), ohne: nur der Winkel ohne Geodreieck } */
+  function geodreieck(o) {
+    var x = 210, y = 214, h = 186, R = 126, s = '', i;
+    function P(w, l) { w = (o.links ? 180 - w : w) * Math.PI / 180; return [r(x + l * Math.cos(w)), r(y - l * Math.sin(w))]; }
+    function strich(w, a, b, d) { return '<path class="d-winkel" style="stroke-width:' + d + '" d="M' + P(w, a).join(' ') + 'L' + P(w, b).join(' ') + '"/>'; }
+    if (!o.ohne) {
+      s += '<path class="d-flaeche d-winkel b-gross" d="M' + (x - h) + ' ' + y + 'H' + (x + h) + 'L' + x + ' ' + (y - h) + 'z"/>';
+      for (i = 0; i <= 180; i += 5) s += strich(i, i % 10 ? R - 5 : R - 9, R, i % 10 ? 1 : 1.6);
+      for (i = 0; i <= 180; i += 10) {
+        var a = P(i, R - 18), b = P(i, R - 36), hoch = i % 180 ? 4 : -3;
+        s += text(a[0], a[1] + hoch, i, { gr: 11 }) + text(b[0], b[1] + hoch, 180 - i, { gr: 10, kl: 'b-p' });
+      }
+    }
+    s += '<path class="d-seite" d="M' + x + ' ' + y + 'L' + P(0, 200).join(' ') + '"/>';
+    if (o.grad !== undefined) {
+      s += '<path class="d-seite" d="M' + x + ' ' + y + 'L' + P(o.grad, 205).join(' ') + '"/>';
+      s += '<path class="d-winkel b-winkelbogen" style="stroke-width:3" d="M' + P(0, 46).join(' ') + 'A46 46 0 0 ' + (o.links ? 1 : 0) + ' ' + P(o.grad, 46).join(' ') + '"/>';
+      var t = P(o.grad / 2, 30); s += text(t[0], t[1] + 5, 'α', { kl: 'd-griech', gr: 16 });
+    }
+    (o.punkte || []).forEach(function (p) { var q = P(p.grad, R + 5), n = P(p.grad, R + 24); s += '<circle class="b-spitze" cx="' + q[0] + '" cy="' + q[1] + '" r="4.5"/>' + text(n[0], n[1] + 5, p.name, { kl: 'd-fett', gr: 17 }); });
+    s += '<circle class="g-punkt" cx="' + x + '" cy="' + y + '" r="4"/>' + text(x, y + 20, 'S', { kl: 'd-fett', gr: 15 });
+    return svg(420, 242, s, o.ohne ? 'Gezeichneter Winkel' : 'Winkel mit angelegtem Geodreieck', 520);
+  }
+  /* Zwei Winkel an einer Geraden: o = { grad: rechter Winkel, ta, tb: Beschriftung rechts und links } */
+  function nebenwinkel(o) {
+    var w = o.grad * Math.PI / 180, x = 150, y = 130, k = 30, ex = r(x + k * Math.cos(w)), ey = r(y - k * Math.sin(w));
+    var s = '<path class="d-seite" d="M30 ' + y + 'H270M' + x + ' ' + y + 'L' + r(x + 110 * Math.cos(w)) + ' ' + r(y - 110 * Math.sin(w)) + '"/>';
+    s += '<path class="d-winkel" d="M' + (x + k) + ' ' + y + 'A' + k + ' ' + k + ' 0 0 0 ' + ex + ' ' + ey + '"/><path class="d-winkel b-winkelbogen" d="M' + ex + ' ' + ey + 'A' + k + ' ' + k + ' 0 0 0 ' + (x - k) + ' ' + y + '"/>';
+    function T(v, t) { return text(x + 62 * Math.cos(v), y - 62 * Math.sin(v) + (Math.sin(v) < 0.35 ? -1 : 5), t, { gr: 15 }); }
+    /* sehr kleine Winkel: Beschriftung unter die Gerade */
+    s += o.grad < 35 ? text(x + 70, y + 20, o.ta, { gr: 15 }) : T(w / 2, o.ta);
+    s += o.grad > 145 ? text(x - 70, y + 20, o.tb, { gr: 15 }) : T((Math.PI + w) / 2, o.tb);
+    return svg(300, 160, s, 'Zwei Winkel an einer Geraden', 320);
+  }
+  /* Kreis auf Karopapier: o = { r: Radius in Kästchen } */
+  function karoKreis(o) {
+    var e = 20, n = 2 * o.r + 2, c = (o.r + 1) * e, g = '', i;
+    for (i = 0; i <= n; i++) g += 'M' + i * e + ' 0V' + n * e + 'M0 ' + i * e + 'H' + n * e;
+    return svg(n * e, n * e, '<path class="g-gitter karo" d="' + g + '"/><circle class="d-seite" cx="' + c + '" cy="' + c + '" r="' + o.r * e + '"/><circle class="g-punkt" cx="' + c + '" cy="' + c + '" r="4"/>' + text(c - 9, c + 17, 'M', { kl: 'd-fett', gr: 14 }), 'Kreis auf Karopapier', Math.min(280, n * e * 1.2));
+  }
+
   return { zahlenstrahl: zahlenstrahl, saeulen: saeulen, vieleck: vieleck, rechteck: rechteck, quader: quader, stufenkoerper: stufenkoerper, karoQuader: karoQuader, zylinder: zylinder, spitzkoerper: spitzkoerper,
-    kreis: kreis, winkel: winkel, kreuzung: kreuzung, dreieckW: dreieckW, boxplot: boxplot, baum: baum, bruchteil: bruchteil, uhr: uhr };
+    kreis: kreis, winkel: winkel, kreuzung: kreuzung, dreieckW: dreieckW, boxplot: boxplot, baum: baum, bruchteil: bruchteil, uhr: uhr, geodreieck: geodreieck, nebenwinkel: nebenwinkel, karoKreis: karoKreis };
 });
