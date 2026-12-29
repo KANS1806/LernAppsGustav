@@ -404,8 +404,10 @@
   }
 
   /* ================= Wegweiser ================= */
+  /* Direktlinks, zum Beispiel aus Checklisten: #thema-6-3, #ueben-6-3, #ueben-6-3-stufe-2, #check-6-3 */
   function weiche() {
-    var h = (location.hash || '').replace(/^#/, ''), tr = /^(thema|ueben|check)-(.+)$/.exec(h), t = tr ? themaVonAnker(tr[2]) : null;
+    var h = (location.hash || '').replace(/^#/, ''), tr = /^(thema|ueben|check)-(.+?)(?:-stufe-([123]))?$/.exec(h), t = tr ? themaVonAnker(tr[2]) : null;
+    if (t && tr[1] === 'ueben' && tr[3]) wunschStufe[t.nr] = tr[3] - 1;
     seite.scrollTop = 0;
     if (!t) { zeigeStart(); return; }
     if (tr[1] === 'thema') zeigeThema(t.nr);
