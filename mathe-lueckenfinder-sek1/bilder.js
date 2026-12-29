@@ -121,6 +121,33 @@
     return svg(a + d + 200, c + d + 70, s, o.titel || "Quader im Schrägbild", 380);
   }
 
+  /* Zwei Quader übereinander, gleich tief und links bündig: o = { a, b, c: unten, a2, c2: oben, ta, tb, tc, ta2, tc2: Beschriftung } */
+  function stufenkoerper(o) {
+    var k = 150 / Math.max(o.a, o.c + o.c2), d = o.b * k * 0.35355, H = o.c + o.c2, x0 = 80, y0 = 34 + d + H * k;
+    function P(u, v, hinten) { return r(x0 + u * k + (hinten ? d : 0)) + ' ' + r(y0 - v * k - (hinten ? d : 0)); }
+    var s = '<path class="d-flaeche" d="M' + [P(0, 0), P(o.a, 0), P(o.a, 0, 1), P(o.a, o.c, 1), P(o.a2, o.c, 1), P(o.a2, H, 1), P(0, H, 1), P(0, H)].join('L') + 'z"/>';
+    s += '<path class="d-hilfe" d="M' + P(0, o.c) + 'L' + P(o.a2, o.c) + '"/>';
+    s += '<path class="d-seite" d="M' + [P(0, 0), P(o.a, 0), P(o.a, o.c), P(o.a2, o.c), P(o.a2, H), P(0, H)].join('L') + 'z' +
+      'M' + [P(o.a, 0), P(o.a, 0, 1), P(o.a, o.c, 1), P(o.a2, o.c, 1), P(o.a2, H, 1), P(0, H, 1), P(0, H)].join('L') +
+      'M' + P(o.a, o.c) + 'L' + P(o.a, o.c, 1) + 'M' + P(o.a2, o.c) + 'L' + P(o.a2, o.c, 1) + 'M' + P(o.a2, H) + 'L' + P(o.a2, H, 1) + '"/>';
+    s += text(x0 + o.a * k / 2, y0 + 22, o.ta, { gr: 15 }) + text(x0 + o.a * k + d / 2 + 10, y0 - d / 2 + 6, o.tb, { anker: 'start', gr: 15 });
+    s += text(x0 - 8, y0 - o.c * k / 2 + 5, o.tc, { anker: 'end', gr: 15 }) + text(x0 - 8, y0 - (o.c + o.c2 / 2) * k + 5, o.tc2, { anker: 'end', gr: 15 });
+    s += text(x0 + d + o.a2 * k / 2, y0 - H * k - d - 10, o.ta2, { gr: 15 });
+    return svg(o.a * k + d + 160, y0 + 34, s, 'Körper aus zwei Quadern im Schrägbild', 360);
+  }
+  /* Quader als Schrägbild auf Karopapier: o = { a, b, c } in cm; vorne 2 Kästchen je cm, nach hinten 1 Kästchen schräg je cm */
+  function karoQuader(o) {
+    var e = 18, B = 2 * o.a + o.b + 2, h = 2 * o.c + o.b + 2, g = '', i;
+    for (i = 0; i <= B; i++) g += 'M' + i * e + ' 0V' + h * e;
+    for (i = 0; i <= h; i++) g += 'M0 ' + i * e + 'H' + B * e;
+    function P(u, v, t) { return (1 + u + t) * e + ' ' + (h - 1 - v - t) * e; }
+    var a = 2 * o.a, b = o.b, c = 2 * o.c;
+    var s = '<path class="d-flaeche" d="M' + [P(0, 0, 0), P(a, 0, 0), P(a, 0, b), P(a, c, b), P(0, c, b), P(0, c, 0)].join('L') + 'z"/><path class="g-gitter karo" d="' + g + '"/>';
+    s += '<path class="d-hilfe" d="M' + P(0, 0, 0) + 'L' + P(0, 0, b) + 'L' + P(a, 0, b) + 'M' + P(0, 0, b) + 'L' + P(0, c, b) + '"/>';
+    s += '<path class="d-seite" d="M' + [P(0, 0, 0), P(a, 0, 0), P(a, c, 0), P(0, c, 0)].join('L') + 'zM' + [P(a, 0, 0), P(a, 0, b), P(a, c, b), P(0, c, b), P(0, c, 0)].join('L') + 'M' + P(a, c, 0) + 'L' + P(a, c, b) + '"/>';
+    return svg(B * e, h * e, s, 'Quader als Schrägbild auf Karopapier', B * e * 1.2);
+  }
+
   /* Zylinder (Seitenansicht schräg): o = { tr: Text am Radius, th: Text an der Höhe } */
   function zylinder(o) {
     var rx = 60, ry = 18, h = 120, x = 90, y = 46;
@@ -294,6 +321,6 @@
     return svg(160, 160, s, 'Uhr', 150);
   }
 
-  return { zahlenstrahl: zahlenstrahl, saeulen: saeulen, vieleck: vieleck, rechteck: rechteck, quader: quader, zylinder: zylinder, spitzkoerper: spitzkoerper,
+  return { zahlenstrahl: zahlenstrahl, saeulen: saeulen, vieleck: vieleck, rechteck: rechteck, quader: quader, stufenkoerper: stufenkoerper, karoQuader: karoQuader, zylinder: zylinder, spitzkoerper: spitzkoerper,
     kreis: kreis, winkel: winkel, kreuzung: kreuzung, dreieckW: dreieckW, boxplot: boxplot, baum: baum, bruchteil: bruchteil, uhr: uhr };
 });

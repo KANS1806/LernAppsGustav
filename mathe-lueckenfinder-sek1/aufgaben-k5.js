@@ -605,4 +605,26 @@
       }
     ]
   });
+
+  /* ================= Ergänzung 29.12.2026: Schrägbilder (Checkliste Klasse 6, Nr. 12) ================= */
+  A.THEMEN['5.12'].kurz += ' Ein <b>Schrägbild</b> auf Karopapier zeichnest du so: Vorne sind 1 cm immer 2 Kästchen. Kanten nach hinten zeichnest du schräg durch die Kästchen: 1 cm ist dann 1 Kästchen schräg. Verdeckte Kanten sind gestrichelt.';
+  function kaestchen(titel, frage, n) { return ganzzahl({ titel: titel, frage: frage, loesung: String(n), einheit: 'Kästchen' }); }
+  A.THEMEN['5.12'].arten.push(function (st) {   /* Schrägbild zeichnen: Kästchen berechnen */
+    var wuerfel = muenze(0.4), a = ganz(2, 5), b = wuerfel ? a : ganz(1, 4), c = wuerfel ? a : ganz(1, 4);
+    return aufgabe(st, { text: 'Zeichne ' + (wuerfel ? 'einen Würfel mit der Kantenlänge ' + a + ' cm' : 'einen Quader, der ' + a + ' cm lang, ' + b + ' cm breit und ' + c + ' cm hoch ist,') + ' als Schrägbild auf Karopapier. Wie viele Kästchen brauchst du für die Kanten?',
+      schritte: [S('Kästchen für 1 cm vorne', 'Wie viele Kästchen auf Karopapier sind 1 cm lang?', ganzzahl({ loesung: '2', einheit: 'Kästchen' }))],
+      ziel: [kaestchen('Länge vorne', 'Wie viele Kästchen ist die vordere Fläche lang?', 2 * a), kaestchen('Höhe vorne', 'Wie viele Kästchen ist die vordere Fläche hoch?', 2 * c),
+             kaestchen('Kanten nach hinten', 'Durch wie viele Kästchen gehen die schrägen Kanten nach hinten?', b)],
+      tipps: ['Vorne zeichnest du in echter Größe: 1 cm sind 2 Kästchen.', 'Nach hinten: 1 cm ist 1 Kästchen schräg.'],
+      weg: [{ text: 'Länge vorne: ' + a + ' · 2 = ' + 2 * a + ' Kästchen. Höhe vorne: ' + c + ' · 2 = ' + 2 * c + ' Kästchen. Nach hinten: ' + b + ' Kästchen schräg.' }, { text: B.karoQuader({ a: a, b: b, c: c }) }] });
+  }, function (st) {                            /* Schrägbild lesen */
+    var a = ganz(2, 5), b = ganz(1, 4), c = ganz(1, 4);
+    return aufgabe(st, { text: 'Der Quader ist als Schrägbild auf Karopapier gezeichnet. Vorne sind 2 Kästchen 1 cm, nach hinten ist 1 Kästchen schräg 1 cm. Wie groß ist er in Wirklichkeit?', bild: B.karoQuader({ a: a, b: b, c: c }),
+      schritte: [S('Vorne zählen', 'Wie viele Kästchen ist die vordere Fläche lang?', ganzzahl({ loesung: String(2 * a), einheit: 'Kästchen' })),
+                 S('Schräge Kante zählen', 'Durch wie viele Kästchen geht eine schräge Kante nach hinten?', ganzzahl({ loesung: String(b), einheit: 'Kästchen' }))],
+      ziel: [ganzzahl({ titel: 'Länge', frage: 'Wie lang ist der Quader?', loesung: String(a), einheit: 'cm' }), ganzzahl({ titel: 'Breite', frage: 'Wie breit ist der Quader, also von vorne nach hinten?', loesung: String(b), einheit: 'cm' }),
+             ganzzahl({ titel: 'Höhe', frage: 'Wie hoch ist der Quader?', loesung: String(c), einheit: 'cm' })],
+      tipps: ['Zähle die Kästchen vorne und teile durch 2.', 'Bei den schrägen Kanten ist jedes Kästchen 1 cm.'],
+      weg: [{ text: 'Länge: ' + 2 * a + ' : 2 = ' + a + ' cm. Breite: ' + b + ' Kästchen schräg, also ' + b + ' cm. Höhe: ' + 2 * c + ' : 2 = ' + c + ' cm.' }] });
+  });
 })(typeof Aufgaben !== 'undefined' ? Aufgaben : require('./aufgaben-kern.js'));
