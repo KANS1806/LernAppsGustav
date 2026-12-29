@@ -685,4 +685,50 @@
       tipps: ['Bei der schriftlichen Division kommt immer wieder derselbe Rest. Ab dann wiederholen sich die Ziffern.', 'Der Strich steht nur über den Ziffern, die sich wiederholen.'],
       weg: ['\\frac{' + z + '}{' + n + '}=' + t[2]] });
   });
+
+  /* ================= Ergänzung 29.12.2026: Punkte der Checkliste „Oberflächeninhalt und Volumen“ (Nr. 7, 9, 11, 12) ================= */
+  A.THEMEN['6.9'].kurz += ' <b>Oberfläche oder Volumen?</b> Was außen herum ist (bekleben, anstreichen, einpacken), ist die Oberfläche, zum Beispiel in cm². Was hineinpasst (füllen), ist das Volumen, zum Beispiel in cm³. Einen <b>zusammengesetzten Körper</b> zerlegst du in Quader und addierst die Volumen.';
+  A.THEMEN['6.9'].arten.push(function (st) {    /* Oberfläche oder Volumen */
+    var f = aus([['Eine Dose wird rundherum mit Folie beklebt. Wie viel Folie braucht man?', 0], ['Eine Holzkiste wird außen auf allen Seiten angestrichen. Wie groß ist die gestrichene Fläche?', 0],
+      ['Ein Geschenk wird in Papier eingepackt. Wie viel Papier braucht man mindestens?', 0], ['Aus Pappe wird ein geschlossener Würfel gebastelt. Wie viel Pappe braucht man?', 0],
+      ['Ein Holzwürfel wird ganz in Farbe getaucht. Wie groß ist die gefärbte Fläche?', 0], ['Eine Schachtel wird auf allen Seiten mit Stoff bezogen. Wie viel Stoff braucht man?', 0],
+      ['Eine Dose wird mit Keksen gefüllt. Wie viel passt hinein?', 1], ['Ein Karton wird bis oben mit Bauklötzen gefüllt. Wie viel Platz ist im Karton?', 1],
+      ['Ein kleines Aquarium wird mit Wasser gefüllt. Wie viel Wasser passt hinein?', 1], ['Eine Form wird mit flüssigem Wachs ausgegossen. Wie viel Wachs braucht man?', 1],
+      ['Ein Blumenkasten wird mit Erde gefüllt. Wie viel Erde braucht man?', 1], ['Eine Brotdose wird bis zum Rand gefüllt. Wie viel passt hinein?', 1]]), v = f[1];
+    return aufgabe(st, { text: f[0] + ' Alle Längen sind in cm gemessen. Entscheide: Oberfläche oder Volumen?',
+      schritte: [S('Außen oder innen?', 'Worum geht es in der Aufgabe?', textWahl(['um das, was außen herum ist', 'um das, was innen hineinpasst'], v))],
+      ziel: [S('Gesuchte Größe', 'Was ist gesucht?', textWahl(['der Oberflächeninhalt', 'das Volumen'], v)), S('Passende Einheit', 'In welcher Einheit gibst du das Ergebnis an?', textWahl(['cm', 'cm²', 'cm³'], v + 1))],
+      tipps: ['Außen herum: Oberfläche. Innen drin: Volumen.', 'Flächen misst du in cm², Volumen in cm³.'],
+      weg: [{ text: v ? 'Gesucht ist, was innen hineinpasst, also das Volumen. Die Einheit ist cm³.' : 'Gesucht ist, was außen herum ist, also die Oberfläche. Die Einheit ist cm².' }] });
+  }, function (st) {                            /* zusammengesetzter Körper */
+    var wuerfel = muenze(), b = ganz(2, 5), a2 = wuerfel ? b : ganz(2, 5), c2 = wuerfel ? b : ganz(2, 5), a = a2 + ganz(2, 5), c = ganz(1, 4), V1 = a * b * c, V2 = a2 * b * c2;
+    return aufgabe(st, { text: '★ Für Profis: Auf einem Quader (' + a + ' cm lang, ' + b + ' cm breit, ' + c + ' cm hoch) steht ' + (wuerfel ? 'ein Würfel mit der Kantenlänge ' + b + ' cm' : 'ein zweiter Quader (' + a2 + ' cm lang, ' + b + ' cm breit, ' + c2 + ' cm hoch)') + '. Berechne das Volumen des ganzen Körpers.',
+      bild: B.stufenkoerper({ a: a, b: b, c: c, a2: a2, c2: c2, ta: a + ' cm', tb: b + ' cm', tc: c + ' cm', ta2: a2 + ' cm', tc2: c2 + ' cm' }),
+      schritte: [S('Unterer Quader', 'Berechne das Volumen des unteren Quaders.', ganzzahl({ praefix: a + '\\cdot ' + b + '\\cdot ' + c + '=', loesung: String(V1), einheit: 'cm³' })),
+                 S(wuerfel ? 'Oberer Würfel' : 'Oberer Quader', 'Berechne das Volumen des oberen ' + (wuerfel ? 'Würfels' : 'Quaders') + '.', ganzzahl({ praefix: a2 + '\\cdot ' + b + '\\cdot ' + c2 + '=', loesung: String(V2), einheit: 'cm³' }))],
+      ziel: ganzzahl({ titel: 'Ganzes Volumen', frage: 'Addiere die beiden Volumen.', praefix: 'V=', loesung: String(V1 + V2), einheit: 'cm³' }),
+      tipps: ['Zerlege den Körper an der gestrichelten Linie in zwei Teile.', 'Berechne beide Volumen einzeln und addiere sie.'],
+      weg: ['V_1=' + a + '\\cdot ' + b + '\\cdot ' + c + '=' + V1, 'V_2=' + a2 + '\\cdot ' + b + '\\cdot ' + c2 + '=' + V2, 'V=' + V1 + '+' + V2 + '=' + (V1 + V2) + '\\,\\text{cm}^3'] });
+  });
+
+  A.THEMEN['6.10'].kurz += ' <b>Welche Einheit passt?</b> Vergleiche: Ein Sandkorn hat ungefähr 1 mm³, ein Zuckerwürfel ungefähr 1 cm³, in eine Milchtüte passt 1 l, und 1 m³ ist ein Würfel mit 1 m langen Kanten. Große Mengen gibt man auch in Hektoliter an: ' + m('1\\,\\text{hl}=100\\,\\ell') + '.';
+  A.THEMEN['6.10'].arten.push(function (st) {   /* passende Einheit wählen */
+    var E = ['mm³', 'cm³', 'Liter', 'm³'], W = ['ein Sandkorn', 'ein Zuckerwürfel', 'eine Milchtüte', 'ein Würfel mit 1 m langen Kanten'];
+    var f = aus([['Der Kopf einer Stecknadel hat ein Volumen von ungefähr 4', 0], ['Ein Reiskorn hat ein Volumen von ungefähr 20', 0], ['Eine getrocknete Linse hat ein Volumen von ungefähr 40', 0],
+      ['Ein Radiergummi hat ein Volumen von ungefähr 10', 1], ['Ein Spielwürfel hat ein Volumen von ungefähr 4', 1], ['Ein Tischtennisball hat ein Volumen von ungefähr 33', 1], ['Eine Streichholzschachtel hat ein Volumen von ungefähr 25', 1],
+      ['In einen Putzeimer passen ungefähr 10', 2], ['In eine Gießkanne passen ungefähr 8', 2], ['In einen Kochtopf passen ungefähr 5', 2], ['In einen Schulrucksack passen ungefähr 25', 2],
+      ['Ein Klassenzimmer hat ein Volumen von ungefähr 200', 3], ['Ein Badezimmer hat ein Volumen von ungefähr 20', 3], ['Eine Turnhalle hat ein Volumen von ungefähr 2000', 3], ['Der Laderaum eines großen Lkw hat ein Volumen von ungefähr 90', 3]]), i = f[1];
+    return aufgabe(st, { text: f[0] + ' ▢. Welche Einheit gehört in die Lücke?',
+      schritte: [S('Vergleichen', 'Welche Vergleichsgröße hilft dir hier am besten?', textWahl(W, i))],
+      ziel: S('Einheit wählen', 'Wähle die passende Einheit.', textWahl(E, i)),
+      tipps: ['Vergleiche mit Dingen, die du kennst: Sandkorn 1 mm³, Zuckerwürfel 1 cm³, Milchtüte 1 l, Würfel mit 1 m langen Kanten 1 m³.', 'Setze jede Einheit ein und stelle dir die Menge vor.'],
+      weg: [{ text: 'Zum Vergleich: 1 ' + E[i] + ' ist ungefähr so groß wie ' + W[i] + '. Also passt ' + E[i] + '.' }] });
+  }, function (st) {                            /* Hektoliter */
+    var zuL = muenze(), hl = muenze() ? ganz(2, 30) : zufallDez(1, 9, 1), l = runde(hl * 100, 0);
+    return aufgabe(st, { text: '★ Für Profis: Rechne in ' + (zuL ? 'Liter' : 'Hektoliter') + ' um.', gegeben: zuL ? tz(hl) + '\\,\\text{hl}' : tz(l) + '\\,\\ell',
+      schritte: [S('Umrechnungszahl', 'Wie viele Liter sind 1 hl?', ganzzahl({ praefix: '1\\,\\text{hl}=', loesung: '100', einheit: 'l' })), S('Rechenart', 'Was musst du tun?', textWahl(['mal 100', 'durch 100'], zuL ? 0 : 1))],
+      ziel: dzahl({ titel: 'Umrechnen', frage: 'Rechne um.', praefix: (zuL ? tz(hl) + '\\,\\text{hl}' : tz(l) + '\\,\\ell') + '=', loesung: zuL ? l : hl, einheit: zuL ? 'l' : 'hl' }),
+      tipps: ['1 hl = 100 l. „Hekto“ bedeutet hundert.', zuL ? 'Zur kleineren Einheit: mal 100.' : 'Zur größeren Einheit: durch 100.'],
+      weg: [zuL ? tz(hl) + '\\cdot 100=' + tz(l) : tz(l) + ':100=' + tz(hl)] });
+  });
 })(typeof Aufgaben !== 'undefined' ? Aufgaben : require('./aufgaben-kern.js'));
