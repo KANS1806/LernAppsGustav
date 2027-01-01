@@ -31,7 +31,11 @@
   var APPS = 'https://kans1806.github.io/LernAppsGustav/';
   var APP = {
     vierfelder: ['Vierfeldertafel', 'mathe-q2/vierfeldertafel.html', 'Unterrichts-App Q2 · drei Stufen wie hier'],
-    ableitungswerkstatt: ['Ableitungs-Werkstatt', 'mathe-ef/ableitungs-werkstatt.html', 'Unterrichts-App EF · drei Stufen wie hier']
+    ableitungswerkstatt: ['Ableitungs-Werkstatt', 'mathe-ef/ableitungs-werkstatt.html', 'Unterrichts-App EF · drei Stufen wie hier'],
+    bilanztrainer: ['Bilanz-Trainer', 'mathe-lk/bilanz-trainer.html', 'Unterrichts-App LK Q1 · Flächen, Bilanz und Bestand'],
+    summenlabor: ['Summen-Labor', 'mathe-lk/summen-labor.html', 'Unterrichts-App LK Q1 · Ober- und Untersumme, Summenzeichen'],
+    bilanzgraph: ['Bilanzgraph-Werkstatt', 'mathe-lk/bilanzgraph-werkstatt.html', 'Unterrichts-App LK Q1 · vom Randgraphen zum Bilanzgraphen'],
+    quizbestand: ['Abschluss-Quiz Änderungsrate und Bestand', 'mathe-lk/abschluss-quiz-reihe3.html', 'Unterrichts-App LK Q1 · drei Quizrunden']
   };
   /* [Nr, Titel, Bereich, Voraussetzungen, Suchbegriffe, Zusatz]
      Zusatz: { apps: [...] } = passende Unterrichts-Apps */
@@ -80,12 +84,12 @@
     ['F2', 'Extremwertprobleme mit Nebenbedingung', 'f', ['A4.3'], 'Optimierung, Zielfunktion, Nebenbedingung, maximaler Flächeninhalt, minimal, Extremalproblem, Randextremum, Rand des Definitionsbereichs, Verpackung, Dose, minimale Oberfläche'],
     ['F5', 'Funktionen mit Parametern (Funktionenscharen)', 'f', ['A4.3', 'A4.5'], 'Parameter, Schar, Funktionenschar, Ortskurve, abhängig von a, Kurvenschar'],
     ['F6', 'Wurzelfunktion, Ableitung von 1/x und Umkehrfunktion', 'f', ['A1.1', 'A1.7'], 'Wurzel, Quadratwurzel, umkehren, Umkehrfunktion, x hoch ein halb, Spiegelung an y = x, 1 durch x ableiten, Kehrwert ableiten, x hoch minus 1'],
-    ['I1', 'Rekonstruktion von Beständen aus Änderungsraten', 'i', ['A3.1'], 'Produktsumme, orientierter Flächeninhalt, Bestand, Zufluss, Abfluss, Rekonstruktion, Obersumme, Untersumme, Rechtecke, Summenzeichen, Streifen'],
+    ['I1', 'Rekonstruktion von Beständen aus Änderungsraten', 'i', ['A3.1'], 'Produktsumme, orientierter Flächeninhalt, Bestand, Zufluss, Abfluss, Rekonstruktion, Obersumme, Untersumme, Rechtecke, Summenzeichen, Streifen', { apps: ['bilanztrainer', 'summenlabor', 'quizbestand'] }],
     ['I2', 'Stammfunktionen', 'i', ['A3.4'], 'aufleiten, Stammfunktion bilden, unbestimmtes Integral, Integrationskonstante, plus C'],
     ['I3', 'Bestimmtes Integral und Hauptsatz', 'i', ['I1', 'I2'], 'Integral berechnen, Hauptsatz der Differential- und Integralrechnung, Integralgrenzen, F(b) minus F(a)'],
-    ['I4', 'Flächen zwischen Graph und x-Achse', 'i', ['I3', 'A1.5'], 'Flächeninhalt, Fläche unter dem Graphen, Fläche mit Nullstellen, Betrag, Flächenstücke'],
+    ['I4', 'Flächen zwischen Graph und x-Achse', 'i', ['I3', 'A1.5'], 'Flächeninhalt, Fläche unter dem Graphen, Fläche mit Nullstellen, Betrag, Flächenstücke', { apps: ['quizbestand'] }],
     ['I5', 'Flächen zwischen zwei Graphen', 'i', ['I4'], 'Fläche zwischen Kurven, Schnittstellen, Differenzfunktion, eingeschlossene Fläche'],
-    ['I6', 'Integralfunktion und Flächeninhaltsfunktion', 'i', ['I3', 'A3.3'], 'Integralfunktion, Flächeninhaltsfunktion skizzieren, Graph der Stammfunktion, untere Grenze'],
+    ['I6', 'Integralfunktion und Flächeninhaltsfunktion', 'i', ['I3', 'A3.3'], 'Integralfunktion, Flächeninhaltsfunktion skizzieren, Graph der Stammfunktion, untere Grenze', { apps: ['bilanzgraph'] }],
     ['I7', 'Gesamtbestand und Mittelwert im Sachzusammenhang', 'i', ['I3'], 'Gesamteffekt, Zufluss, Änderungsrate integrieren, Mittelwert einer Funktion, Bestand berechnen'],
     ['L1', 'Lineare Gleichungssysteme (Gauß-Verfahren)', 'l', ['G5'], 'LGS, Gauß, Gleichungssystem, drei Unbekannte, Stufenform, Additionsverfahren'],
     ['L2', 'Skalarprodukt, Orthogonalität und Winkel', 'l', ['V3'], 'Skalarprodukt, senkrecht, orthogonal, Winkel zwischen Vektoren, Kosinus, rechtwinkliges Dreieck, rechter Winkel nachweisen'],
