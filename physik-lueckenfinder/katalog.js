@@ -40,7 +40,15 @@
     { id: 'q2b', jg: 'q2', name: 'UV VIII: Ionisierende Strahlung' },
     { id: 'q2c', jg: 'q2', name: 'UV IX: Kernphysik' }
   ];
-  /* [Nr, Titel, Bereich, Voraussetzungen, Suchbegriffe] */
+  /* Unterrichts-Apps zum Thema („Noch mehr üben“): Kürzel -> [Name, Pfad, Zusatz] */
+  var APPS = 'https://kans1806.github.io/LernAppsGustav/';
+  var APP = {
+    efeld: ['Elektronen im elektrischen Feld', 'physik-q1/elektronen-im-elektrischen-feld.html', 'Unterrichts-App Physik GK Q1, Reihe 3'],
+    bfeld: ['Elektronen im Magnetfeld', 'physik-q1/elektronen-im-magnetfeld.html', 'Unterrichts-App Physik GK Q1, Reihe 3'],
+    millikan: ['Millikan-Versuch', 'physik-q1/millikan-versuch.html', 'Unterrichts-App Physik GK Q1, Reihe 3'],
+    zyklotron: ['Zyklotron und Erdmagnetfeld', 'physik-q1/zyklotron-und-erdmagnetfeld.html', 'Unterrichts-App Physik GK Q1, Reihe 3']
+  };
+  /* [Nr, Titel, Bereich, Voraussetzungen, Suchbegriffe, Zusatz: { e, apps: [Kürzel] }] */
   var ROH = [
     /* ---------- Klasse 5/6 Naturwissenschaften (physikalische Anteile) ---------- */
     ['N1', 'Temperatur messen', 'nwa', [], 'Temperatur, Thermometer, Grad Celsius, Celsius, ablesen, Fieber, Temperaturunterschied, warm, kalt, Skala'],
@@ -103,11 +111,11 @@
     ['Q1.3', 'Superposition und stehende Wellen', 'q1a', ['Q1.2'], 'stehende Welle, Superposition, Knoten, Bauch, Eigenschwingung, Saite, Grundton, Oberton, Pfeife, Interferenz'],
     ['Q1.4', 'Huygens: Reflexion, Brechung, Beugung', 'q1a', ['Q1.2'], 'Huygens, Elementarwelle, Wellenwanne, Reflexion, Brechung, Beugung, Brechungsgesetz, Brechungsindex, Snellius, Kreiswelle, ebene Welle'],
     ['Q1.5', 'Interferenz an Doppelspalt und Gitter', 'q1a', ['Q1.3', 'Q1.4'], 'Doppelspalt, Gitter, Interferenz, Gangunterschied, Maximum, Gitterkonstante, Wellenlänge bestimmen, Lichtwelle, Spektrum, CD, Laser'],
-    ['Q1.6', 'Elektrisches Feld und Plattenkondensator', 'q1b', ['1.7', 'E6'], 'elektrisches Feld, Feldlinien, Feldstärke, E = F / q, Plattenkondensator, E = U / d, homogen, radial, Dipol, Coulomb, Probeladung'],
-    ['Q1.7', 'Magnetisches Feld und Lorentzkraft', 'q1b', ['2.6', 'Q1.6'], 'Magnetfeld, magnetische Flussdichte, Tesla, Lorentzkraft, F = q v B, F = B I l, Stromwaage, Leiterschaukel, Drei-Finger-Regel, Feldlinien Spule, Hall-Sonde'],
-    ['Q1.8', 'Ladungen im elektrischen Feld beschleunigen', 'q1b', ['Q1.6', 'E9'], 'Beschleunigungsspannung, Elektronenkanone, Glühelektrischer Effekt, 1/2 m v² = e U, Elektronenvolt, Geschwindigkeit Elektron, Ablenkung'],
-    ['Q1.9', 'Fadenstrahlrohr und Elektronenmasse', 'q1b', ['Q1.7', 'Q1.8', 'E12'], 'Fadenstrahlrohr, spezifische Ladung, e/m, Kreisbahn, Radius, Helmholtzspulen, Elektronenmasse, Zyklotron, r = m v / (e B)'],
-    ['Q1.10', 'Millikan-Versuch und Elementarladung', 'q1b', ['Q1.6'], 'Millikan, Öltröpfchen, Elementarladung, Schwebemethode, q = n e, Ladung quantisiert, kleinste Ladung'],
+    ['Q1.6', 'Elektrisches Feld und Plattenkondensator', 'q1b', ['1.7', 'E6'], 'elektrisches Feld, Feldlinien, Feldstärke, E = F / q, Plattenkondensator, E = U / d, homogen, radial, Dipol, Coulomb, Probeladung', { apps: ['efeld'] }],
+    ['Q1.7', 'Magnetisches Feld und Lorentzkraft', 'q1b', ['2.6', 'Q1.6'], 'Magnetfeld, magnetische Flussdichte, Tesla, Lorentzkraft, F = q v B, F = B I l, Stromwaage, Leiterschaukel, Drei-Finger-Regel, Feldlinien Spule, Hall-Sonde', { apps: ['bfeld'] }],
+    ['Q1.8', 'Ladungen im elektrischen Feld beschleunigen', 'q1b', ['Q1.6', 'E9'], 'Beschleunigungsspannung, Elektronenkanone, Glühelektrischer Effekt, 1/2 m v² = e U, Elektronenvolt, Geschwindigkeit Elektron, Ablenkung', { apps: ['efeld'] }],
+    ['Q1.9', 'Fadenstrahlrohr und Elektronenmasse', 'q1b', ['Q1.7', 'Q1.8', 'E12'], 'Fadenstrahlrohr, spezifische Ladung, e/m, Kreisbahn, Radius, Helmholtzspulen, Elektronenmasse, Zyklotron, r = m v / (e B)', { apps: ['bfeld', 'zyklotron'] }],
+    ['Q1.10', 'Millikan-Versuch und Elementarladung', 'q1b', ['Q1.6'], 'Millikan, Öltröpfchen, Elementarladung, Schwebemethode, q = n e, Ladung quantisiert, kleinste Ladung', { apps: ['millikan'] }],
     ['Q1.11', 'Photoeffekt und Photonen', 'q1c', ['Q1.8', 'Q1.5'], 'Photoeffekt, Photon, Lichtquant, E = h f, Plancksches Wirkungsquantum, Austrittsarbeit, Grenzfrequenz, Gegenfeldmethode, Einstein, Elektronenvolt'],
     ['Q1.12', 'De-Broglie-Wellenlänge und Elektronenbeugung', 'q1c', ['Q1.11', 'Q1.8'], 'de Broglie, Materiewelle, Wellenlänge Elektron, lambda = h / p, Elektronenbeugungsröhre, Doppelspalt mit Elektronen, Impuls Photon'],
     ['Q1.13', 'Quantenobjekte deuten', 'q1c', ['Q1.12'], 'Quantenobjekt, Wahrscheinlichkeit, Welle-Teilchen-Dualismus, Welcher-Weg-Information, Kopenhagener Deutung, Zufall, Einzelphotonen, Interferenzmuster, Komplementarität'],
@@ -130,7 +138,8 @@
   ];
   var THEMEN = ROH.map(function (r) {
     var b = BEREICHE.filter(function (x) { return x.id === r[2]; })[0], z = r[5] || {};
-    return { nr: r[0], titel: r[1], bereich: r[2], jg: b.jg, vor: r[3], such: r[4].split(/,\s*/), e: !!z.e, apps: [] };
+    return { nr: r[0], titel: r[1], bereich: r[2], jg: b.jg, vor: r[3], such: r[4].split(/,\s*/), e: !!z.e,
+      apps: (z.apps || []).map(function (a) { return { name: APP[a][0], url: APPS + APP[a][1], text: APP[a][2] }; }) };
   });
   var NACH_NR = {};
   THEMEN.forEach(function (t) { NACH_NR[t.nr] = t; });
