@@ -140,7 +140,7 @@
         }).join('') + '</ol></section>';
     }
     if (t.apps && t.apps.length) h += '<section class="karte"><h2>Noch mehr üben</h2><p class="klein">Diese Apps aus dem Unterricht passen zum Thema. Sie öffnen sich in einem neuen Tab.</p><ul class="liste">' +
-      t.apps.map(function (x) { return '<li><a class="thema" href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="t"><b>' + esc(x.name) + '</b><small>Unterrichts-App Klasse 6</small></span>' + PFEIL + '</a></li>'; }).join('') + '</ul></section>';
+      t.apps.map(function (x) { return '<li><a class="thema" href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="t"><b>' + esc(x.name) + '</b><small>' + esc(x.text || 'Unterrichts-App') + '</small></span>' + PFEIL + '</a></li>'; }).join('') + '</ul></section>';
     seite.innerHTML = h + '</div>';
   }
   seite.addEventListener('click', function (e) {
