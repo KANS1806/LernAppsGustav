@@ -27,7 +27,13 @@
     { id: 's', jg: 'q2', name: 'Stochastik' },
     { id: 'k2', jg: 'q2', name: 'Nur im Leistungskurs' }
   ];
-  /* [Nr, Titel, Bereich, Voraussetzungen, Suchbegriffe] */
+  /* Apps aus dem Unterricht (GitHub-Seite „Unterrichts-Apps“), die auf der Themenseite unter „Noch mehr üben“ stehen */
+  var APPS = 'https://kans1806.github.io/LernAppsGustav/';
+  var APP = {
+    vierfelder: ['Vierfeldertafel', 'mathe-q2/vierfeldertafel.html', 'Unterrichts-App Q2 · drei Stufen wie hier']
+  };
+  /* [Nr, Titel, Bereich, Voraussetzungen, Suchbegriffe, Zusatz]
+     Zusatz: { apps: [...] } = passende Unterrichts-Apps */
   var ROH = [
     ['G1', 'Terme umformen: Ausmultiplizieren und Ausklammern', 'g', [], 'Klammern auflösen, ausklammern, zusammenfassen, Terme vereinfachen, ausmultiplizieren, Klammer mal Klammer'],
     ['G2', 'Binomische Formeln', 'g', ['G1'], 'Binome, binomisch, (a+b) hoch 2, Klammer hoch 2, a hoch 2 minus b hoch 2'],
@@ -105,14 +111,14 @@
     ['S1', 'Kenngrößen von Stichproben', 's', [], 'Mittelwert, arithmetisches Mittel, Median, Spannweite, Standardabweichung, Summenzeichen, Statistik'],
     ['S2', 'Ereignisse, Gegenereignis und Verknüpfungen', 's', [], 'Ergebnismenge, Gegenereignis, mindestens einmal, Schnitt, Vereinigung, und, oder, Additionssatz, Schnittmenge, Differenz, Laplace, Wahrscheinlichkeit'],
     ['S3', 'Mehrstufige Zufallsexperimente: Baumdiagramme und Pfadregeln', 's', ['S2', 'G4'], 'Baumdiagramm, Pfadregel, Urne, mit Zurücklegen, ohne Zurücklegen, Produktregel, Summenregel'],
-    ['S4', 'Vierfeldertafel und bedingte Wahrscheinlichkeit', 's', ['S3'], 'bedingte Wahrscheinlichkeit, Vierfeldertafel, umgekehrtes Baumdiagramm, Satz von Bayes, P unter Bedingung'],
+    ['S4', 'Vierfeldertafel und bedingte Wahrscheinlichkeit', 's', ['S3'], 'bedingte Wahrscheinlichkeit, Vierfeldertafel, umgekehrtes Baumdiagramm, Satz von Bayes, P unter Bedingung', { apps: ['vierfelder'] }],
     ['S5', 'Stochastische Unabhängigkeit', 's', ['S4'], 'unabhängig, abhängig, Unabhängigkeit prüfen, P(A und B)'],
     ['S6', 'Zufallsgrößen und Erwartungswert', 's', ['S3'], 'Zufallsgröße, Wahrscheinlichkeitsverteilung, Erwartungswert, faires Spiel, Gewinn'],
     ['S7', 'Varianz und Standardabweichung', 's', ['S6'], 'Varianz, Standardabweichung, Streuung, sigma'],
     ['S11', 'Zählprinzipien: Urnenmodelle und Binomialkoeffizient', 's', ['S3'], 'Zählprinzip, Kombinatorik, mit Zurücklegen, ohne Zurücklegen, mit Reihenfolge, ohne Reihenfolge, n über k, Fakultät, Lotto, Anzahl Möglichkeiten'],
     ['S8', 'Bernoulli-Ketten und Binomialverteilung', 's', ['S3', 'S11'], 'Bernoulli, Binomialverteilung, Trefferwahrscheinlichkeit, genau k Treffer, Binomialkoeffizient, n über k, Bernoulli-Kette prüfen, Modellkritik, ohne Zurücklegen'],
-    ['S9', 'Kumulierte Binomialverteilung', 's', ['S8'], 'höchstens, mindestens, kumuliert, Taschenrechner binomcdf, Binomialverteilung Tabelle, Mindestanzahl, wie oft mindestens, dreimal mindestens'],
-    ['S10', 'Erwartungswert und Standardabweichung der Binomialverteilung', 's', ['S7', 'S8'], 'mu gleich n mal p, sigma Binomialverteilung, Histogramm, Einfluss von n und p, Sigma-Regeln'],
+    ['S9', 'Kumulierte Binomialverteilung', 's', ['S8'], 'höchstens, mindestens, kumuliert, Taschenrechner, fx-810DE, Kumul. Binom.-V., binomcdf, Binomialverteilung Tabelle, Mindestanzahl, wie oft mindestens, dreimal mindestens, kleinstes k, k gesucht, obere Grenze'],
+    ['S10', 'Erwartungswert und Standardabweichung der Binomialverteilung', 's', ['S7', 'S8'], 'mu gleich n mal p, sigma Binomialverteilung, Histogramm, Einfluss von n und p, Sigma-Regeln, p schätzen, relative Häufigkeit als Schätzwert'],
     ['K6', 'Natürliche Logarithmusfunktion', 'k2', ['E3', 'K1'], 'ln ableiten, ln(x), 1 durch x, Logarithmusfunktion, Stammfunktion 1/x, ln Kettenregel'],
     ['K7', 'Umkehrfunktionen', 'k2', ['E3', 'F6'], 'umkehren, Umkehrfunktion, f quer, nach x auflösen, x und y vertauschen, Spiegelung an y = x, umkehrbar'],
     ['K8', 'Prognoseintervalle mit den Sigma-Regeln', 'k2', ['S10'], 'Sigma-Regeln, Prognoseintervall, 1,96 sigma, 95 Prozent, Umgebung um mu, relative Häufigkeit'],
@@ -121,7 +127,8 @@
   ];
   var THEMEN = ROH.map(function (r) {
     var b = BEREICHE.filter(function (x) { return x.id === r[2]; })[0];
-    return { nr: r[0], titel: r[1], bereich: r[2], jg: b.jg, vor: r[3], such: r[4].split(/,\s*/) };
+    return { nr: r[0], titel: r[1], bereich: r[2], jg: b.jg, vor: r[3], such: r[4].split(/,\s*/),
+      apps: ((r[5] || {}).apps || []).map(function (a) { return { name: APP[a][0], url: APPS + APP[a][1], text: APP[a][2] }; }) };
   });
   var NACH_NR = {};
   THEMEN.forEach(function (t) { NACH_NR[t.nr] = t; });
