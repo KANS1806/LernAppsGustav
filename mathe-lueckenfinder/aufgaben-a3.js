@@ -99,6 +99,23 @@
           tipps: ['Lies die Koordinaten von ' + m('P') + ' und ' + m('Q') + ' am Gitter ab.', 'Rechne ' + m('m=\\frac{y_Q-y_P}{x_Q-x_P}') + '.'],
           weg: [punkt('P', u, fu) + ',\\quad ' + punkt('Q', v, fv), 'm=\\frac{' + fv + '-' + kl(fu) + '}{' + v + '-' + kl(u) + '}=\\frac{' + (fv - fu) + '}{' + (v - u) + '}', 'm=' + mw] });
       },
+      function (st) {                          /* Weg-Zeit-Diagramm lesen */
+        var d1, v1, h1, d3, v3, h2, t2, t3;
+        do { d1 = aus([2, 3]); v1 = aus([2, 3, 4]); h1 = d1 * v1; t2 = d1 + aus([1, 2]); d3 = aus([1, 2, 3]); v3 = aus([-4, -3, -2, -1, 1, 2, 3]); t3 = t2 + d3; h2 = h1 + v3 * d3; } while (h1 > 8 || h2 < 0 || h2 > 9 || t3 > 8);
+        var f = function (x) { return x < 0 || x > t3 ? NaN : x <= d1 ? v1 * x : x <= t2 ? h1 : h1 + v3 * (x - t2); };
+        var w = aus([[0, d1], [t2, t3], [t2, t3], [d1, t2]]), u = w[0], v = w[1], fu = Math.round(f(u)), fv = Math.round(f(v)), r = (fv - fu) / (v - u);
+        var was = ['Sie entfernt sich vom Startort.', 'Sie macht eine Pause.', 'Sie geht zurück in Richtung Startort.'], k = r > 0 ? 0 : r < 0 ? 2 : 1;
+        var bild = Grafik.plot({ x: [0, 9], y: [0, 9], einheit: 30, kurven: [{ f: f }], punkte: [{ x: d1, y: h1 }, { x: t2, y: h1 }, { x: t3, y: h2 }], titel: 'Weg-Zeit-Diagramm einer Wanderung' });
+        return aufgabe(st, { text: 'Das Diagramm zeigt eine Wanderung. Waagerecht steht die Zeit in Stunden, senkrecht die Entfernung vom Startort in Kilometern. Bestimme die mittlere Änderungsrate der Entfernung zwischen Stunde ' + u + ' und Stunde ' + v + '.', bild: bild,
+          schritte: [
+            S('Abschnitt beschreiben', 'Was macht die Wanderin in diesem Abschnitt?', wahl({ optionen: [was[k]].concat(was.filter(function (x, i) { return i !== k; })).map(function (x) { return { html: x }; }) })),
+            S('Änderung der Entfernung ablesen', 'Rechne spätere Entfernung minus frühere Entfernung.', ganzzahl({ praefix: fv + '-' + fu + '=', einheit: 'km', loesung: String(fv - fu) })),
+            S('Vergangene Zeit ablesen', 'Wie viele Stunden dauert der Abschnitt?', ganzzahl({ praefix: v + '-' + u + '=', einheit: 'h', loesung: String(v - u) }))
+          ],
+          ziel: ganzzahl({ titel: 'Änderung durch Zeit teilen', frage: 'Teile die Änderung der Entfernung durch die vergangene Zeit.', praefix: '', einheit: 'km pro Stunde', loesung: String(r) }),
+          tipps: ['Steigt der Graph, wird die Entfernung größer. Ist er waagerecht, ändert sie sich nicht. Fällt er, wird sie kleiner und die Änderungsrate ist negativ.', 'Lies die Entfernungen bei Stunde ' + u + ' und Stunde ' + v + ' ab: ' + fu + ' km und ' + fv + ' km.'],
+          weg: ['\\frac{' + fv + '-' + fu + '}{' + v + '-' + u + '}=\\frac{' + (fv - fu) + '}{' + (v - u) + '}=' + r, { text: was[k] + (r ? ' Ihre Geschwindigkeit beträgt im Durchschnitt ' + Math.abs(r) + ' km pro Stunde.' : ' Die Entfernung ändert sich nicht.') }] });
+      },
       function (st) {                          /* Gleichung der Sekante */
         var a = aus([-2, -1, 1, 2]), b = ganz(-4, 4), c = ganz(-5, 5), x1 = ganz(-3, 1), x2 = x1 + aus([1, 2, 3]);
         var f = function (x) { return a * x * x + b * x + c; }, y1 = f(x1), y2 = f(x2), ms = (y2 - y1) / (x2 - x1), n = y1 - ms * x1;
