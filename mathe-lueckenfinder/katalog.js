@@ -63,7 +63,7 @@
     ['A2.2', 'Strecken und Stauchen von Graphen', 'a2', ['A2.1'], 'Streckung, Streckfaktor, gestaucht, Stauchung'],
     ['A2.3', 'Spiegeln an den Koordinatenachsen', 'a2', ['A1.4', 'A2.1'], 'Spiegelung, gespiegelt, −f(x), f(−x)'],
     ['A2.4', 'Sinusfunktion mit Parametern: Amplitude, Periode, Verschiebung', 'a2', ['A2.0', 'A2.1', 'A2.2'], 'Amplitude, Periode, a sin(b(x − c)) + d'],
-    ['A3.1', 'Mittlere Änderungsrate und Sekantensteigung', 'a3', ['G4', 'G7', 'G8'], 'durchschnittliche Änderungsrate, Differenzenquotient, Sekante, Durchschnittsgeschwindigkeit, mittlere Steigung, Sekantengleichung, Gleichung der Sekante'],
+    ['A3.1', 'Mittlere Änderungsrate und Sekantensteigung', 'a3', ['G4', 'G7', 'G8'], 'durchschnittliche Änderungsrate, Differenzenquotient, Sekante, Durchschnittsgeschwindigkeit, mittlere Steigung, Sekantengleichung, Gleichung der Sekante, Weg-Zeit-Diagramm, Geschwindigkeit'],
     ['A3.2', 'Lokale Änderungsrate: Ableitung an einer Stelle (h-Methode)', 'a3', ['G2', 'A3.1'], 'momentane Änderungsrate, Differentialquotient, Limes, Tangentensteigung, h-Methode, Momentangeschwindigkeit, Ableitung'],
     ['A3.3', 'Ableitungsfunktion und graphisches Ableiten', 'a3', ['A3.2'], 'Ableitungsgraph skizzieren, f und f\' zuordnen, graphisch ableiten, Ableitungsfunktion', { apps: ['ableitungswerkstatt'] }],
     ['A3.4', 'Ableitungsregeln: Potenz-, Faktor- und Summenregel', 'a3', ['G3', 'A3.2'], 'ableiten, leite ab, Ableitung von x hoch n, Ableitungsregel, Potenzregel, Faktorregel, Summenregel, Ableitung berechnen, Ableitung bilden, ganzrationale Funktion ableiten'],
