@@ -33,10 +33,10 @@
     vierfelder: ['Vierfeldertafel', 'mathe-q2/vierfeldertafel.html', 'Unterrichts-App Q2 · drei Stufen wie hier'],
     ableitungswerkstatt: ['Ableitungs-Werkstatt', 'mathe-ef/ableitungs-werkstatt.html', 'Unterrichts-App EF · drei Stufen wie hier'],
     tangententrainer: ['Tangenten-Trainer', 'mathe-ef/tangenten-trainer.html', 'Unterrichts-App EF · drei Stufen wie hier'],
-    bilanztrainer: ['Bilanz-Trainer', 'mathe-lk/bilanz-trainer.html', 'Unterrichts-App LK Q1 · Flächen, Bilanz und Bestand'],
-    summenlabor: ['Summen-Labor', 'mathe-lk/summen-labor.html', 'Unterrichts-App LK Q1 · Ober- und Untersumme, Summenzeichen'],
-    bilanzgraph: ['Bilanzgraph-Werkstatt', 'mathe-lk/bilanzgraph-werkstatt.html', 'Unterrichts-App LK Q1 · vom Randgraphen zum Bilanzgraphen'],
-    quizbestand: ['Abschluss-Quiz Änderungsrate und Bestand', 'mathe-lk/abschluss-quiz-reihe3.html', 'Unterrichts-App LK Q1 · drei Quizrunden']
+    bilanztrainer: ['Bilanz-Trainer', 'mathe-lk/bilanz-trainer.html', 'Unterrichts-App LK Q1 · drei Stufen: Flächen, Bilanz und Bestand'],
+    summenlabor: ['Summen-Labor', 'mathe-lk/summen-labor.html', 'Unterrichts-App LK Q1 · Entdecken und drei Stufen: Ober- und Untersumme, Summenzeichen'],
+    bilanzgraph: ['Bilanzgraph-Werkstatt', 'mathe-lk/bilanzgraph-werkstatt.html', 'Unterrichts-App LK Q1 · Entdecken und drei Stufen: vom Randgraphen zum Bilanzgraphen'],
+    quizbestand: ['Abschluss-Quiz Änderungsrate und Bestand', 'mathe-lk/abschluss-quiz-reihe3.html', 'Unterrichts-App LK Q1 · Quiz und drei Stufen']
   };
   /* [Nr, Titel, Bereich, Voraussetzungen, Suchbegriffe, Zusatz]
      Zusatz: { apps: [...] } = passende Unterrichts-Apps */
