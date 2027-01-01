@@ -131,9 +131,35 @@ footer{text-align:center;font-size:14px;color:var(--grey)}
 /* ===== Inhalte =====
    Neue Reihe: ein Objekt OBEN in REIHEN einfügen (die neueste Reihe steht zuerst und ist aufgeklappt).
    Neue App: in der passenden Reihe bei „apps“ ergänzen; ohne link erscheint sie als „folgt“.
+   ab (optional): Beginn der Reihe (JJJJ-MM-TT); bis dahin bleibt die vorige Reihe aufgeklappt.
    checkliste = Nummern der Checkliste zur Reihe, die die App bzw. das Videokapitel abdeckt.
    video (optional): Erklärvideo der Reihe – datei = Name im Ordner ../videos (ohne .mp4; Vorschaubild gleichnamig als .jpg). */
 const REIHEN = [
+ {
+  "nr": 4,
+  "ab": "2027-02-17",
+  "titel": "Funktionen mit Ableitungen untersuchen",
+  "stufe": "EF",
+  "stunden": "10 Stunden",
+  "abschnitte": [
+   {
+    "titel": "Extrempunkte",
+    "apps": [
+     {
+      "stunde": 4,
+      "name": "Extrempunkt-Trainer",
+      "link": "extrempunkt-trainer.html",
+      "was": "Ableiten, f′(x) = 0 lösen, den Vorzeichenwechsel prüfen und Extrempunkte berechnen. Dazu Begründungen mit Globalverhalten und Symmetrie.",
+      "formate": [
+       "Stufe 1: Schritt für Schritt",
+       "Stufe 2: Mit Plan",
+       "Stufe 3: Allein"
+      ]
+     }
+    ]
+   }
+  ]
+ },
  {
   "nr": 3,
   "titel": "Änderungsrate und Ableitung",
@@ -408,10 +434,11 @@ const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;",
 const root = document.getElementById("reihen");
 root.style.cssText = "display:flex;flex-direction:column;gap:16px";
 
+const OFFEN = Math.max(0, REIHEN.findIndex(r => !r.ab || new Date(r.ab + "T00:00") <= new Date()));
 REIHEN.forEach((r, ri) => {
   const all = r.abschnitte.flatMap(a => a.apps);
   const fertig = all.filter(a => a.link).length;
-  const d = $("details", "reihe"); if (ri === 0) d.open = true;
+  const d = $("details", "reihe"); if (ri === OFFEN) d.open = true;
   const s = $("summary");
   s.append($("h2", null, `Reihe ${r.nr}: ${esc(r.titel)}`),
            $("span", "meta", [r.stufe, r.stunden, all.length ? `${fertig} von ${all.length} Apps online` : "nur Erklärvideo", all.length && r.video ? "Erklärvideo" : ""].filter(Boolean).map(esc).join(" · ")));

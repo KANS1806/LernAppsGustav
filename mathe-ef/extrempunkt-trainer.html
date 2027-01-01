@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Extrempunkt-Trainer</title>
+<style>
+
+/* Layout: eine Bildschirmseite wie die Jg.-6-Apps – Reiter oben, darunter eine Aufgabe pro Seite, unten Zurück/Weiter. Farben und Schrift im EF-Hausstil (navy + Akzent). */
+:root{--bg:#F6F7FB;--card:#FFFFFF;--text:#26314A;--navy:#1E2761;--band:#1E2761;--band-ink:#FFFFFF;--band-sub:#CADCFC;
+--primary:#1E2761;--on-primary:#FFFFFF;--acc:#B85042;--cream:#F3EAD9;--cream-line:#E5D6B8;--light:#EDEFF7;
+--grey:#626B7E;--line:#C9CEDA;--grid:#E5E7EB;--cmp:#9CA3AF;--ok:#2F7D4F;--okbg:#E7F3EC;--warn:#9A6600;--warnbg:#FFF1CC;--bad:#B3261E;--badbg:#FBEAEA;
+--scrim:rgba(14,19,40,.5);--c3:#2F7D4F;--c4:#7C3AED;
+--f-head:Cambria,Caladea,Georgia,serif;--f-body:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1326;--card:#181D38;--text:#E4E7F2;--navy:#C9D3FF;--band:#1A2147;
+--band-ink:#FFFFFF;--band-sub:#B8C6F5;--primary:#8FA2FF;--on-primary:#0F1326;--acc:#E59484;--cream:#2B2618;--cream-line:#5A4D2E;--light:#232A4D;
+--grey:#9AA3B8;--line:#3A4266;--grid:#283052;--cmp:#6B7280;--ok:#6FCF97;--okbg:#16321F;--warn:#F2C14E;--warnbg:#3B3116;--bad:#F28B82;--badbg:#3A1C1C;
+--scrim:rgba(0,0,0,.6);--c3:#6FCF97;--c4:#B69CFF;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1326;--card:#181D38;--text:#E4E7F2;--navy:#C9D3FF;--band:#1A2147;
+--band-ink:#FFFFFF;--band-sub:#B8C6F5;--primary:#8FA2FF;--on-primary:#0F1326;--acc:#E59484;--cream:#2B2618;--cream-line:#5A4D2E;--light:#232A4D;
+--grey:#9AA3B8;--line:#3A4266;--grid:#283052;--cmp:#6B7280;--ok:#6FCF97;--okbg:#16321F;--warn:#F2C14E;--warnbg:#3B3116;--bad:#F28B82;--badbg:#3A1C1C;
+--scrim:rgba(0,0,0,.6);--c3:#6FCF97;--c4:#B69CFF;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 var(--f-body);overflow:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{height:100%;display:flex;flex-direction:column}
+.inner{max-width:1180px;margin:0 auto;width:100%}
+
+/* Kopf */
+.top{background:var(--band);color:var(--band-ink);padding-block:8px}
+.top .inner{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .tt{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.top .k{color:var(--band-sub);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.top h1{font:700 22px/1.2 var(--f-head);margin:0;text-wrap:balance}
+.top .pts{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top .merkbtn{background:transparent;color:var(--band-ink);border:2px solid var(--band-sub);border-radius:999px;padding:4px 16px;min-height:40px;margin:0}
+
+/* Reiter */
+.tabs{padding-block:8px 2px}
+.tabs .inner{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:5px 11px;display:flex;flex-direction:column;gap:0;min-height:50px;min-width:0}
+.tab:hover{border-color:var(--navy)}
+.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tab[aria-current="true"]{border-color:var(--navy);background:var(--light)}
+.tab .tl{display:flex;justify-content:space-between;gap:6px;min-width:0}
+.tab .tl .lvl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tab .lvl{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.tab b{font-family:var(--f-head);color:var(--navy);font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab small{color:var(--grey);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab.fertig small{color:var(--ok);font-weight:700}
+
+.progress{display:flex;gap:6px;padding-block:4px 0}
+.pd{all:unset;cursor:pointer;flex:1;height:20px;display:flex;align-items:center}
+.pd::before{content:"";display:block;width:100%;height:9px;border-radius:5px;background:var(--line)}
+.pd.inf::before{background:var(--light);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pd.good::before{background:var(--ok)} .pd.ok::before{background:var(--warn)}
+.pd.cur::before{background:var(--navy);height:11px}
+.pd.cur.good::before,.pd.cur.ok::before{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--navy)}
+.pd:focus-visible{outline:3px solid var(--acc);outline-offset:1px;border-radius:4px}
+
+/* Bühne */
+.stage{flex:1;min-height:0;overflow:auto;padding-block:6px}
+.screen{max-width:1180px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 18px 12px}
+.chead{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin-bottom:6px}
+.card .lab{color:var(--acc);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.card.done .lab::after{content:"  ·  erledigt ✓";color:var(--ok)}
+.card h3{margin:0;color:var(--navy);font:700 21px/1.25 var(--f-head);text-wrap:balance}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.viz,.qs{min-width:0}
+.intro{margin:0 0 6px}
+.qs .intro{font-size:16px}
+.graph{width:100%;height:auto;max-height:calc(100dvh - 440px);min-height:170px;display:block;margin:0 auto;background:var(--card);border-radius:8px}
+.mini{width:100%;max-width:240px;display:block;margin:0 auto}
+.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin:6px 0 0}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:10px;align-items:center}
+.sliders .sl:only-child{grid-column:1/-1}
+.sl .pn{font:italic 700 20px var(--f-head);color:var(--navy)}
+.sl input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}
+.sl .pv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.vizfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.werte{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:center;margin:2px 0;font-size:15.5px}
+.werte .wv{white-space:nowrap}.werte .wv b{color:var(--navy);font-variant-numeric:tabular-nums}
+.vizfoot button{margin:4px 0 0;min-height:38px;padding:4px 12px;font-size:15px}
+
+.qhead{display:flex;align-items:center;gap:10px;border-top:2px dashed var(--line);padding-top:8px;margin-top:2px}
+.qhead .small{font-weight:700;color:var(--navy)}
+.qdots{display:flex;gap:6px;flex-wrap:wrap}
+.qd{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--light);color:var(--navy);border:2px solid var(--line);box-sizing:border-box}
+.qd.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.qd.cur{border-color:var(--navy)}
+.qd:focus-visible{outline:3px solid var(--acc)}
+.qq{margin-top:8px}
+.qq .qt{font-size:18px;margin-bottom:4px}
+.qnav{display:flex;gap:6px;margin-left:auto}
+.qnav button{margin:0;min-height:36px;padding:2px 12px;font-size:15px}
+.qhead{flex-wrap:wrap}
+.alldone{margin-top:10px}
+
+button{font:inherit;border-radius:8px;border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);padding:8px 16px;margin:6px 8px 0 0;cursor:pointer;min-height:44px}
+button.sec{background:var(--card);color:var(--navy);border-color:var(--navy)}
+button.ghost{background:var(--card);color:var(--acc);border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{font:inherit;padding:6px 10px;border:1.5px dashed var(--acc);border-radius:8px;width:8em;min-height:44px;background:var(--card);color:var(--text)}
+input[type=text].ok{border:2px solid var(--ok);background:var(--okbg)}
+input[type=text].bad{border:2px solid var(--bad);background:var(--badbg)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.row .l{font-weight:700;color:var(--navy);min-width:9.5em}
+.fields{display:grid;grid-template-columns:repeat(2,max-content);gap:0 26px}
+.fb{margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok);font-weight:700}
+.fb.bad{display:block;background:var(--badbg);color:var(--bad)}
+.hint{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--cream);border:1px solid var(--cream-line)}
+.sol{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--light);border-left:5px solid var(--navy)}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;margin:5px 0;cursor:pointer;background:var(--card);min-height:44px}
+.opt.sel{border-color:var(--navy);background:var(--light)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)} .opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt .box{width:20px;height:20px;border:2px solid var(--navy);border-radius:5px;flex:none}
+.opt.sel .box{background:var(--navy)}
+.zu{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.tilegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);position:relative}
+.tile b{position:absolute;left:8px;top:4px;color:var(--acc);font:700 20px var(--f-head)}
+.tile .mini{max-height:calc((100dvh - 330px) / 2)}
+.tile.txt{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px}
+.zu.txtmode{grid-template-columns:minmax(0,1fr);gap:8px}
+.zu.txtmode .tilegrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.zu.txtmode .zlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 24px;align-items:start}
+.zu.txtmode .zlist>button,.zu.txtmode .zlist>.fb{grid-column:1/-1;justify-self:start}
+.tile.txt b{position:static;flex:none}
+.tile.txt span{font-size:17px}
+.steps .s{border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;margin:5px 0;background:var(--card);cursor:pointer;min-height:44px}
+.steps .s.used{opacity:.35;cursor:default}
+.steps .o{border:1.5px solid var(--navy);background:var(--light);border-radius:8px;padding:8px 12px;margin:5px 0;display:flex;gap:10px}
+.steps .o.ok{border-color:var(--ok);background:var(--okbg)} .steps .o.bad{border-color:var(--bad);background:var(--badbg)}
+.steps .n{font-weight:700;color:var(--navy);min-width:22px}
+.ss{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.75em;line-height:1}
+.ss sup,.ss sub{position:static;font-size:1em}
+.rt .rti{border-top:1.3px solid currentColor;padding:0 .1em}
+.zrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--light)}
+.zrow .zl{font-size:18px}
+.zrow .zb{display:flex;gap:6px}
+.zrow .zb button{margin:0;min-width:46px;padding:4px 10px}
+.zrow.ok .zl::after{content:"  ✓";color:var(--ok);font-weight:700}
+.zrow.bad .zl::after{content:"  ✗";color:var(--bad);font-weight:700}
+.lines .z{border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;background:var(--card);display:flex;gap:12px;min-height:44px;align-items:center}
+.lines .z .n{color:var(--grey);font-weight:700;min-width:22px}
+.lines .z.ok{border-color:var(--ok);background:var(--okbg)} .lines .z.bad{border-color:var(--bad);background:var(--badbg)}
+.quiz .q{font-size:20px;margin:6px 0 10px}
+.quiz .timer{height:8px;background:var(--light);border-radius:5px;overflow:hidden;margin:8px 0}
+.quiz .timer i{display:block;height:100%;background:var(--acc);width:100%}
+.quiz .big{font:700 44px var(--f-head);color:var(--navy);text-align:center;margin:10px 0}
+.quiz .qbody{max-width:720px}
+.small{color:var(--grey);font-size:14px}
+.info{border-radius:10px;padding:14px 18px;border:1px solid var(--navy);background:var(--light);font-size:18px;line-height:1.6}
+.info b.t{color:var(--navy);font:700 21px var(--f-head)}
+.m{font-family:var(--f-head);font-size:1.08em;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;font-size:.92em}
+.fr .nu{border-bottom:1.3px solid currentColor;padding:0 .15em .05em}
+.fr .de{padding:.05em .15em 0}
+
+/* Auswertung */
+.final .big{font:700 40px var(--f-head);color:var(--navy);line-height:1.1}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:8px 0}
+.fcol{border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0}
+.fcol h4{margin:0 0 4px;color:var(--navy);font:700 16px var(--f-head)}
+.fcol table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.fcol td{padding:1px 0;border-bottom:1px solid var(--light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcol td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:6px;width:4.2em}
+.credit{color:var(--grey);font-size:13px}
+
+/* Navigation unten */
+.nav{border-top:1px solid var(--line);background:var(--card);padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav .inner{display:flex;align-items:center;gap:10px}
+.nav .pos{flex:1;text-align:center;color:var(--grey);font-size:14px;line-height:1.3;min-width:0}
+.nav button{margin:0;min-width:120px}
+
+/* Merkkasten */
+.sheet{position:fixed;inset:0;z-index:30;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{background:var(--card);width:100%;max-width:900px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding-block:18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.sheet-head h2{font:700 22px var(--f-head);color:var(--navy);margin:0}
+.merkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.merkgrid .info{font-size:16.5px}
+
+@media (max-width:1000px){.sliders{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .split,.zu{grid-template-columns:minmax(0,1fr);gap:10px}
+  .graph{max-height:none;min-height:0}
+  .tile .mini{max-height:none}
+  .nav .pos{display:none}
+}
+@media (max-width:700px){
+  .tabs .inner{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;padding-bottom:4px}
+  .sliders{grid-template-columns:minmax(0,1fr)}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .nav button{min-width:0}
+  .top h1{font-size:19px}
+}
+@media (max-width:480px){.fgrid{grid-template-columns:minmax(0,1fr)}.row .l{min-width:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.quer{text-decoration:overline}
+.m sub{font-size:.72em;vertical-align:-.3em;line-height:0}
+.lauf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:5px 1px;color:var(--grey);font-size:14px;font-weight:700}
+.pillen{display:flex;gap:6px}.pille{width:34px;height:9px;border-radius:5px;background:var(--line)}
+.pille.jetzt{background:var(--navy)}.pille.gut{background:var(--ok)}.pille.okk{background:var(--warn)}.pille.hilfe{background:var(--cmp)}
+.card{padding:14px 18px}
+.card.mit-tafel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.auftrag{margin:0 0 10px;font-size:18px;font-weight:600;color:var(--text)}
+.tafelrahmen{overflow-x:auto}
+.tafel{border-collapse:collapse;margin:2px 0 8px;width:100%}
+.tafel th{padding:7px 8px;border:1px solid var(--line);background:var(--light);color:var(--navy);font-weight:700;font-size:16px;line-height:1.25}
+.tafel td{padding:4px 6px;border:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums;height:54px;min-width:74px;font-size:18px}
+.tafel td.leer{border:0;height:auto}
+.tafel td.geg{font-weight:700}.tafel td.neu{color:var(--ok);font-weight:700}.tafel td.offen{color:var(--cmp)}
+.tafel td:last-child,.tafel tr:last-child td{background:color-mix(in srgb,var(--light) 45%,transparent)}
+input.zelle{width:100%;min-width:62px;max-width:104px;text-align:center;padding:4px;font-size:18px}
+input.zahl{width:7.5em;font-size:19px}
+#stage input.akt{outline:3px solid var(--acc);outline-offset:1px}
+.plan{margin-top:8px;padding:10px 14px;border-radius:8px;background:var(--cream);border:1px solid var(--cream-line)}
+.plan b,.hint b{color:var(--navy)}.plan ol{margin:4px 0 0;padding-left:1.3em}.hint p{margin:4px 0 0}
+.rechts{display:flex;flex-direction:column;gap:8px;min-width:0}
+.schritt{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.schritt.aktiv{border-color:var(--navy);border-width:2px}.schritt.todo{opacity:.55}
+.skopf{display:flex;align-items:center;gap:10px}.skopf h3{font-size:18px}
+.card .skopf h3{font:700 18px/1.25 var(--f-head);margin:0;color:var(--navy)}
+.sn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--light);color:var(--navy);font-weight:700;font-size:14px;flex:none}
+.aktiv .sn{background:var(--primary);color:var(--on-primary)}.fertig .sn{background:var(--ok);color:var(--card)}
+.frage{margin:6px 0}.erg{margin:4px 0 0 36px;color:var(--ok);font-weight:700}.erg.gezeigt{color:var(--grey)}
+.reihe{display:flex;flex-wrap:wrap}
+.row .l{min-width:0}.vorschau{min-width:3em;color:var(--grey)}
+.opts .opt{width:100%;text-align:left;color:var(--text);font-weight:400;margin:5px 0}
+.opt .box{border-radius:50%}.opt.bad{opacity:.6}
+.fb.info2{display:block;background:var(--light);color:var(--navy)}
+.sol summary{cursor:pointer;font-weight:700;color:var(--navy)}.sol p{margin:6px 0 0}
+.zahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.zahlen div{border-radius:10px;padding:10px;text-align:center;background:var(--light)}
+.zahlen b{display:block;font:700 34px/1.1 var(--f-head);color:var(--navy)}
+.zahlen .gut{background:var(--okbg)}.zahlen .gut b{color:var(--ok)}.zahlen .okk{background:var(--warnbg)}.zahlen .okk b{color:var(--warn)}
+.mehr{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}.mehr a{color:var(--acc);font-weight:700}
+.tasten{border-top:1px solid var(--line);background:var(--card);padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+.tgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) minmax(0,1.5fr);gap:7px;max-width:900px;margin:0 auto}
+.tgrid button{margin:0;padding:0;min-height:48px;background:var(--card);color:var(--navy);border:1.5px solid var(--line);font-size:20px;font-weight:700}
+.tgrid button.fn{background:var(--light);font-size:17px}
+.tgrid button[data-t=vor]{grid-column:span 2}
+.tgrid button.ok{grid-row:1/3;grid-column:9;background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-size:18px}
+.tgrid button:active{transform:translateY(1px)}
+@media (max-width:700px){.card.mit-tafel{grid-template-columns:minmax(0,1fr);gap:10px}.card{padding:10px 12px}.tafel th{font-size:14px;padding:5px 4px}.tafel td{min-width:54px;height:48px;font-size:16px;padding:3px}input.zelle{min-width:48px;font-size:16px;min-height:42px}.tgrid{gap:5px}.tgrid button{min-height:44px;font-size:18px}.tgrid button.fn,.tgrid button.ok{font-size:14px}.auftrag{font-size:16.5px}}
+@media (max-width:700px){.top .k{display:none}.top h1{font-size:17px}.tabs .inner{grid-auto-columns:minmax(0,1fr)!important;gap:5px}.tab{padding:4px 7px}.tab b{font-size:13px;white-space:normal;line-height:1.1}.tab small{font-size:0}.tab.fertig small::after{content:'✓';font-size:13px}.tab .lvl{font-size:10.5px;letter-spacing:.06em}.pille{width:24px}}
+
+/* Graphen (Klassen aus grafik.js des Lückenfinders) */
+.graf{display:block;width:100%;height:auto;max-width:min(400px,45dvh);margin:0 auto}
+.g-gitter{stroke:var(--grid);stroke-width:1;fill:none}.g-achse{stroke:var(--text);stroke-width:1.5;fill:none}.g-spitze{fill:var(--text)}
+.g-zahl{font:11px var(--f-body);fill:var(--grey)}.graf-klein .g-zahl{font-size:8.5px}.g-achsname{font:italic 700 14px var(--f-head);fill:var(--text)}
+.g-kurve{stroke:var(--navy);stroke-width:2.8;fill:none;stroke-linecap:round}.g-kurve.k2{stroke:var(--acc);stroke-dasharray:7 4}.graf-klein .g-kurve{stroke-width:2.2}.graf-klein .g-kurve.k2{stroke-dasharray:none}
+.g-strecke{stroke:var(--c3);stroke-width:2.2;fill:none}.g-strecke.dreieck{stroke-dasharray:4 3;stroke-width:1.8}
+.g-punkt{fill:var(--c3)}.g-name{font:700 14px var(--f-body);fill:var(--c3);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.leg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:2px 0 6px;font-size:15px;color:var(--grey)}
+.leg i{display:inline-block;width:26px;height:0;border-top:3px solid var(--navy);vertical-align:middle;margin-right:6px}.leg .l2 i{border-top:3px dashed var(--acc)}.leg .l3 i{border-color:var(--c3)}
+.opts.bilder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts.bilder .opt{margin:0;padding:4px 8px;gap:6px;min-width:0}
+.opts.bilder .opt>span:last-child{flex:1;min-width:0}.opts.bilder .graf{max-width:min(170px,17dvh)}
+.erg .graf{max-width:150px;margin:0}
+@media (max-width:700px){.graf{max-width:300px}.opts.bilder .graf{max-width:130px}}
+.g-strecke.normale{stroke:var(--acc);stroke-dasharray:7 4}.leg .l4 i{border-top:3px dashed var(--acc)}
+.links:has(.plan) .graf{max-width:min(270px,29dvh)}
+@media (max-width:700px){.tab .tl .lvl{letter-spacing:.04em}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top gut"><div class="inner">
+    <div class="tt"><h1>Extrempunkt-Trainer</h1><span class="k">Mathematik EF  ·  Funktionen untersuchen  ·  Stunde 4</span></div>
+    <button type="button" class="merkbtn" id="merkbtn">Merkkasten</button>
+  </div></header>
+  <nav class="tabs gut" aria-label="Stufe wählen"><div class="inner" id="tabs"></div></nav>
+  <div class="gut"><div class="inner"><div class="lauf" id="progress"></div></div></div>
+  <main class="stage gut" id="stage"></main>
+  <div class="tasten gut" id="tasten" role="group" aria-label="Tastenfeld" hidden><div class="tgrid"><button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t="4">4</button><button type="button" data-t="5">5</button><button type="button" data-t="−" class="fn" aria-label="Minus">−</button><button type="button" data-t="/" class="fn" aria-label="Bruchstrich"><span class="fr" style="font-size:12px"><span class="nu">a</span><span class="de">b</span></span></button><button type="button" data-t="weg" class="fn" aria-label="Löschen">⌫</button><button type="button" data-t="6">6</button><button type="button" data-t="7">7</button><button type="button" data-t="8">8</button><button type="button" data-t="9">9</button><button type="button" data-t="0">0</button><button type="button" data-t="," class="fn" aria-label="Komma">,</button><button type="button" data-t="vor" class="fn" aria-label="Nächstes Feld">→</button><button type="button" data-t="ok" class="ok">Prüfen</button></div></div>
+</div>
+<div class="sheet" id="merk" hidden><div class="sheet-in gut" role="dialog" aria-modal="true" aria-labelledby="merkTitle">
+  <div class="sheet-head"><h2 id="merkTitle">Merkkasten</h2><button type="button" class="sec" id="merkclose">Schließen</button></div>
+  <div class="merkgrid"><div class="info"><b class="t">Extrempunkte in vier Schritten</b><br>1 <span class="m">f′(x)</span> bilden<br>2 <span class="m">f′(x) = 0</span> lösen<br>3 Vorzeichenwechsel von <span class="m">f′</span> prüfen<br>4 y-Koordinate mit <span class="m">f(x)</span> berechnen</div><div class="info"><b class="t">Vorzeichenwechsel von f′</b><br>von + nach −: Hochpunkt<br>von − nach +: Tiefpunkt<br>kein Wechsel: Sattelpunkt</div><div class="info"><b class="t">Ableitungsregeln</b><br>Summanden einzeln ableiten, Vorfaktor bleibt stehen:<br><span class="m">f(x) = 2x³ − 5x + 1</span><br><span class="m">f′(x) = 6x² − 5</span></div><div class="info"><b class="t">Ohne Testwerte</b><br>Kommt der Graph von unten, liegt links zuerst ein Hochpunkt. Kommt er von oben, liegt links zuerst ein Tiefpunkt.</div></div>
+</div></div>
+<script>
+/* Grafik – zeichnet Funktionsgraphen und Dreiecke als SVG (Text). Farben kommen per CSS-Klassen aus der Seite. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Grafik = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var zaehler = 0;
+  function r(x) { return Math.round(x * 100) / 100; }
+
+  /* o = { x:[min,max], y:[min,max], kurven:[{f, kl}], punkte:[{x,y,name,kl,wo}], strecken:[{x1,y1,x2,y2,kl}], flaechen:[{f,g,a,b}], klein, titel,
+         xText: Beschriftung der x-Achse an der Gitterlinie i (z. B. Grafik.piText für Vielfache von π/2) } */
+  function plot(o) {
+    var klein = !!o.klein, e = o.einheit || (klein ? 17 : 34), rand = klein ? 10 : 22;
+    var x0 = o.x[0], x1 = o.x[1], y0 = o.y[0], y1 = o.y[1];
+    var B = (x1 - x0) * e + 2 * rand, H = (y1 - y0) * e + 2 * rand;
+    function px(x) { return r(rand + (x - x0) * e); }
+    function py(y) { return r(rand + (y1 - y) * e); }
+    var id = 'g' + (++zaehler), s = [];
+    s.push('<svg class="graf' + (klein ? ' graf-klein' : '') + '" viewBox="0 0 ' + B + ' ' + H + '" role="img" aria-label="' + (o.titel || 'Koordinatensystem mit Graph') + '">');
+    s.push('<defs><clipPath id="' + id + '"><rect x="' + px(x0) + '" y="' + py(y1) + '" width="' + r((x1 - x0) * e) + '" height="' + r((y1 - y0) * e) + '"/></clipPath></defs>');
+    var i, g = '';
+    for (i = Math.ceil(x0); i <= x1; i++) g += 'M' + px(i) + ' ' + py(y0) + 'V' + py(y1);
+    for (i = Math.ceil(y0); i <= y1; i++) g += 'M' + px(x0) + ' ' + py(i) + 'H' + px(x1);
+    s.push('<path class="g-gitter" d="' + g + '"/>');
+    /* Achsen mit Pfeilspitzen */
+    var ax = py(0), ay = px(0), p = klein ? 4 : 6;
+    s.push('<path class="g-achse" d="M' + px(x0) + ' ' + ax + 'H' + (px(x1) + rand * 0.6) + 'M' + ay + ' ' + py(y0) + 'V' + (py(y1) - rand * 0.6) + '"/>');
+    s.push('<path class="g-spitze" d="M' + (px(x1) + rand * 0.6 + p) + ' ' + ax + 'l' + (-p * 1.6) + ' ' + (-p * 0.8) + 'v' + (p * 1.6) + 'zM' + ay + ' ' + (py(y1) - rand * 0.6 - p) + 'l' + (-p * 0.8) + ' ' + (p * 1.6) + 'h' + (p * 1.6) + 'z"/>');
+    /* Beschriftung */
+    var schritt = klein ? 2 : 1, t = '';
+    for (i = Math.ceil(x0); i <= x1; i++) if (i !== 0 && i % schritt === 0 && i < x1 + 0.01)
+      t += '<text class="g-zahl" x="' + px(i) + '" y="' + (ax + (klein ? 9 : 14)) + '" text-anchor="middle">' + (o.xText ? o.xText(i) : String(i).replace('-', '−')) + '</text>';
+    for (i = Math.ceil(y0); i <= y1; i++) if (i !== 0 && i % schritt === 0)
+      t += '<text class="g-zahl" x="' + (ay - (klein ? 3 : 6)) + '" y="' + (py(i) + (klein ? 3 : 4)) + '" text-anchor="end">' + (o.yText ? o.yText(i) : String(i).replace('-', '−')) + '</text>';
+    if (!klein) t += '<text class="g-achsname" x="' + (px(x1) + rand * 0.5) + '" y="' + (ax - 7) + '" text-anchor="middle">x</text><text class="g-achsname" x="' + (ay + 10) + '" y="' + (py(y1) - rand * 0.35) + '">y</text>';
+    s.push(t);
+    /* Flächen zwischen f und g (g fehlt: x-Achse) von a bis b */
+    (o.flaechen || []).forEach(function (q) {
+      var n = 120, oben = '', unten = [], gg = q.g || function () { return 0; };
+      for (var j = 0; j <= n; j++) { var x = q.a + (q.b - q.a) * j / n; oben += (j ? 'L' : 'M') + px(x) + ' ' + py(q.f(x)); unten.unshift('L' + px(x) + ' ' + py(gg(x))); }
+      s.push('<path class="g-flaeche ' + (q.kl || '') + '" clip-path="url(#' + id + ')" d="' + oben + unten.join('') + 'z"/>');
+    });
+    /* Kurven */
+    (o.kurven || []).forEach(function (k) {
+      var d = '', n = klein ? 90 : 220, offen = false;
+      for (var j = 0; j <= n; j++) {
+        var x = x0 + (x1 - x0) * j / n, y = k.f(x);
+        if (!isFinite(y) || y > y1 + 30 || y < y0 - 30) { offen = false; continue; }
+        d += (offen ? 'L' : 'M') + px(x) + ' ' + py(y); offen = true;
+      }
+      s.push('<path class="g-kurve ' + (k.kl || '') + '" clip-path="url(#' + id + ')" d="' + d + '"/>');
+    });
+    (o.strecken || []).forEach(function (q) {
+      s.push('<path class="g-strecke ' + (q.kl || '') + '" clip-path="url(#' + id + ')" d="M' + px(q.x1) + ' ' + py(q.y1) + 'L' + px(q.x2) + ' ' + py(q.y2) + '"/>');
+    });
+    (o.punkte || []).forEach(function (q) {
+      s.push('<circle class="g-punkt ' + (q.kl || '') + '" cx="' + px(q.x) + '" cy="' + py(q.y) + '" r="' + (klein ? 3 : 4.5) + '"/>');
+      if (q.name) {
+        var dx = q.wo === 'l' ? -9 : 9, dy = q.wo === 'u' ? 17 : -8;
+        s.push('<text class="g-name" x="' + (px(q.x) + dx) + '" y="' + (py(q.y) + dy) + '" text-anchor="' + (q.wo === 'l' ? 'end' : 'start') + '">' + q.name + '</text>');
+      }
+    });
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  /* Rechtwinkliges Dreieck: A links unten (Winkel α), C rechts unten (rechter Winkel), B rechts oben.
+     o = { a, b, c: Beschriftungen (Text) oder null, alpha: Beschriftung, hervor: ['a','c'], winkel: Größe von α in Grad } */
+  function dreieck(o) {
+    var w0 = (o.winkel || 35) * Math.PI / 180, bb, hh;
+    if (o.winkel <= 45 || !o.winkel) { bb = 210; hh = Math.max(60, 210 * Math.tan(w0)); } else { hh = 200; bb = Math.max(70, 200 / Math.tan(w0)); }
+    var Ax = 40, Ay = 30 + hh, Cx = 40 + bb, Cy = Ay, Bx = Cx, By = 30;
+    var hv = o.hervor || [], s = [];
+    function kl(n) { return 'd-seite' + (hv.indexOf(n) >= 0 ? ' d-hervor' : ''); }
+    s.push('<svg class="graf graf-dreieck" viewBox="0 0 ' + (bb + 150) + ' ' + (hh + 70) + '" role="img" aria-label="Rechtwinkliges Dreieck" style="max-width:' + Math.round((bb + 150) * 1.05) + 'px">');
+    s.push('<path class="d-flaeche" d="M' + Ax + ' ' + Ay + 'L' + Cx + ' ' + Cy + 'L' + Bx + ' ' + By + 'z"/>');
+    s.push('<path class="' + kl('b') + '" d="M' + Ax + ' ' + Ay + 'L' + Cx + ' ' + Cy + '"/>');
+    s.push('<path class="' + kl('a') + '" d="M' + Cx + ' ' + Cy + 'L' + Bx + ' ' + By + '"/>');
+    s.push('<path class="' + kl('c') + '" d="M' + Ax + ' ' + Ay + 'L' + Bx + ' ' + By + '"/>');
+    s.push('<path class="d-winkel" d="M' + (Cx - 16) + ' ' + Cy + 'v-16h16"/><circle class="d-punktchen" cx="' + (Cx - 7) + '" cy="' + (Cy - 7) + '" r="1.6"/>');
+    var w = Math.atan2(hh, bb), rr = w > 0.9 ? 26 : 34;
+    s.push('<path class="d-winkel" d="M' + (Ax + rr) + ' ' + Ay + 'A' + rr + ' ' + rr + ' 0 0 0 ' + r(Ax + rr * Math.cos(w)) + ' ' + r(Ay - rr * Math.sin(w)) + '"/>');
+    s.push('<text class="d-text d-griech" x="' + r(Ax + (rr + 13) * Math.cos(w / 2)) + '" y="' + r(Ay - (rr + 13) * Math.sin(w / 2) + 5) + '" text-anchor="middle">' + (o.alpha || 'α') + '</text>');
+    if (o.b) s.push('<text class="d-text" x="' + (Ax + bb / 2) + '" y="' + (Ay + 22) + '" text-anchor="middle">' + o.b + '</text>');
+    if (o.a) s.push('<text class="d-text" x="' + (Cx + 10) + '" y="' + (By + hh / 2 + 5) + '">' + o.a + '</text>');
+    if (o.c) s.push('<text class="d-text" x="' + r(Ax + bb / 2 - 14) + '" y="' + r(Ay - hh / 2 - 12) + '" text-anchor="end">' + o.c + '</text>');
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  /* x-Achse in Vielfachen von π/2: Gitterlinie i  ->  i·π/2 */
+  function piText(i) {
+    var neg = i < 0, k = Math.abs(i), t;
+    if (k % 2 === 0) t = (k / 2 === 1 ? '' : k / 2) + 'π'; else t = (k === 1 ? '' : k) + 'π/2';
+    return (neg ? '−' : '') + t;
+  }
+  return { plot: plot, dreieck: dreieck, piText: piText };
+});
+
+</script>
+<script>
+/* Stufen-App: Übungs-App im Stufenniveau des Mathe-Lückenfinders (eine HTML-Datei, läuft offline).
+   Stufe 1 „Schritt für Schritt“, Stufe 2 „Mit Plan“, Stufe 3 „Allein“; Runden mit fünf Aufgaben, neue Zahlen in jeder Runde,
+   ab 4 sofort richtigen Aufgaben Empfehlung für die nächste Stufe, „Stufe nochmal üben“, freier Wechsel.
+   Die Aufgaben liefert ARTEN: je Aufgabenart eine Funktion (stufe) => { text, tafel?, schritte, plan?, tipps, weg }.
+   Schritt-Typen: zellen (Felder der Tafel), zahl (ein oder mehrere Zahlenfelder), wahl (eine Antwort auswählen). */
+"use strict";
+const $=s=>document.querySelector(s), RUNDE=5, SCHWELLE=4, FEHLVERSUCHE=2;
+const STUFEN=[{name:'Schritt für Schritt',text:'Jeder Schritt wird einzeln geprüft.'},{name:'Mit Plan',text:'Der Plan steht da, du rechnest selbst.'},{name:'Allein',text:'Ohne Hilfen, wie in der Klausur.'}], SN=i=>'Stufe '+(i+1);
+/* ---------- Helfer für Aufgaben ---------- */
+const ganz=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), aus=l=>l[ganz(0,l.length-1)];
+const mische=l=>{const k=l.slice();for(let i=k.length-1;i>0;i--){const j=ganz(0,i);[k[i],k[j]]=[k[j],k[i]]}return k};
+const runde=(x,s)=>{const f=10**(s===undefined?3:s);return Math.round(x*f+1e-9)/f};
+const dz=(x,s)=>String(runde(x,s)).replace('.',',').replace('-','−');
+const fr=(z,n)=>`<span class="fr"><span class="nu">${z}</span><span class="de">${n}</span></span>`;
+const ma=s=>`<span class="m">${s}</span>`, quer=s=>`<span class="quer">${s}</span>`;
+const Pw=(x,b)=>ma(`P${b?`<sub>${b}</sub>`:''}(${x})`);
+const gl=(x,s)=>Math.abs(runde(x,s)-x)<1e-9?'=':'≈';
+/* ---------- Eingaben lesen ---------- */
+function lies(t){
+  t=String(t).replace(/\s/g,'').replace(/,/g,'.').replace(/:/g,'/');
+  const neg=/^[-−]/.test(t);t=t.replace(/^[-−]/,'');
+  let m=/^(\d+(?:\.\d+)?|\.\d+)(?:\/(\d+(?:\.\d+)?))?$/.exec(t);
+  if(!m)return null;
+  const z=(neg?-1:1)*+m[1],n=m[2]===undefined?1:+m[2];
+  return n?{wert:z/n,bruch:m[2]!==undefined,st:m[2]!==undefined?9:(m[1].split('.')[1]||'').length}:null;
+}
+
+/* Aufgaben des Extrempunkt-Trainers */
+const SCHLUESSEL='ef-extrempunkt-trainer-v1', LF='https://kans1806.github.io/LernAppsGustav/mathe-lueckenfinder/#thema-a';
+const MEHR='<p class="mehr">Mehr Aufgaben im Mathe-Lückenfinder: '+[['3-4','A3.4 Ableitungsregeln'],['4-2','A4.2 Monotonie'],['4-3','A4.3 Extrempunkte']].map(x=>`<a href="${LF+x[0]}" target="_blank" rel="noopener">${x[1]}</a>`).join(' · ')+'</p>';
+/* Aufgabenarten zu Extrempunkten: eine Runde = diese fünf Arten in dieser Reihenfolge (ableiten, f′(x) = 0 lösen, Vorzeichenwechsel, Extrempunkte berechnen, begründen). */
+const F=ma('f'),FS=ma('f′'),X=v=>ma('x = '+dz(v)),kl=x=>x<0?`(${dz(x)})`:dz(x),HOCH=['','','²','³','⁴'],POT=n=>n===0?'':n===1?'x':'x'+HOCH[n];
+/* Polynom als Liste der Koeffizienten, höchster Exponent zuerst */
+const poly=k=>{const n=k.length-1;let s='';k.forEach((c,i)=>{if(!c)return;const e=n-i,b=Math.abs(c),t=(b===1&&e?'':dz(b))+POT(e);s+=s?(c<0?' − ':' + ')+t:(c<0?'−':'')+t});return s||'0'};
+const wert=(k,x)=>k.reduce((s,c)=>s*x+c,0),abl=k=>k.slice(0,-1).map((c,i)=>c*(k.length-1-i));
+const setz=(k,x)=>{const n=k.length-1;let s='';k.forEach((c,i)=>{if(!c)return;const e=n-i,b=Math.abs(c),t=e?(b===1?'':dz(b)+' · ')+kl(x)+(e>1?HOCH[e]:''):dz(b);s+=s?(c<0?' − ':' + ')+t:(c<0?'−':'')+t});return s};
+function wahl(titel,frage,optionen,o){
+  const l=o&&o.fest?optionen:mische(optionen),h={};l.forEach((x,i)=>{if(x[2])h[i]=x[2]});
+  return {typ:'wahl',titel,frage,optionen:l.map(x=>x[0]),richtig:l.findIndex(x=>x[1]),hinweise:h};
+}
+/* Graph mit passendem Maßstab auf der y-Achse; Punkte [x, Name] */
+function bild(k,pkt){
+  const m=Math.max(1,...pkt.map(p=>Math.abs(wert(k,p[0])))),s=[1,2,4,5,10,20,50].find(z=>m/z<=4.3)||100;
+  return Grafik.plot({x:[-5,5],y:[-5,5],einheit:30,yText:i=>dz(i*s),kurven:[{f:x=>wert(k,x)/s}],punkte:pkt.map(p=>({x:p[0],y:wert(k,p[0])/s,name:p[1],wo:p[1][0]==='T'?'u':''})),titel:'Graph von f'})+'<div class="leg"><span><i></i>Graph von f</span></div>';
+}
+/* Funktion 3. Grades mit ganzzahligen Extremstellen p < q; art: 'aus' (Ausklammern), 'wurzel', 'pq' */
+function kubisch(art){
+  for(;;){
+    const a=aus([1,1,1,-1,-1,2]),p=ganz(-4,3),q=p+ganz(2,4);if(q>4)continue;
+    if((p+q)%2&&a!==2)continue;
+    const w=p===-q?'wurzel':p*q===0?'aus':'pq';if(art&&w!==art)continue;
+    const k=[a,-3*a*(p+q)/2,3*a*p*q,aus([0,0,ganz(-5,5)])],y=[wert(k,p),wert(k,q)];
+    if(Math.max(...y.map(Math.abs))>40)continue;
+    return {k,d:abl(k),p,q,a,weg:w,h:a>0?p:q,t:a>0?q:p};
+  }
+}
+const ART=()=>aus(['aus','wurzel','pq','pq']);
+const pq=(d)=>{const P=d[1]/d[0],Q=d[2]/d[0];return [P,Q]};
+function koeff(d,hinweis){ // Felder für die Koeffizienten der Ableitung
+  const n=d.length-1;return d.map((c,i)=>{const e=n-i;return {label:e?`Zahl vor ${ma(POT(e))}:`:'Zahl ohne x:',wert:c,falsch:[...(c?[[-c,'Prüfe das Vorzeichen.']]:[]),...((hinweis&&hinweis[i])||[])]}});
+}
+function ableitS(k,titel){
+  const d=abl(k),n=k.length-1,h=d.map((c,i)=>{const e=n-i,l=[];if(k[i]&&e>1)l.push([k[i],`Der Exponent ${e} muss als Faktor dazu: ${ma(`${e} · ${kl(k[i])}`)}.`],[e,'Der Vorfaktor bleibt als Faktor stehen.']);if(!c)l.push([k[i+1]||99,'Dieser Summand ist eine Konstante und fällt weg.']);return l});
+  return {typ:'zahl',titel:titel||'Ableitung bilden',frage:`Leite jeden Summanden einzeln ab. Kommt eine Potenz nicht vor, gib 0 ein.`,felder:koeff(d,h),erg:ma('f′(x) = '+poly(d))};
+}
+/* Lösungsweg zu f′(x) = 0 */
+function loesWeg(g){
+  const d=g.d,gl0=ma(`${poly(d)} = 0`);
+  if(g.weg==='wurzel')return `${gl0}, also ${ma('x² = '+dz(g.q*g.q))} und damit ${ma(`x₁ = ${dz(g.p)}`)}, ${ma(`x₂ = ${dz(g.q)}`)}.`;
+  if(g.weg==='aus'){const r=g.p===0?g.q:g.p;return `${gl0}, ausgeklammert ${ma(`${dz(d[0])}x · (x ${r>0?'−':'+'} ${Math.abs(r)}) = 0`)}. Also ${ma(`x₁ = ${dz(g.p)}`)}, ${ma(`x₂ = ${dz(g.q)}`)}.`}
+  const [P,Q]=pq(d);return `${gl0}, geteilt durch ${dz(d[0])}: ${ma(`${poly([1,P,Q])} = 0`)}. Die p-q-Formel ergibt ${ma(`x₁ = ${dz(g.p)}`)}, ${ma(`x₂ = ${dz(g.q)}`)}.`;
+}
+function stellenS(g,titel){
+  const f=(w,o,l)=>({label:l,wert:w,falsch:[[o,'Die kleinere Lösung kommt zuerst.'],...(w!==0&&-w!==o?[[-w,'Prüfe das Vorzeichen.']]:[])]});
+  return {typ:'zahl',titel:titel||'f′(x) = 0 lösen',frage:`Gib die Lösungen von ${ma(poly(g.d)+' = 0')} an, die kleinere zuerst.`,felder:[f(g.p,g.q,ma('x₁')+' ='),f(g.q,g.p,ma('x₂')+' =')]};
+}
+const METH={wurzel:'nach x² umstellen und die Wurzel ziehen',aus:'x ausklammern',pq:'durch die Zahl vor x² teilen und die p-q-Formel nutzen'};
+const METHIN={wurzel:'Es gibt einen Summanden mit x. Deshalb kannst du nicht einfach nach x² umstellen.',aus:'Nicht in jedem Summanden steckt ein x.',pq:'Das geht, ist hier aber ein Umweg. Sieh nach, welcher Summand fehlt.'};
+function methodeS(g){
+  return wahl('Lösungsweg wählen',`Wie löst du ${ma(poly(g.d)+' = 0')} am schnellsten?`,['aus','wurzel','pq'].map(m=>[METH[m],m===g.weg,METHIN[m]]),{fest:true});
+}
+const VZ=(l,r)=>`von ${l>0?'+':'−'} nach ${r>0?'+':'−'}`;
+/* Vorzeichenwechsel an der Stelle z mit den Testwerten l und r */
+function vzFelder(d,l,r){return [l,r].map(x=>({label:ma(`f′(${dz(x)})`)+' =',wert:wert(d,x),falsch:[[-wert(d,x),'Prüfe das Vorzeichen.']]}))}
+function artS(d,z,l,r,titel,frage){
+  const a=wert(d,l),b=wert(d,r),H=a>0&&b<0,T=a<0&&b>0,S=!H&&!T;
+  const txt=S?'Sieh dir die Vorzeichen links und rechts an: Wechseln sie überhaupt?':'Denke an das Steigen und Fallen: Wie verläuft f links und wie rechts von dieser Stelle?';
+  return wahl(titel||'Art der Stelle bestimmen',frage||`Was liegt bei ${X(z)} vor?`,[[`Hochpunkt: ${FS} wechselt das Vorzeichen von + nach −.`,H,txt],[`Tiefpunkt: ${FS} wechselt das Vorzeichen von − nach +.`,T,txt],[`Sattelpunkt: ${FS} wechselt das Vorzeichen nicht.`,S,'Die Vorzeichen links und rechts sind verschieden.']],{fest:true});
+}
+const name=(a,b)=>a>0&&b<0?'Hochpunkt':a<0&&b>0?'Tiefpunkt':'Sattelpunkt';
+function punkteS(g,titel,nurY){
+  const k=g.k,f=(n,x,o)=>{const y=wert(k,x),yo=wert(k,o),fy={label:nurY?ma(`f(${dz(x)})`)+' =':`${n}: ${ma('y')} =`,wert:y,falsch:[...(y?[[-y,'Prüfe das Vorzeichen.']]:[]),[yo,nurY?`Das ist der Wert an der Stelle ${X(o)}.`:'Hoch- und Tiefpunkt sind vertauscht.'],[0,`0 ist der Wert von f′. Die y-Koordinate berechnest du mit ${ma(`f(${dz(x)})`)}.`]].filter(z=>z[0]!==y)};
+    return nurY?[fy]:[{label:`${n}: ${ma('x')} =`,wert:x,falsch:[[o,'Prüfe den Vorzeichenwechsel: Hoch- und Tiefpunkt sind vertauscht.']]},fy]};
+  return {typ:'zahl',titel,frage:nurY?`Setze beide Stellen in ${ma('f(x)')} ein, nicht in ${ma('f′(x)')}.`:'',felder:[...f('Hochpunkt',g.h,g.t),...f('Tiefpunkt',g.t,g.h)]};
+}
+const P=(n,k,x)=>ma(`${n}(${dz(x)} | ${dz(wert(k,x))})`);
+const ARTEN=[
+ function ableiten(st){
+  const vier=Math.random()<.4,z=n=>aus([-1,1])*ganz(1,n),k=vier?[aus([-2,-1,1,2,3]),0,z(6),aus([0,z(5)]),z(9)]:[aus([-4,-3,-2,2,3,4,5]),z(6),aus([z(9),z(9),0]),z(9)],d=abl(k),n=k.length-1;
+  const t0=poly([k[0],...Array(n).fill(0)]);
+  const T=(c,e)=>ma(poly([c,...Array(e).fill(0)]));
+  const ende=ableitS(k);if(st===3)ende.frage='Kommt eine Potenz nicht vor, gib 0 ein.';
+  return {text:`Bilde die Ableitung von ${ma('f(x) = '+poly(k))}.`,
+   schritte:st===1?[wahl('Ersten Summanden ableiten',`Was ist die Ableitung von ${ma(t0)}?`,[[T(k[0]*n,n-1),true],[T(k[0],n-1),false,`Der Exponent ${n} kommt als Faktor dazu.`],[T(k[0]*n,n),false,'Der Exponent muss um 1 kleiner werden.']]),ende]:[ende],
+   plan:st===2?['Jeden Summanden einzeln ableiten (Summenregel)','Der Vorfaktor bleibt als Faktor stehen (Faktorregel)','Aus x wird 1, eine Konstante fällt weg']:null,
+   tipps:['Der Exponent kommt als Faktor nach vorn, der neue Exponent ist um 1 kleiner.','Zahlen ohne x haben die Ableitung 0.'],
+   weg:[...k.slice(0,-1).map((c,i)=>c?`Aus ${T(c,n-i)} wird ${T(d[i],n-i-1)}.`:'').filter(Boolean),`${ma(dz(k[n]))} fällt weg.`,ma('f′(x) = '+poly(d))]};
+ },
+ function stellen(st){
+  const g=kubisch(ART()),s=stellenS(g);if(st!==1)s.frage='Gib die kleinere Lösung zuerst an.';
+  return {text:`An welchen Stellen kann ${ma('f(x) = '+poly(g.k))} Extrempunkte haben?`,
+   schritte:st===1?[ableitS(g.k),methodeS(g),s]:[s],
+   plan:st===2?['f ableiten','f′(x) = 0 setzen','Gleichung lösen: Wurzel ziehen, ausklammern oder p-q-Formel']:null,
+   tipps:['An Extrempunkten ist die Tangente waagerecht: f′(x) = 0.',`Hier hilft: ${METH[g.weg]}.`],
+   weg:[ma('f′(x) = '+poly(g.d)),loesWeg(g),'Nur an diesen Stellen kann ein Extrempunkt liegen. Ob es wirklich einer ist, zeigt der Vorzeichenwechsel.']};
+ },
+ function wechsel(st){
+  let k,d,z,l,r;
+  if(Math.random()<.35){ // Sattelpunkt
+    if(Math.random()<.5){const p=aus([-2,-1,1,2]),a=aus([1,1,-1]);k=[a,-3*a*p,3*a*p*p,ganz(-5,5)];z=p}else{const q=aus([-3,3,-2,2]),a=aus([1,1,-1]);k=q%3?[3*a,-4*a*q,0,0,ganz(-5,5)]:[a,-4*a*q/3,0,0,ganz(-5,5)];z=0}
+  }else{const g=kubisch();k=g.k;z=aus([g.p,g.q])}
+  d=abl(k);l=z-1;r=z+1;const a=wert(d,l),b=wert(d,r),N=name(a,b);
+  const felderS={typ:'zahl',titel:'Testwerte berechnen',frage:`Setze eine Stelle links und eine rechts von ${X(z)} in ${ma('f′(x) = '+poly(d))} ein.`,felder:vzFelder(d,l,r)};
+  return {text:`Für ${ma('f(x) = '+poly(k))} ist ${ma(`f′(${dz(z)}) = 0`)}. Untersuche, ob bei ${X(z)} ein Extrempunkt liegt.`,bildFertig:bild(k,[[z,N[0]]]),
+   schritte:st===3?[artS(d,z,l,r,'Entscheiden','')]:[felderS,artS(d,z,l,r)],
+   plan:st===2?[`f′ bilden: ${ma('f′(x) = '+poly(d))}`,'Testwerte links und rechts einsetzen','Vorzeichen vergleichen: + nach − Hochpunkt, − nach + Tiefpunkt, kein Wechsel Sattelpunkt']:null,
+   tipps:[`Berechne zum Beispiel ${ma(`f′(${dz(l)})`)} und ${ma(`f′(${dz(r)})`)}.`,'f′ positiv: f steigt. f′ negativ: f fällt.'],
+   weg:[ma('f′(x) = '+poly(d)),`${ma(`f′(${dz(l)}) = ${setz(d,l)} = ${dz(a)}`)}: f ${a>0?'steigt':'fällt'} links.`,`${ma(`f′(${dz(r)}) = ${setz(d,r)} = ${dz(b)}`)}: f ${b>0?'steigt':'fällt'} rechts.`,N==='Sattelpunkt'?`${FS} wechselt das Vorzeichen nicht. Bei ${X(z)} liegt ein Sattelpunkt.`:`${FS} wechselt das Vorzeichen ${VZ(a,b)}. Bei ${X(z)} liegt ein ${N}.`]};
+ },
+ function extrempunkte(st){
+  const g=kubisch(ART()),d=g.d,mi=g.p+1;
+  return {text:`Berechne die Extrempunkte des Graphen von ${ma('f(x) = '+poly(g.k))}.`,bildFertig:bild(g.k,[[g.h,'H'],[g.t,'T']]),
+   schritte:st===1?[ableitS(g.k,'Ableitung bilden'),stellenS(g,'f′(x) = 0 lösen'),{typ:'zahl',titel:'Testwerte berechnen',frage:`Setze drei Stellen in ${ma('f′(x) = '+poly(d))} ein: links, zwischen und rechts von den beiden Lösungen.`,felder:[g.p-1,mi,g.q+1].map(x=>({label:ma(`f′(${dz(x)})`)+' =',wert:wert(d,x),falsch:[[-wert(d,x),'Prüfe das Vorzeichen.']]}))},
+     artS(d,g.p,g.p-1,mi,'Art bestimmen',`Was liegt bei ${X(g.p)} vor? Bei ${X(g.q)} ist es dann genau umgekehrt.`),punkteS(g,'y-Koordinaten berechnen',true)]:[punkteS(g,'Extrempunkte angeben')],
+   plan:st===2?['f ableiten','f′(x) = 0 lösen','Vorzeichenwechsel prüfen: + nach − Hochpunkt, − nach + Tiefpunkt','Die Stellen in f(x) einsetzen']:null,
+   tipps:['Löse zuerst f′(x) = 0.','Die y-Koordinate bekommst du mit f(x), nicht mit f′(x).'],
+   weg:[ma('f′(x) = '+poly(d)),loesWeg(g),`Vorzeichen: ${[g.p-1,mi,g.q+1].map(x=>ma(`f′(${dz(x)}) = ${dz(wert(d,x))}`)).join(', ')}.`,`Hochpunkt ${P('H',g.k,g.h)}, Tiefpunkt ${P('T',g.k,g.t)}.`]};
+ },
+ function begruenden(st){
+  if(Math.random()<.5){ // Symmetrie liefert den zweiten Extrempunkt
+    const q=aus([1,2,3]),a=aus([1,-1]),gerade=Math.random()<.5,k=gerade?[a,0,-2*a*q*q,0,0]:[a,0,-3*a*q*q,0],x0=aus([-q,q]),y0=wert(k,x0),n0=wert(abl(k),x0-.5)>0?'H':'T',n1=gerade?n0:n0==='H'?'T':'H',x1=-x0,y1=gerade?y0:-y0,lang={H:'Hochpunkt',T:'Tiefpunkt'};
+    return {text:`Der Graph von ${ma('f(x) = '+poly(k))} hat den ${lang[n0]} ${P(n0,k,x0)}. Gib mithilfe der Symmetrie den ${gerade?`zweiten ${lang[n1]}`:lang[n1]} an.`,bildFertig:bild(k,gerade?[[-q,n0],[q,n0],[0,n0==='T'?'H':'T']]:[[x0,n0],[x1,n1]]),
+     schritte:[...(st===1?[wahl('Symmetrie erkennen',`Welche Exponenten kommen in ${ma('f(x)')} vor?`,[['Nur gerade: Der Graph ist achsensymmetrisch zur y-Achse.',gerade,'Sieh dir die Hochzahlen an. Die Hochzahl von x ist 1.'],['Nur ungerade: Der Graph ist punktsymmetrisch zum Ursprung.',!gerade,'Sieh dir die Hochzahlen noch einmal an.'],['Gerade und ungerade: keine Symmetrie dieser Art.',false,'Sieh dir die Hochzahlen noch einmal an.']],{fest:true})]:[]),
+       {typ:'zahl',titel:'Zweiten Extrempunkt angeben',frage:st===1?(gerade?'Spiegele den Punkt an der y-Achse.':'Spiegele den Punkt am Ursprung.'):'',felder:[{label:ma('x')+' =',wert:x1,falsch:[[x0,'Das ist der gegebene Punkt.']]},{label:ma('y')+' =',wert:y1,falsch:[[-y1,gerade?'Beim Spiegeln an der y-Achse bleibt die Höhe gleich.':'Beim Spiegeln am Ursprung ändern beide Koordinaten ihr Vorzeichen.']]}]}],
+     plan:st===2?['Exponenten ansehen: nur gerade oder nur ungerade?','Gerade: an der y-Achse spiegeln. Ungerade: am Ursprung spiegeln.','Koordinaten angeben']:null,
+     tipps:['Achsensymmetrie zur y-Achse: nur x ändert das Vorzeichen.','Punktsymmetrie zum Ursprung: x und y ändern das Vorzeichen.'],
+     weg:[`${ma('f(x)')} hat nur ${gerade?'gerade':'ungerade'} Exponenten. Der Graph ist ${gerade?'achsensymmetrisch zur y-Achse':'punktsymmetrisch zum Ursprung'}.`,`Aus ${P(n0,k,x0)} wird ${P(n1,k,x1)}.`]};
+  }
+  const vier=Math.random()<.4; // Globalverhalten legt die Reihenfolge fest
+  let k,st0,namen,a;
+  if(vier){const q=aus([1,2,3]);a=aus([1,-1]);k=[a,0,-2*a*q*q,0,ganz(-4,4)];st0=[-q,0,q];namen=a>0?['T','H','T']:['H','T','H']}else{const g=kubisch();a=g.a;k=g.k;st0=[g.p,g.q];namen=a>0?['H','T']:['T','H']}
+  const um=namen.map(n=>n==='H'?'T':'H'),lang={H:'Hochpunkt',T:'Tiefpunkt'},txt=l=>l.map((n,i)=>`${lang[n]} bei ${X(st0[i])}`).join(', '),V=vier?(a>0?'Der Graph kommt von oben und geht nach oben.':'Der Graph kommt von unten und geht nach unten.'):(a>0?'Der Graph kommt von unten und geht nach oben.':'Der Graph kommt von oben und geht nach unten.');
+  const alle=['Der Graph kommt von unten und geht nach oben.','Der Graph kommt von oben und geht nach unten.','Der Graph kommt von oben und geht nach oben.','Der Graph kommt von unten und geht nach unten.'];
+  return {text:`Bei ${ma('f(x) = '+poly(k))} hat ${FS} genau die Nullstellen ${ma(st0.map(z=>dz(z)).join(vier?'; ':' und '))}, alle mit Vorzeichenwechsel. Bestimme ohne Testwerte, wo Hoch- und Tiefpunkte liegen.`,bildFertig:bild(k,st0.map((z,i)=>[z,namen[i]])),
+   schritte:[...(st===1?[wahl('Globalverhalten angeben',`Wie verläuft der Graph für sehr kleine und sehr große ${ma('x')}?`,alle.map(t=>[t,t===V,`Entscheidend ist der Summand mit der höchsten Potenz: ${ma(poly([a,...Array(k.length-1).fill(0)]))}.`]),{fest:true})]:[]),
+     wahl('Extrempunkte zuordnen',st===3?'':'Folge dem Graphen in Gedanken von links nach rechts.',[[txt(namen),true],[txt(um),false,V+' Was muss dann zuerst kommen?'],['Das lässt sich ohne Testwerte nicht entscheiden.',false,'Doch: Das Globalverhalten legt fest, ob der Graph zuerst steigt oder fällt.']],{fest:false})],
+   plan:st===2?['Höchste Potenz ansehen: Woher kommt der Graph, wohin geht er?','Kommt er von unten, steigt er zuerst: links liegt ein Hochpunkt','Kommt er von oben, fällt er zuerst: links liegt ein Tiefpunkt']:null,
+   tipps:[`Für große ${ma('x')} zählt nur der Summand mit der höchsten Potenz.`,'Kommt der Graph von unten, muss er zuerst steigen.'],
+   weg:[V,`Also zuerst ${a>0!==vier?'steigend':'fallend'}: ${txt(namen)}.`]};
+ }];
+
+/* ---------- Stand ---------- */
+let stand={geschafft:[false,false,false],beste:[0,0,0]};
+try{const s=JSON.parse(localStorage.getItem(SCHLUESSEL));if(s&&s.geschafft)stand=s}catch(e){}
+const sichere=()=>{try{localStorage.setItem(SCHLUESSEL,JSON.stringify(stand))}catch(e){}};
+/* ---------- Runde ---------- */
+let stufe=0,folge=[],erg=[],nr=0,a=null,idx=0,fehler=0,versuche=0,hilfe=false,fertig=false,tipp=0,gewaehlt=-1,weg=[],gezeigt={},feld=null,meld=null,werte={},status={};
+function kopf(){
+  $('#tabs').innerHTML=STUFEN.map((x,i)=>`<button type="button" class="tab${stand.geschafft[i]?' fertig':''}" data-i="${i}"${i===stufe?' aria-current="true"':''}><span class="tl"><span class="lvl">${SN(i)}</span><small>${stand.geschafft[i]?'geschafft ✓':stand.beste[i]?'beste Runde '+stand.beste[i]+' / '+RUNDE:''}</small></span><b>${x.name}</b></button>`).join('');
+  let h='';for(let i=0;i<RUNDE;i++)h+=`<i class="pille ${erg[i]||(i===nr?'jetzt':'')}"></i>`;
+  $('#progress').innerHTML=`<span>${nr<RUNDE?`Aufgabe ${nr+1} von ${RUNDE}`:'Auswertung'}</span><span class="pillen" aria-hidden="true">${h}</span>`;
+}
+function neueRunde(){folge=[];while(folge.length<RUNDE)folge=folge.concat(ARTEN);folge=folge.slice(0,RUNDE);erg=[];nr=0;neueAufgabe()}
+function neueAufgabe(){a=folge[nr](Math.min(stufe+1,3));idx=0;fehler=0;versuche=0;hilfe=false;fertig=false;tipp=0;gezeigt={};schrittStart();kopf();zeichne();$('#stage').scrollTop=0}
+function schrittStart(){versuche=0;gewaehlt=-1;weg=[];meld=null;werte={};status={};feld=null}
+const schritt=()=>a.schritte[idx];
+const key=z=>z.join('');
+/* Felder des aktiven Schritts: [Schlüssel, Lösung, Toleranz] */
+function felder(s){return s.typ==='zellen'?s.zellen.map(z=>[key(z),a.tafel.w[z[0]][z[1]],1e-6]):s.typ==='zahl'?s.felder.map((f,i)=>['f'+i,f.wert,f.tol===undefined?1e-6:f.tol]):[]}
+/* ---------- Zeichnen ---------- */
+function eingabe(k,breit,name){const st=status[k]||'';return `<input type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="${k}" aria-label="${name}" class="${breit} ${st}" value="${werte[k]||''}"${st==='ok'?' readonly tabindex="-1"':''}>`}
+function tafelHtml(){
+  if(a.bild||a.bildFertig)return fertig&&a.bildFertig?a.bildFertig:a.bild||'';
+  const t=a.tafel;if(!t)return '';
+  const offen=new Set(),geloest=new Set(t.gegeben);
+  if(!fertig&&schritt().typ==='zellen')schritt().zellen.forEach(z=>offen.add(key(z)));
+  a.schritte.forEach((s,i)=>{if(s.typ==='zellen'&&(fertig||i<idx))s.zellen.forEach(z=>geloest.add(key(z)))});
+  const kz=[...t.zeilen,'Summe'],ks=[...t.spalten,'Summe'],rein=s=>s.replace(/<[^>]+>/g,'');
+  let h='<div class="tafelrahmen"><table class="tafel"><tr><td class="leer"></td>'+ks.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  kz.forEach((z,i)=>{h+=`<tr><th>${z}</th>`+ks.map((c,j)=>{const k=''+i+j,v=dz(t.w[i][j],4);
+    if(offen.has(k))return `<td class="ein">${eingabe(k,'zelle',rein(z)+', '+rein(c))}</td>`;
+    if(geloest.has(k))return `<td class="${t.gegeben.includes(k)?'geg':'neu'}">${v}</td>`;
+    return '<td class="offen">?</td>'}).join('')+'</tr>'});
+  return h+'</table></div>';
+}
+function schrittInnen(s){
+  let h=s.frage?`<p class="frage">${s.frage}</p>`:'';
+  if(s.typ==='zahl')h+=s.felder.map((f,i)=>`<div class="row"><label class="l">${f.label}</label>${eingabe('f'+i,'zahl',f.label.replace(/<[^>]+>/g,''))}<span class="vorschau" data-v="f${i}"></span></div>`).join('');
+  if(s.typ==='wahl')h+=`<div class="opts${s.bilder?' bilder':''}" role="group" aria-label="Antworten">`+s.optionen.map((o,i)=>`<button type="button" class="opt${gewaehlt===i?' sel':''}${weg.includes(i)?' bad':''}" data-o="${i}" aria-pressed="${gewaehlt===i}"${weg.includes(i)?' disabled':''}><span class="box"></span><span>${o}</span></button>`).join('')+'</div>';
+  const letzter=idx===a.schritte.length-1, tipps=letzter||s.typ==='zellen'?a.tipps:[];
+  h+=`<div class="reihe"><button type="button" id="pruefen">Prüfen</button>${tipp<tipps.length?`<button type="button" class="ghost" id="tippbtn">${tipp?'Noch ein Tipp':'Tipp'}</button>`:''}${versuche>=FEHLVERSUCHE?`<button type="button" class="sec" id="zeigen">${letzter?'Lösung zeigen':'Diesen Schritt zeigen'}</button>`:''}</div>`;
+  if(meld)h+=`<div class="fb ${meld[0]}" role="status">${meld[1]}</div>`;
+  if(tipp&&tipps.length)h+='<div class="hint"><b>Tipp</b>'+tipps.slice(0,tipp).map(t=>`<p>${t}</p>`).join('')+'</div>';
+  return h;
+}
+function ergebnis(s){
+  if(s.typ==='zellen')return 'Felder ergänzt';
+  if(s.erg)return s.erg;
+  if(s.typ==='wahl')return s.optionen[s.richtig];
+  return s.felder.map(f=>`${f.label} ${f.zeig||dz(f.wert)}`).join(' &nbsp; ');
+}
+function zeichne(){
+  const mehr=a.schritte.length>1;
+  let h=`<div class="screen"><section class="card${a.tafel||a.bild||a.bildFertig||a.plan?' mit-tafel':''}"><div class="links"><p class="auftrag">${a.text}</p>${tafelHtml()}`;
+  if(a.plan)h+=`<div class="plan"><b>So gehst du vor</b><ol>${a.plan.map(p=>`<li>${p}</li>`).join('')}</ol></div>`;
+  h+='</div><div class="rechts">';
+  a.schritte.forEach((s,i)=>{
+    const z=fertig||i<idx?'fertig':i===idx?'aktiv':'todo';
+    h+=`<section class="schritt ${z}"><div class="skopf"><span class="sn">${z==='fertig'?'✓':mehr?i+1:'?'}</span><h3>${s.titel}</h3></div>`;
+    if(z==='fertig')h+=`<div class="erg${gezeigt[i]?' gezeigt':''}">${ergebnis(s)}</div>`;
+    if(z==='aktiv')h+=`<div class="inhalt">${schrittInnen(s)}</div>`;
+    h+='</section>'});
+  if(fertig){
+    h+=`<div class="fb ${hilfe?'info2':'ok'}" role="status">${hilfe?'Mit Lösung gelöst.':fehler?'Richtig, nach Verbessern.':'Richtig!'}</div><details class="sol"${hilfe?' open':''}><summary>Lösungsweg</summary>${a.weg.map(w=>`<p>${w}</p>`).join('')}</details><div class="reihe"><button type="button" id="weiter">${nr+1>=RUNDE?'Zur Auswertung':'Nächste Aufgabe'}</button></div>`;
+  }
+  $('#stage').innerHTML=h+'</div></section></div>';
+  const mitTasten=!fertig&&schritt().typ!=='wahl';
+  $('#tasten').hidden=!mitTasten;
+  if(mitTasten){vorschau();const l=[...document.querySelectorAll('#stage input:not([readonly])')];fokus(l.find(x=>x.classList.contains('bad'))||l.find(x=>!x.value)||l[0])}
+  else if(fertig){const w=$('#weiter');w.scrollIntoView({block:'nearest'})}
+}
+function fokus(e){if(!e)return;feld=e;document.querySelectorAll('#stage input.akt').forEach(x=>x.classList.remove('akt'));e.classList.add('akt');e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}
+function vorschau(){document.querySelectorAll('[data-v]').forEach(v=>{const t=(werte[v.dataset.v]||'').split('/');v.innerHTML=t.length===2&&t[0]&&t[1]?'= '+ma(fr(t[0],t[1])):''})}
+/* ---------- Prüfen ---------- */
+function weiterSchritt(){const i=idx;if(i>=a.schritte.length-1){fertig=true;erg[nr]=hilfe?'hilfe':fehler?'okk':'gut';schrittStart();kopf()}else{idx++;tipp=0;schrittStart()}zeichne()}
+function falsch(t){fehler++;versuche++;meld=['bad',t];zeichne()}
+function pruefe(){
+  if(fertig){weiter();return}
+  const s=schritt();
+  if(s.typ==='wahl'){
+    if(gewaehlt<0){meld=['info2','Wähle zuerst eine Antwort.'];zeichne();return}
+    if(gewaehlt===s.richtig){weiterSchritt();return}
+    weg.push(gewaehlt);const w=s.hinweise&&s.hinweise[gewaehlt];gewaehlt=-1;
+    if(weg.length>=s.optionen.length-1){hilfe=true;gezeigt[idx]=true;weiterSchritt();return}
+    falsch(w||'Das stimmt nicht. Versuch es noch einmal.');return;
+  }
+  const f=felder(s);let leer=false,unles=false,grob=false,txt='',ok=true;
+  f.forEach(([k,w,tol],i)=>{
+    if(status[k]==='ok')return;
+    const e=werte[k]||'';if(!e){leer=true;return}
+    const z=lies(e);if(!z){unles=true;return}
+    if(Math.abs(z.wert-w)<=tol+1e-9){return}
+    const d=s.typ==='zahl'&&s.felder[i];
+    if(d&&d.fast&&!z.bruch&&Math.abs(z.wert-w)<d.fast[0]){grob=d.fast[1];return}
+    ok=false;
+    if(d&&d.falsch)d.falsch.forEach(([fw,ft])=>{if(!txt&&Math.abs(z.wert-fw)<=.0006)txt=ft});
+  });
+  if(leer){meld=['info2',f.length>1?'Fülle zuerst alle markierten Felder aus.':'Gib zuerst dein Ergebnis ein.'];zeichne();return}
+  if(unles){meld=['info2','Das kann ich nicht lesen. Gib eine Zahl oder einen Bruch ein, zum Beispiel −1 oder 3/4.'];zeichne();return}
+  if(ok&&grob){meld=['info2',grob];zeichne();return}
+  if(ok){weiterSchritt();return}
+  f.forEach(([k,w,tol],i)=>{const z=lies(werte[k]||'');status[k]=z&&Math.abs(z.wert-w)<=tol+1e-9?'ok':'bad'});
+  falsch(txt||(f.length>1?'Prüfe die rot markierten Felder noch einmal.':'Das stimmt nicht. Versuch es noch einmal.'));
+}
+function weiter(){nr++;if(nr>=RUNDE)auswertung();else neueAufgabe()}
+function auswertung(){
+  const z=k=>erg.filter(x=>x===k).length,gut=z('gut'),stark=gut>=SCHWELLE;
+  stand.beste[stufe]=Math.max(stand.beste[stufe],gut);if(stark)stand.geschafft[stufe]=true;sichere();kopf();$('#tasten').hidden=true;
+  const rat=stufe<2?(stark?`Stark! Du kannst mit Stufe ${stufe+2} weitermachen.`:`Übe Stufe ${stufe+1} noch einmal. Ab ${SCHWELLE} sofort richtigen Aufgaben empfehlen wir die nächste Stufe. Du kannst aber auch jetzt schon wechseln.`):(stark?'Stark! Du löst diese Aufgaben sicher allein.':'Übe Stufe 3 noch einmal oder geh zurück zu Stufe 2 mit Plan.');
+  $('#stage').innerHTML=`<div class="screen"><section class="card final"><h3>${SN(stufe)}: ${STUFEN[stufe].name}</h3><p>${rat}</p><div class="zahlen"><div class="gut"><b>${gut}</b><span>sofort richtig</span></div><div class="okk"><b>${z('okk')}</b><span>nach Verbessern richtig</span></div><div class="hilfe"><b>${z('hilfe')}</b><span>mit Lösung</span></div></div><div class="reihe">${stufe<2?`<button type="button" class="${stark?'':'sec'}" id="hoch">Weiter mit Stufe ${stufe+2}</button>`:''}<button type="button" class="${stark&&stufe<2?'sec':''}" id="nochmal">Stufe ${stufe+1} nochmal üben</button></div>${MEHR}</section><p class="credit">Nichts wird übertragen. Dein Stand bleibt auf diesem Gerät. · Erstellt mit KI von Christoph Kansy</p></div>`;
+}
+/* ---------- Bedienung ---------- */
+function tippe(t){
+  if(!feld||feld.readOnly||!document.contains(feld))return;
+  const k=feld.dataset.k;let v=werte[k]||'';
+  if(t==='weg')v=v.slice(0,-1);else if(t==='−'){v=v[0]==='−'?v.slice(1):'−'+v}else if(t==='/'){if(v&&!v.includes('/'))v+='/'}else if(t===','){if(!v.split('/').pop().includes(',')&&v)v+=','}else if(v.length<11)v+=t;
+  setze(k,v);
+}
+function setze(k,v){werte[k]=v;feld.value=v;if(status[k]==='bad'){delete status[k];feld.classList.remove('bad')}vorschau()}
+function naechstes(){const l=[...document.querySelectorAll('#stage input:not([readonly])')],i=l.indexOf(feld);if(i>=0&&i<l.length-1)fokus(l[i+1]);else{const o=l.find(x=>!x.value);if(o)fokus(o);else pruefe()}}
+$('#stage').addEventListener('focusin',e=>{if(e.target.matches('input')&&!e.target.readOnly&&e.target!==feld)fokus(e.target)});
+$('#stage').addEventListener('input',e=>{if(e.target.matches('input')){feld=e.target;setze(feld.dataset.k,feld.value.replace(/-/g,'−').replace(/[^\d.,:/−]/g,'').replace(/\./g,',').replace(/:/g,'/'))}});
+$('#stage').addEventListener('click',e=>{
+  const o=e.target.closest('[data-o]'),b=e.target.closest('button');
+  if(o&&!o.disabled){gewaehlt=+o.dataset.o;meld=null;zeichne();return}
+  if(!b)return;
+  if(b.id==='pruefen')pruefe();
+  else if(b.id==='tippbtn'){tipp++;zeichne()}
+  else if(b.id==='zeigen'){hilfe=true;gezeigt[idx]=true;weiterSchritt()}
+  else if(b.id==='weiter')weiter();
+  else if(b.id==='hoch'){stufe++;neueRunde()}
+  else if(b.id==='nochmal')neueRunde();
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!$('#merk').hidden||e.target.closest('button,summary,a'))return;e.preventDefault();if(!fertig&&nr<RUNDE&&schritt().typ!=='wahl')naechstes();else if(nr<RUNDE)pruefe()});
+$('#tasten').addEventListener('pointerdown',e=>e.preventDefault());
+$('#tasten').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='ok')pruefe();else if(t==='vor')naechstes();else tippe(t)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stufe=+b.dataset.i;neueRunde()}});
+$('#merkbtn').onclick=()=>{$('#merk').hidden=false;$('#merkclose').focus()};
+$('#merkclose').onclick=()=>{$('#merk').hidden=true;$('#merkbtn').focus()};
+$('#merk').addEventListener('click',e=>{if(e.target.id==='merk')$('#merk').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#merk').hidden=true});
+/* Direktlinks #stufe-1 bis #stufe-3 */
+function ausHash(){const m=/^#stufe-([123])$/.exec(location.hash);if(m){stufe=+m[1]-1;return true}return false}
+window.addEventListener('hashchange',()=>{if(ausHash())neueRunde()});
+if(!ausHash()){stufe=stand.geschafft.indexOf(false);if(stufe<0)stufe=2}
+neueRunde();
+
+</script>
+</body>
+</html>
