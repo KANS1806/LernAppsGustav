@@ -140,6 +140,8 @@
             '<a class="knopf' + (i === empf || (empf < 0 && i === 2) ? ' voll' : '') + '" href="#ueben-' + anker(nr) + '" data-stufe="' + i + '" data-nr="' + nr + '">' + (s.geschafft[i] ? 'Wiederholen' : 'Üben') + '</a></li>';
         }).join('') + '</ol></section>';
     }
+    if (t.apps && t.apps.length) h += '<section class="karte"><h2>Noch mehr üben</h2><p class="klein">Diese Apps aus dem Unterricht passen zum Thema. Sie öffnen sich in einem neuen Tab.</p><ul class="liste">' +
+      t.apps.map(function (x) { return '<li><a class="thema" href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="t"><b>' + esc(x.name) + '</b><small>' + esc(x.text) + '</small></span>' + PFEIL + '</a></li>'; }).join('') + '</ul></section>';
     seite.innerHTML = h + '</div>';
     if (window.Erklaer) Erklaer.starte(seite);
   }

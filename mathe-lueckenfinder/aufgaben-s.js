@@ -281,7 +281,7 @@
     { text: 'In einer Lieferung sind 10 % der Teile defekt. Es werden {n} Teile geprüft. ', X: 'die Anzahl defekter Teile', p: Br(1, 10), tr: 'ein defektes Teil' }
   ];
   A.thema('S8', {
-    kurz: 'Eine <b>Bernoulli-Kette</b> besteht aus ' + m('n') + ' unabhängigen Versuchen mit nur zwei Ausgängen (Treffer mit Wahrscheinlichkeit ' + m('p') + '). Die Anzahl ' + m('X') + ' der Treffer ist <b>binomialverteilt</b>: ' + m('P(X=k)=\\binom{n}{k}\\cdot p^k\\cdot(1-p)^{n-k}') + '. Dabei ist ' + m('\\binom{n}{k}') + ' die Anzahl der Pfade mit genau ' + m('k') + ' Treffern (Taschenrechner: nCr bzw. binompdf).' + ' Das Modell passt nur, wenn ' + m('p') + ' gleich bleibt und die Versuche unabhängig sind. Beim Ziehen ohne Zurücklegen aus einer kleinen Urne ist das nicht so.',
+    kurz: 'Eine <b>Bernoulli-Kette</b> besteht aus ' + m('n') + ' unabhängigen Versuchen mit nur zwei Ausgängen (Treffer mit Wahrscheinlichkeit ' + m('p') + '). Die Anzahl ' + m('X') + ' der Treffer ist <b>binomialverteilt</b>: ' + m('P(X=k)=\\binom{n}{k}\\cdot p^k\\cdot(1-p)^{n-k}') + '. Dabei ist ' + m('\\binom{n}{k}') + ' die Anzahl der Pfade mit genau ' + m('k') + ' Treffern (Taschenrechner: nCr).' + ' Das Modell passt nur, wenn ' + m('p') + ' gleich bleibt und die Versuche unabhängig sind. Beim Ziehen ohne Zurücklegen aus einer kleinen Urne ist das nicht so.',
     lk: 'Im LK leitest du den <b>Binomialkoeffizienten</b> ' + m('\\binom{n}{k}=\\frac{n!}{k!\\,(n-k)!}') + ' als Anzahl der Pfade selbst her.',
     beispiel: { aufgabe: 'Münze 4-mal: ' + m('P(X=2)') + '?', loesung: m('\\binom{4}{2}\\cdot 0{,}5^2\\cdot 0{,}5^2=6\\cdot\\frac{1}{16}=0{,}375') + '.' },
     arten: [
@@ -291,7 +291,7 @@
           schritte: [S('Anzahl der Pfade', 'Berechne ' + m('\\binom{' + n + '}{' + k + '}') + '.', wert({ praefix: '\\binom{' + n + '}{' + k + '}=', loesung: b })),
                      S('Wahrscheinlichkeit eines Pfades', 'Berechne ' + m(dez(p) + '^{' + k + '}\\cdot ' + dez(1 - p) + '^{' + (n - k) + '}') + '. Runde auf sechs Nachkommastellen.', rund({ praefix: '', loesung: pfad }, 6))],
           ziel: rund({ titel: 'Wahrscheinlichkeit', frage: 'Multipliziere und runde.', praefix: 'P(X=' + k + ')\\approx', loesung: b * pfad }),
-          tipps: [m('P(X=k)=\\binom{n}{k}\\cdot p^k\\cdot(1-p)^{n-k}') + '.', 'Taschenrechner: binompdf(' + n + '; ' + dezText(p) + '; ' + k + ').'],
+          tipps: [m('P(X=k)=\\binom{n}{k}\\cdot p^k\\cdot(1-p)^{n-k}') + '.', 'Taschenrechner fx-810DE CW: Verteilung, „Binom.Verteilung“ mit ' + m('k=' + k) + ', ' + m('n=' + n) + ', ' + m('p=' + dez(p)) + '. Nutze das als Kontrolle.'],
           weg: ['P(X=' + k + ')=' + b + '\\cdot ' + dez(p) + '^{' + k + '}\\cdot ' + dez(1 - p) + '^{' + (n - k) + '}\\approx ' + dez(b * pfad, 4)] });
       },
       function (st) {                          /* n und p erkennen, kein Treffer */
@@ -332,7 +332,7 @@
 
   /* ================= S9 Kumulierte Binomialverteilung ================= */
   A.thema('S9', {
-    kurz: 'Die <b>kumulierte Binomialverteilung</b> ' + m('P(X\\leq k)') + ' addiert alle Wahrscheinlichkeiten von 0 bis ' + m('k') + ' (Taschenrechner: binomcdf). Übersetze: „höchstens ' + m('k') + '“ = ' + m('P(X\\leq k)') + ', „weniger als ' + m('k') + '“ = ' + m('P(X\\leq k-1)') + ', „mindestens ' + m('k') + '“ = ' + m('1-P(X\\leq k-1)') + ', „zwischen ' + m('a') + ' und ' + m('b') + '“ = ' + m('P(X\\leq b)-P(X\\leq a-1)') + '.' + ' <b>Mindestanzahl:</b> Damit mindestens ein Treffer mit Wahrscheinlichkeit ' + m('s') + ' kommt, löst du ' + m('1-(1-p)^n\\geq s') + ' mit dem Logarithmus und rundest auf.',
+    kurz: 'Die <b>kumulierte Binomialverteilung</b> ' + m('P(X\\leq k)') + ' addiert alle Wahrscheinlichkeiten von 0 bis ' + m('k') + ' (Taschenrechner fx-810DE CW: Verteilung, „Kumul. Binom.-V.“). Übersetze: „höchstens ' + m('k') + '“ = ' + m('P(X\\leq k)') + ', „weniger als ' + m('k') + '“ = ' + m('P(X\\leq k-1)') + ', „mindestens ' + m('k') + '“ = ' + m('1-P(X\\leq k-1)') + ', „zwischen ' + m('a') + ' und ' + m('b') + '“ = ' + m('P(X\\leq b)-P(X\\leq a-1)') + '.' + ' <b>Mindestanzahl:</b> Damit mindestens ein Treffer mit Wahrscheinlichkeit ' + m('s') + ' kommt, löst du ' + m('1-(1-p)^n\\geq s') + ' mit dem Logarithmus und rundest auf.' + ' <b>Gesuchtes ' + m('k') + ':</b> Lass dir die kumulierten Werte als Liste ausgeben und lies ab, ab welchem ' + m('k') + ' die Schranke erreicht ist.',
     lk: 'Im LK nutzt du die Binomialverteilung auch für <b>Prognose- und Konfidenzintervalle</b> und vergleichst sie mit der Normalverteilung.',
     beispiel: { aufgabe: m('n=10,\\ p=0{,}5') + ': mindestens 7 Treffer?', loesung: m('1-P(X\\leq 6)\\approx 1-0{,}8281=0{,}1719') + '.' },
     arten: [
@@ -342,8 +342,8 @@
         var opt = [{ tex: 'P(X\\leq ' + k + ')', ok: fall === 0 }, { tex: 'P(X\\leq ' + (k - 1) + ')', ok: fall === 1 }, { tex: '1-P(X\\leq ' + (k - 1) + ')', ok: fall === 2 }];
         return aufgabe(st, { text: m('X') + ' ist binomialverteilt mit ' + m('n=' + n) + ' und ' + m('p=' + dez(p)) + '. Wie wahrscheinlich sind ' + wort + ' ' + k + ' Treffer? Runde auf ' + stellen(4) + '.',
           schritte: [S('Übersetzen', 'Welcher Ansatz passt zu „' + wort + ' ' + k + '“?', wahl({ festeReihenfolge: true, optionen: opt }))],
-          ziel: rund({ titel: 'Berechnen', frage: 'Berechne mit dem Taschenrechner (binomcdf) und runde.', praefix: 'P\\approx', loesung: w }),
-          tipps: ['„' + wort + ' ' + k + '“: ' + ['0 bis ' + k, '0 bis ' + (k - 1), k + ' bis ' + n][fall] + ' Treffer.', 'binomcdf(' + n + '; ' + dezText(p) + '; ' + (fall === 0 ? k : k - 1) + ')' + (fall === 2 ? ', dann von 1 abziehen.' : '.')],
+          ziel: rund({ titel: 'Berechnen', frage: 'Berechne mit dem Taschenrechner (Kumul. Binom.-V.) und runde.', praefix: 'P\\approx', loesung: w }),
+          tipps: ['„' + wort + ' ' + k + '“: ' + ['0 bis ' + k, '0 bis ' + (k - 1), k + ' bis ' + n][fall] + ' Treffer.', 'Taschenrechner fx-810DE CW: Verteilung, „Kumul. Binom.-V.“, untere Grenze ' + (fall === 2 ? k : 0) + ', obere Grenze ' + [k, k - 1, n][fall] + ', ' + m('n=' + n) + ', ' + m('p=' + dez(p)) + '.' + (fall === 2 ? ' Das ist dasselbe wie ' + m('1-P(X\\leq ' + (k - 1) + ')') + '.' : '')],
           weg: [opt[fall].tex + '\\approx ' + dez(w, 4)] });
       },
       function (st) {                          /* zwischen a und b */
@@ -352,7 +352,7 @@
           schritte: [S('Obere Grenze', 'Berechne ' + m('P(X\\leq ' + b + ')') + '.', rund({ praefix: 'P(X\\leq ' + b + ')\\approx', loesung: Fb })),
                      S('Untere Grenze', 'Berechne ' + m('P(X\\leq ' + (a - 1) + ')') + '.', rund({ praefix: 'P(X\\leq ' + (a - 1) + ')\\approx', loesung: Fa }))],
           ziel: rund({ titel: 'Differenz', frage: 'Ziehe ab.', praefix: 'P(' + a + '\\leq X\\leq ' + b + ')\\approx', loesung: Fb - Fa, toleranz: 0.00015 }),
-          tipps: ['Von allen Werten bis ' + b + ' ziehst du die Werte bis ' + (a - 1) + ' ab.', m('P(' + a + '\\leq X\\leq ' + b + ')=P(X\\leq ' + b + ')-P(X\\leq ' + (a - 1) + ')') + '.'],
+          tipps: ['Von allen Werten bis ' + b + ' ziehst du die Werte bis ' + (a - 1) + ' ab.', m('P(' + a + '\\leq X\\leq ' + b + ')=P(X\\leq ' + b + ')-P(X\\leq ' + (a - 1) + ')') + '.', 'Der fx-810DE CW rechnet das auch direkt: „Kumul. Binom.-V.“ mit unterer Grenze ' + a + ' und oberer Grenze ' + b + '. Nutze das als Kontrolle.'],
           weg: [dez(Fb, 4) + '-' + dez(Fa, 4) + '\\approx ' + dez(Fb - Fa, 4)] });
       },
       function (st) {                          /* Mindestanzahl von Versuchen */
@@ -363,15 +363,31 @@
           schritte: [S('Ungleichung aufstellen', 'Mindestens ein Treffer ist das Gegenereignis von „kein Treffer“. Welche Ungleichung muss gelten?', wahl({ optionen: [{ tex: '1-' + dez(1 - p) + '^n\\geq ' + dez(s) }, { tex: dez(1 - p) + '^n\\geq ' + dez(s) }, { tex: '1-' + dez(p) + '^n\\geq ' + dez(s) }] })),
                      S('Logarithmieren', 'Forme zu ' + m(dez(1 - p) + '^n\\leq ' + dez(runde(1 - s, 4))) + ' um und löse mit dem Logarithmus. Ab welchem Wert gilt die Ungleichung? Runde auf zwei Nachkommastellen.', rund({ praefix: 'n\\geq', loesung: gr }, 2))],
           ziel: wert({ titel: 'Mindestanzahl', frage: 'Wie viele ' + K.e + ' sind mindestens nötig? Gib eine ganze Zahl an.', praefix: 'n=', loesung: n }),
-          tipps: [m('P(X\\geq 1)=1-P(X=0)=1-' + dez(1 - p) + '^n') + '.', 'Beim Teilen durch ' + m('\\ln(' + dez(1 - p) + ')<0') + ' dreht sich das Ungleichheitszeichen um: ' + m('n\\geq\\frac{\\ln(' + dez(runde(1 - s, 4)) + ')}{\\ln(' + dez(1 - p) + ')}') + '. Runde dann auf.'],
+          tipps: [m('P(X\\geq 1)=1-P(X=0)=1-' + dez(1 - p) + '^n') + '.', 'Beim Teilen durch ' + m('\\ln(' + dez(1 - p) + ')<0') + ' dreht sich das Ungleichheitszeichen um: ' + m('n\\geq\\frac{\\ln(' + dez(runde(1 - s, 4)) + ')}{\\ln(' + dez(1 - p) + ')}') + '. Runde dann auf.', 'Kontrolle ohne Logarithmus: Lege im Taschenrechner eine Wertetabelle zu ' + m('f(x)=1-' + dez(1 - p) + '^x') + ' an und suche das erste ' + m('x') + ' mit einem Wert von mindestens ' + m(dez(s)) + '.'],
           weg: ['1-' + dez(1 - p) + '^n\\geq ' + dez(s) + '\\ \\Leftrightarrow\\ ' + dez(1 - p) + '^n\\leq ' + dez(runde(1 - s, 4)), 'n\\geq\\frac{\\ln(' + dez(runde(1 - s, 4)) + ')}{\\ln(' + dez(1 - p) + ')}\\approx ' + dez(gr, 2), { text: 'Also sind mindestens ' + n + ' ' + K.e + ' nötig.' }] });
+      },
+      function (st) {                          /* k gesucht: kleinstes k mit P(X ≤ k) ≥ s */
+        var n, p, s, mu, k;
+        do {
+          n = aus([20, 40, 50, 80, 100]); p = aus([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]); s = aus([0.9, 0.95, 0.99]); mu = runde(n * p, 4);
+          for (k = 0; cdf(n, p, k) < s; k++);
+        } while (mu % 1 || Math.abs(cdf(n, p, k) - s) < 0.001 || Math.abs(cdf(n, p, k - 1) - s) < 0.001);
+        var proz = Math.round(s * 100), K = aus([
+          { t: 'Ein Kiosk bekommt an einem Tag ' + n + ' Kunden. Jeder kauft mit der Wahrscheinlichkeit ' + dezText(p) + ' ein belegtes Brötchen. ', f: 'Wie viele Brötchen müssen mindestens bereitliegen, damit sie mit mindestens ' + proz + ' % Wahrscheinlichkeit reichen?', X: 'die Anzahl der verkauften Brötchen', e: 'Brötchen' },
+          { t: 'In einer Lieferung sind ' + n + ' Lampen. Jede ist mit der Wahrscheinlichkeit ' + dezText(p) + ' beschädigt. ', f: 'Wie viele Ersatzlampen braucht man mindestens, damit sie mit mindestens ' + proz + ' % Wahrscheinlichkeit reichen?', X: 'die Anzahl der beschädigten Lampen', e: 'Ersatzlampen' }]);
+        return aufgabe(st, { text: K.t + m('X') + ' ist ' + K.X + '. ' + K.f,
+          schritte: [S('Ansatz', 'Gesucht ist das kleinste ' + m('k') + '. Welche Ungleichung passt?', wahl({ optionen: [{ tex: 'P(X\\leq k)\\geq ' + dez(s) }, { tex: 'P(X=k)\\geq ' + dez(s) }, { tex: 'P(X\\geq k)\\geq ' + dez(s) }] })),
+                     S('Erster Versuch mit dem Erwartungswert', 'Berechne ' + m('P(X\\leq ' + mu + ')') + ' mit dem Taschenrechner. Das ist noch zu klein. Runde auf ' + stellen(4) + '.', rund({ praefix: 'P(X\\leq ' + mu + ')\\approx', loesung: cdf(n, p, mu) }))],
+          ziel: wert({ titel: 'Kleinstes k ablesen', frage: 'Erhöhe ' + m('k') + ', bis die Schranke ' + m(dez(s)) + ' erreicht ist. Gib das kleinste passende ' + m('k') + ' an.', praefix: 'k=', loesung: k }),
+          tipps: ['„Reichen“ heißt: ' + m('X') + ' ist höchstens so groß wie ' + m('k') + '. Gesucht ist das kleinste ' + m('k') + ' mit ' + m('P(X\\leq k)\\geq ' + dez(s)) + '.', 'Taschenrechner fx-810DE CW: Verteilung, „Kumul. Binom.-V.“, als Liste. Untere Grenze immer 0, obere Grenze ab ' + (mu + 1) + ' der Reihe nach.'],
+          weg: ['P(X\\leq ' + (k - 1) + ')\\approx ' + dez(cdf(n, p, k - 1), 4) + '<' + dez(s), 'P(X\\leq ' + k + ')\\approx ' + dez(cdf(n, p, k), 4) + '\\geq ' + dez(s), { text: 'Es sind also mindestens ' + k + ' ' + K.e + ' nötig.' }] });
       }
     ]
   });
 
   /* ================= S10 Erwartungswert und Standardabweichung der Binomialverteilung ================= */
   A.thema('S10', {
-    kurz: 'Für eine binomialverteilte Zufallsgröße gilt ' + m('\\mu=n\\cdot p') + ' und ' + m('\\sigma=\\sqrt{n\\cdot p\\cdot(1-p)}') + '. Im Histogramm liegt die höchste Säule bei (oder neben) ' + m('\\mu') + '. Je größer ' + m('n') + ', desto breiter und flacher wird die Verteilung.',
+    kurz: 'Für eine binomialverteilte Zufallsgröße gilt ' + m('\\mu=n\\cdot p') + ' und ' + m('\\sigma=\\sqrt{n\\cdot p\\cdot(1-p)}') + '. Im Histogramm liegt die höchste Säule bei (oder neben) ' + m('\\mu') + '. Je größer ' + m('n') + ', desto breiter und flacher wird die Verteilung. Ist ' + m('p') + ' unbekannt, nimmst du die <b>relative Häufigkeit</b> aus einer großen Stichprobe als Schätzwert.',
     lk: 'Im LK kommen die <b>Sigma-Regeln</b> dazu: Etwa 68,3 % der Werte liegen in ' + m('[\\mu-\\sigma;\\,\\mu+\\sigma]') + ', etwa 95,4 % in ' + m('[\\mu-2\\sigma;\\,\\mu+2\\sigma]') + ' (wenn ' + m('\\sigma>3') + '). Übungen dazu findest du im Thema <b>K8</b>.',
     beispiel: { aufgabe: m('n=100,\\ p=0{,}2') + '.', loesung: m('\\mu=20') + ', ' + m('\\sigma=\\sqrt{100\\cdot 0{,}2\\cdot 0{,}8}=4') + '.' },
     arten: [
@@ -398,9 +414,22 @@
         var opt = [best, best + 2, Math.max(0, best - 3), n / 2 === best ? best + 4 : n / 2].filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 3);
         return aufgabe(st, { text: m('X') + ' ist binomialverteilt mit ' + m('n=' + n) + ' und ' + m('p=' + dez(p)) + '. Bei welchem ' + m('k') + ' hat das Histogramm die höchste Säule?',
           schritte: [S('Erwartungswert', 'Berechne ' + m('\\mu=n\\cdot p') + '.', wert({ praefix: '\\mu=', loesung: mu }))],
-          ziel: mitTitel(wahl({ optionen: opt.map(function (x, i) { return { tex: 'k=' + x, ok: i === 0 }; }) }), 'Höchste Säule', 'Die höchste Säule liegt bei oder direkt neben ' + m('\\mu') + '. Prüfe mit binompdf. Wo ist sie?'),
-          tipps: ['Die wahrscheinlichste Trefferzahl liegt nahe bei ' + m('\\mu') + '.', 'Vergleiche ' + m('P(X=' + Math.floor(mu) + ')') + ' und ' + m('P(X=' + Math.ceil(mu) + ')') + ' mit binompdf.'],
+          ziel: mitTitel(wahl({ optionen: opt.map(function (x, i) { return { tex: 'k=' + x, ok: i === 0 }; }) }), 'Höchste Säule', 'Die höchste Säule liegt bei oder direkt neben ' + m('\\mu') + '. Prüfe mit dem Taschenrechner (Binom.Verteilung). Wo ist sie?'),
+          tipps: ['Die wahrscheinlichste Trefferzahl liegt nahe bei ' + m('\\mu') + '.', 'Vergleiche ' + m('P(X=' + Math.floor(mu) + ')') + ' und ' + m('P(X=' + Math.ceil(mu) + ')') + ' mit dem Taschenrechner (Binom.Verteilung).'],
           weg: ['\\mu=' + dez(mu), 'P(X=' + best + ')\\approx ' + dez(pmf(n, p, best), 4) + '\\ \\text{ist am größten}'] });
+      },
+      function (st) {                          /* p schätzen: relative Häufigkeit, dann erwartete Anzahl */
+        var n = aus([50, 80, 100, 200, 250, 400]), p = aus([0.12, 0.18, 0.24, 0.35, 0.42, 0.55, 0.64, 0.76, 0.82]), h = Math.round(n * p), q = h / n, n2 = aus([20, 25, 30, 40, 60]);
+        while (n2 === n) n2 = aus([20, 25, 30, 40, 60]);
+        var K = aus([{ t: 'Eine Basketballspielerin hat im Training bei {n} Freiwürfen {h}-mal getroffen. Im nächsten Training wirft sie {m}-mal.', w: 'Treffer' },
+                     { t: 'Bei einer Umfrage unter {n} zufällig ausgewählten Jugendlichen sagen {h}, dass sie mit dem Rad zur Schule kommen. An einer anderen Schule werden {m} Jugendliche befragt.', w: 'Radfahrende' },
+                     { t: 'In einer Stichprobe von {n} Samen sind {h} gekeimt. Eine Gärtnerin sät {m} weitere Samen aus.', w: 'gekeimte Samen' }]);
+        return aufgabe(st, { text: K.t.replace('{n}', n).replace('{h}', h).replace('{m}', n2) + ' Schätze ' + m('p') + ' und berechne, wie viele ' + K.w + ' zu erwarten sind.',
+          schritte: [],
+          ziel: [wert({ titel: 'p schätzen', frage: 'Nutze die relative Häufigkeit als Schätzwert für ' + m('p') + '.', praefix: 'p\\approx', loesung: [brTex(Br(h, n)), dez(q, 6)], form: [] }),
+                 rund({ titel: 'Erwartungswert', frage: 'Berechne ' + m('\\mu=n\\cdot p') + ' für ' + m('n=' + n2) + '. Runde, wenn nötig, auf ' + stellen(1) + '.', praefix: '\\mu\\approx', loesung: n2 * q }, 1)],
+          tipps: ['Relative Häufigkeit: Anzahl der Treffer durch Anzahl der Versuche, also ' + m('\\frac{' + h + '}{' + n + '}') + '.', 'Rechne mit ' + m('p=' + dez(q, 4)) + ' weiter. Je größer die Stichprobe, desto genauer ist die Schätzung in der Regel.'],
+          weg: ['p\\approx\\frac{' + h + '}{' + n + '}=' + dez(q, 4), '\\mu=' + n2 + '\\cdot ' + dez(q, 4) + (runde(n2 * q, 1) === runde(n2 * q, 6) ? '=' : '\\approx ') + dez(n2 * q, 1)] });
       }
     ]
   });
