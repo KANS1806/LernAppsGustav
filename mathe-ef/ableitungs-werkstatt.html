@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ableitungs-Werkstatt</title>
+<style>
+
+/* Layout: eine Bildschirmseite wie die Jg.-6-Apps – Reiter oben, darunter eine Aufgabe pro Seite, unten Zurück/Weiter. Farben und Schrift im EF-Hausstil (navy + Akzent). */
+:root{--bg:#F6F7FB;--card:#FFFFFF;--text:#26314A;--navy:#1E2761;--band:#1E2761;--band-ink:#FFFFFF;--band-sub:#CADCFC;
+--primary:#1E2761;--on-primary:#FFFFFF;--acc:#B85042;--cream:#F3EAD9;--cream-line:#E5D6B8;--light:#EDEFF7;
+--grey:#626B7E;--line:#C9CEDA;--grid:#E5E7EB;--cmp:#9CA3AF;--ok:#2F7D4F;--okbg:#E7F3EC;--warn:#9A6600;--warnbg:#FFF1CC;--bad:#B3261E;--badbg:#FBEAEA;
+--scrim:rgba(14,19,40,.5);--c3:#2F7D4F;--c4:#7C3AED;
+--f-head:Cambria,Caladea,Georgia,serif;--f-body:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1326;--card:#181D38;--text:#E4E7F2;--navy:#C9D3FF;--band:#1A2147;
+--band-ink:#FFFFFF;--band-sub:#B8C6F5;--primary:#8FA2FF;--on-primary:#0F1326;--acc:#E59484;--cream:#2B2618;--cream-line:#5A4D2E;--light:#232A4D;
+--grey:#9AA3B8;--line:#3A4266;--grid:#283052;--cmp:#6B7280;--ok:#6FCF97;--okbg:#16321F;--warn:#F2C14E;--warnbg:#3B3116;--bad:#F28B82;--badbg:#3A1C1C;
+--scrim:rgba(0,0,0,.6);--c3:#6FCF97;--c4:#B69CFF;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1326;--card:#181D38;--text:#E4E7F2;--navy:#C9D3FF;--band:#1A2147;
+--band-ink:#FFFFFF;--band-sub:#B8C6F5;--primary:#8FA2FF;--on-primary:#0F1326;--acc:#E59484;--cream:#2B2618;--cream-line:#5A4D2E;--light:#232A4D;
+--grey:#9AA3B8;--line:#3A4266;--grid:#283052;--cmp:#6B7280;--ok:#6FCF97;--okbg:#16321F;--warn:#F2C14E;--warnbg:#3B3116;--bad:#F28B82;--badbg:#3A1C1C;
+--scrim:rgba(0,0,0,.6);--c3:#6FCF97;--c4:#B69CFF;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 var(--f-body);overflow:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{height:100%;display:flex;flex-direction:column}
+.inner{max-width:1180px;margin:0 auto;width:100%}
+
+/* Kopf */
+.top{background:var(--band);color:var(--band-ink);padding-block:8px}
+.top .inner{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .tt{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.top .k{color:var(--band-sub);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.top h1{font:700 22px/1.2 var(--f-head);margin:0;text-wrap:balance}
+.top .pts{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top .merkbtn{background:transparent;color:var(--band-ink);border:2px solid var(--band-sub);border-radius:999px;padding:4px 16px;min-height:40px;margin:0}
+
+/* Reiter */
+.tabs{padding-block:8px 2px}
+.tabs .inner{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:5px 11px;display:flex;flex-direction:column;gap:0;min-height:50px;min-width:0}
+.tab:hover{border-color:var(--navy)}
+.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tab[aria-current="true"]{border-color:var(--navy);background:var(--light)}
+.tab .tl{display:flex;justify-content:space-between;gap:6px;min-width:0}
+.tab .tl .lvl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tab .lvl{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.tab b{font-family:var(--f-head);color:var(--navy);font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab small{color:var(--grey);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab.fertig small{color:var(--ok);font-weight:700}
+
+.progress{display:flex;gap:6px;padding-block:4px 0}
+.pd{all:unset;cursor:pointer;flex:1;height:20px;display:flex;align-items:center}
+.pd::before{content:"";display:block;width:100%;height:9px;border-radius:5px;background:var(--line)}
+.pd.inf::before{background:var(--light);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pd.good::before{background:var(--ok)} .pd.ok::before{background:var(--warn)}
+.pd.cur::before{background:var(--navy);height:11px}
+.pd.cur.good::before,.pd.cur.ok::before{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--navy)}
+.pd:focus-visible{outline:3px solid var(--acc);outline-offset:1px;border-radius:4px}
+
+/* Bühne */
+.stage{flex:1;min-height:0;overflow:auto;padding-block:6px}
+.screen{max-width:1180px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 18px 12px}
+.chead{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin-bottom:6px}
+.card .lab{color:var(--acc);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.card.done .lab::after{content:"  ·  erledigt ✓";color:var(--ok)}
+.card h3{margin:0;color:var(--navy);font:700 21px/1.25 var(--f-head);text-wrap:balance}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.viz,.qs{min-width:0}
+.intro{margin:0 0 6px}
+.qs .intro{font-size:16px}
+.graph{width:100%;height:auto;max-height:calc(100dvh - 440px);min-height:170px;display:block;margin:0 auto;background:var(--card);border-radius:8px}
+.mini{width:100%;max-width:240px;display:block;margin:0 auto}
+.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin:6px 0 0}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:10px;align-items:center}
+.sliders .sl:only-child{grid-column:1/-1}
+.sl .pn{font:italic 700 20px var(--f-head);color:var(--navy)}
+.sl input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}
+.sl .pv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.vizfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.werte{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:center;margin:2px 0;font-size:15.5px}
+.werte .wv{white-space:nowrap}.werte .wv b{color:var(--navy);font-variant-numeric:tabular-nums}
+.vizfoot button{margin:4px 0 0;min-height:38px;padding:4px 12px;font-size:15px}
+
+.qhead{display:flex;align-items:center;gap:10px;border-top:2px dashed var(--line);padding-top:8px;margin-top:2px}
+.qhead .small{font-weight:700;color:var(--navy)}
+.qdots{display:flex;gap:6px;flex-wrap:wrap}
+.qd{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--light);color:var(--navy);border:2px solid var(--line);box-sizing:border-box}
+.qd.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.qd.cur{border-color:var(--navy)}
+.qd:focus-visible{outline:3px solid var(--acc)}
+.qq{margin-top:8px}
+.qq .qt{font-size:18px;margin-bottom:4px}
+.qnav{display:flex;gap:6px;margin-left:auto}
+.qnav button{margin:0;min-height:36px;padding:2px 12px;font-size:15px}
+.qhead{flex-wrap:wrap}
+.alldone{margin-top:10px}
+
+button{font:inherit;border-radius:8px;border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);padding:8px 16px;margin:6px 8px 0 0;cursor:pointer;min-height:44px}
+button.sec{background:var(--card);color:var(--navy);border-color:var(--navy)}
+button.ghost{background:var(--card);color:var(--acc);border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{font:inherit;padding:6px 10px;border:1.5px dashed var(--acc);border-radius:8px;width:8em;min-height:44px;background:var(--card);color:var(--text)}
+input[type=text].ok{border:2px solid var(--ok);background:var(--okbg)}
+input[type=text].bad{border:2px solid var(--bad);background:var(--badbg)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.row .l{font-weight:700;color:var(--navy);min-width:9.5em}
+.fields{display:grid;grid-template-columns:repeat(2,max-content);gap:0 26px}
+.fb{margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok);font-weight:700}
+.fb.bad{display:block;background:var(--badbg);color:var(--bad)}
+.hint{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--cream);border:1px solid var(--cream-line)}
+.sol{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--light);border-left:5px solid var(--navy)}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;margin:5px 0;cursor:pointer;background:var(--card);min-height:44px}
+.opt.sel{border-color:var(--navy);background:var(--light)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)} .opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt .box{width:20px;height:20px;border:2px solid var(--navy);border-radius:5px;flex:none}
+.opt.sel .box{background:var(--navy)}
+.zu{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.tilegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);position:relative}
+.tile b{position:absolute;left:8px;top:4px;color:var(--acc);font:700 20px var(--f-head)}
+.tile .mini{max-height:calc((100dvh - 330px) / 2)}
+.tile.txt{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px}
+.zu.txtmode{grid-template-columns:minmax(0,1fr);gap:8px}
+.zu.txtmode .tilegrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.zu.txtmode .zlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 24px;align-items:start}
+.zu.txtmode .zlist>button,.zu.txtmode .zlist>.fb{grid-column:1/-1;justify-self:start}
+.tile.txt b{position:static;flex:none}
+.tile.txt span{font-size:17px}
+.steps .s{border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;margin:5px 0;background:var(--card);cursor:pointer;min-height:44px}
+.steps .s.used{opacity:.35;cursor:default}
+.steps .o{border:1.5px solid var(--navy);background:var(--light);border-radius:8px;padding:8px 12px;margin:5px 0;display:flex;gap:10px}
+.steps .o.ok{border-color:var(--ok);background:var(--okbg)} .steps .o.bad{border-color:var(--bad);background:var(--badbg)}
+.steps .n{font-weight:700;color:var(--navy);min-width:22px}
+.ss{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.75em;line-height:1}
+.ss sup,.ss sub{position:static;font-size:1em}
+.rt .rti{border-top:1.3px solid currentColor;padding:0 .1em}
+.zrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--light)}
+.zrow .zl{font-size:18px}
+.zrow .zb{display:flex;gap:6px}
+.zrow .zb button{margin:0;min-width:46px;padding:4px 10px}
+.zrow.ok .zl::after{content:"  ✓";color:var(--ok);font-weight:700}
+.zrow.bad .zl::after{content:"  ✗";color:var(--bad);font-weight:700}
+.lines .z{border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;background:var(--card);display:flex;gap:12px;min-height:44px;align-items:center}
+.lines .z .n{color:var(--grey);font-weight:700;min-width:22px}
+.lines .z.ok{border-color:var(--ok);background:var(--okbg)} .lines .z.bad{border-color:var(--bad);background:var(--badbg)}
+.quiz .q{font-size:20px;margin:6px 0 10px}
+.quiz .timer{height:8px;background:var(--light);border-radius:5px;overflow:hidden;margin:8px 0}
+.quiz .timer i{display:block;height:100%;background:var(--acc);width:100%}
+.quiz .big{font:700 44px var(--f-head);color:var(--navy);text-align:center;margin:10px 0}
+.quiz .qbody{max-width:720px}
+.small{color:var(--grey);font-size:14px}
+.info{border-radius:10px;padding:14px 18px;border:1px solid var(--navy);background:var(--light);font-size:18px;line-height:1.6}
+.info b.t{color:var(--navy);font:700 21px var(--f-head)}
+.m{font-family:var(--f-head);font-size:1.08em;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;font-size:.92em}
+.fr .nu{border-bottom:1.3px solid currentColor;padding:0 .15em .05em}
+.fr .de{padding:.05em .15em 0}
+
+/* Auswertung */
+.final .big{font:700 40px var(--f-head);color:var(--navy);line-height:1.1}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:8px 0}
+.fcol{border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0}
+.fcol h4{margin:0 0 4px;color:var(--navy);font:700 16px var(--f-head)}
+.fcol table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.fcol td{padding:1px 0;border-bottom:1px solid var(--light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcol td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:6px;width:4.2em}
+.credit{color:var(--grey);font-size:13px}
+
+/* Navigation unten */
+.nav{border-top:1px solid var(--line);background:var(--card);padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav .inner{display:flex;align-items:center;gap:10px}
+.nav .pos{flex:1;text-align:center;color:var(--grey);font-size:14px;line-height:1.3;min-width:0}
+.nav button{margin:0;min-width:120px}
+
+/* Merkkasten */
+.sheet{position:fixed;inset:0;z-index:30;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{background:var(--card);width:100%;max-width:900px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding-block:18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.sheet-head h2{font:700 22px var(--f-head);color:var(--navy);margin:0}
+.merkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.merkgrid .info{font-size:16.5px}
+
+@media (max-width:1000px){.sliders{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .split,.zu{grid-template-columns:minmax(0,1fr);gap:10px}
+  .graph{max-height:none;min-height:0}
+  .tile .mini{max-height:none}
+  .nav .pos{display:none}
+}
+@media (max-width:700px){
+  .tabs .inner{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;padding-bottom:4px}
+  .sliders{grid-template-columns:minmax(0,1fr)}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .nav button{min-width:0}
+  .top h1{font-size:19px}
+}
+@media (max-width:480px){.fgrid{grid-template-columns:minmax(0,1fr)}.row .l{min-width:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.quer{text-decoration:overline}
+.m sub{font-size:.72em;vertical-align:-.3em;line-height:0}
+.lauf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:5px 1px;color:var(--grey);font-size:14px;font-weight:700}
+.pillen{display:flex;gap:6px}.pille{width:34px;height:9px;border-radius:5px;background:var(--line)}
+.pille.jetzt{background:var(--navy)}.pille.gut{background:var(--ok)}.pille.okk{background:var(--warn)}.pille.hilfe{background:var(--cmp)}
+.card{padding:14px 18px}
+.card.mit-tafel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.auftrag{margin:0 0 10px;font-size:18px;font-weight:600;color:var(--text)}
+.tafelrahmen{overflow-x:auto}
+.tafel{border-collapse:collapse;margin:2px 0 8px;width:100%}
+.tafel th{padding:7px 8px;border:1px solid var(--line);background:var(--light);color:var(--navy);font-weight:700;font-size:16px;line-height:1.25}
+.tafel td{padding:4px 6px;border:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums;height:54px;min-width:74px;font-size:18px}
+.tafel td.leer{border:0;height:auto}
+.tafel td.geg{font-weight:700}.tafel td.neu{color:var(--ok);font-weight:700}.tafel td.offen{color:var(--cmp)}
+.tafel td:last-child,.tafel tr:last-child td{background:color-mix(in srgb,var(--light) 45%,transparent)}
+input.zelle{width:100%;min-width:62px;max-width:104px;text-align:center;padding:4px;font-size:18px}
+input.zahl{width:7.5em;font-size:19px}
+#stage input.akt{outline:3px solid var(--acc);outline-offset:1px}
+.plan{margin-top:8px;padding:10px 14px;border-radius:8px;background:var(--cream);border:1px solid var(--cream-line)}
+.plan b,.hint b{color:var(--navy)}.plan ol{margin:4px 0 0;padding-left:1.3em}.hint p{margin:4px 0 0}
+.rechts{display:flex;flex-direction:column;gap:8px;min-width:0}
+.schritt{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.schritt.aktiv{border-color:var(--navy);border-width:2px}.schritt.todo{opacity:.55}
+.skopf{display:flex;align-items:center;gap:10px}.skopf h3{font-size:18px}
+.card .skopf h3{font:700 18px/1.25 var(--f-head);margin:0;color:var(--navy)}
+.sn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--light);color:var(--navy);font-weight:700;font-size:14px;flex:none}
+.aktiv .sn{background:var(--primary);color:var(--on-primary)}.fertig .sn{background:var(--ok);color:var(--card)}
+.frage{margin:6px 0}.erg{margin:4px 0 0 36px;color:var(--ok);font-weight:700}.erg.gezeigt{color:var(--grey)}
+.reihe{display:flex;flex-wrap:wrap}
+.row .l{min-width:0}.vorschau{min-width:3em;color:var(--grey)}
+.opts .opt{width:100%;text-align:left;color:var(--text);font-weight:400;margin:5px 0}
+.opt .box{border-radius:50%}.opt.bad{opacity:.6}
+.fb.info2{display:block;background:var(--light);color:var(--navy)}
+.sol summary{cursor:pointer;font-weight:700;color:var(--navy)}.sol p{margin:6px 0 0}
+.zahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.zahlen div{border-radius:10px;padding:10px;text-align:center;background:var(--light)}
+.zahlen b{display:block;font:700 34px/1.1 var(--f-head);color:var(--navy)}
+.zahlen .gut{background:var(--okbg)}.zahlen .gut b{color:var(--ok)}.zahlen .okk{background:var(--warnbg)}.zahlen .okk b{color:var(--warn)}
+.mehr{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}.mehr a{color:var(--acc);font-weight:700}
+.tasten{border-top:1px solid var(--line);background:var(--card);padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+.tgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.5fr);gap:7px;max-width:900px;margin:0 auto}
+.tgrid button{margin:0;padding:0;min-height:48px;background:var(--card);color:var(--navy);border:1.5px solid var(--line);font-size:20px;font-weight:700}
+.tgrid button.fn{background:var(--light);font-size:17px}
+.tgrid button.ok{grid-row:1/3;grid-column:8;background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-size:18px}
+.tgrid button:active{transform:translateY(1px)}
+@media (max-width:700px){.card.mit-tafel{grid-template-columns:minmax(0,1fr);gap:10px}.card{padding:10px 12px}.tafel th{font-size:14px;padding:5px 4px}.tafel td{min-width:54px;height:48px;font-size:16px;padding:3px}input.zelle{min-width:48px;font-size:16px;min-height:42px}.tgrid{gap:5px}.tgrid button{min-height:44px;font-size:18px}.tgrid button.fn,.tgrid button.ok{font-size:14px}.auftrag{font-size:16.5px}}
+@media (max-width:700px){.top .k{display:none}.top h1{font-size:17px}.tabs .inner{grid-auto-columns:minmax(0,1fr)!important;gap:5px}.tab{padding:4px 7px}.tab b{font-size:13px;white-space:normal;line-height:1.1}.tab small{font-size:0}.tab.fertig small::after{content:'✓';font-size:13px}.tab .lvl{font-size:10.5px;letter-spacing:.06em}.pille{width:24px}}
+
+/* Graphen (Klassen aus grafik.js des Lückenfinders) */
+.graf{display:block;width:100%;height:auto;max-width:min(400px,45dvh);margin:0 auto}
+.g-gitter{stroke:var(--grid);stroke-width:1;fill:none}.g-achse{stroke:var(--text);stroke-width:1.5;fill:none}.g-spitze{fill:var(--text)}
+.g-zahl{font:11px var(--f-body);fill:var(--grey)}.graf-klein .g-zahl{font-size:8.5px}.g-achsname{font:italic 700 14px var(--f-head);fill:var(--text)}
+.g-kurve{stroke:var(--navy);stroke-width:2.8;fill:none;stroke-linecap:round}.g-kurve.k2{stroke:var(--acc);stroke-dasharray:7 4}.graf-klein .g-kurve{stroke-width:2.2}.graf-klein .g-kurve.k2{stroke-dasharray:none}
+.g-strecke{stroke:var(--c3);stroke-width:2.2;fill:none}.g-strecke.dreieck{stroke-dasharray:4 3;stroke-width:1.8}
+.g-punkt{fill:var(--c3)}.g-name{font:700 14px var(--f-body);fill:var(--c3);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.leg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:2px 0 6px;font-size:15px;color:var(--grey)}
+.leg i{display:inline-block;width:26px;height:0;border-top:3px solid var(--navy);vertical-align:middle;margin-right:6px}.leg .l2 i{border-top:3px dashed var(--acc)}.leg .l3 i{border-color:var(--c3)}
+.opts.bilder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts.bilder .opt{margin:0;padding:4px 8px;gap:6px;min-width:0}
+.opts.bilder .opt>span:last-child{flex:1;min-width:0}.opts.bilder .graf{max-width:min(170px,17dvh)}
+.erg .graf{max-width:150px;margin:0}
+@media (max-width:700px){.graf{max-width:300px}.opts.bilder .graf{max-width:130px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top gut"><div class="inner">
+    <div class="tt"><h1>Ableitungs-Werkstatt</h1><span class="k">Mathematik EF  ·  Änderungsrate und Ableitung  ·  Stunde 8</span></div>
+    <button type="button" class="merkbtn" id="merkbtn">Merkkasten</button>
+  </div></header>
+  <nav class="tabs gut" aria-label="Stufe wählen"><div class="inner" id="tabs"></div></nav>
+  <div class="gut"><div class="inner"><div class="lauf" id="progress"></div></div></div>
+  <main class="stage gut" id="stage"></main>
+  <div class="tasten gut" id="tasten" role="group" aria-label="Tastenfeld" hidden><div class="tgrid"><button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t="4">4</button><button type="button" data-t="5">5</button><button type="button" data-t="−" class="fn" aria-label="Minus">−</button><button type="button" data-t="weg" class="fn" aria-label="Löschen">⌫</button><button type="button" data-t="6">6</button><button type="button" data-t="7">7</button><button type="button" data-t="8">8</button><button type="button" data-t="9">9</button><button type="button" data-t="0">0</button><button type="button" data-t="," class="fn" aria-label="Komma">,</button><button type="button" data-t="vor" class="fn" aria-label="Nächstes Feld">→</button><button type="button" data-t="ok" class="ok">Prüfen</button></div></div>
+</div>
+<div class="sheet" id="merk" hidden><div class="sheet-in gut" role="dialog" aria-modal="true" aria-labelledby="merkTitle">
+  <div class="sheet-head"><h2 id="merkTitle">Merkkasten</h2><button type="button" class="sec" id="merkclose">Schließen</button></div>
+  <div class="merkgrid"><div class="info"><b class="t">Was zeigt f′?</b><br><span class="m">f′(x)</span> ist die Steigung des Graphen von f an der Stelle x, also die Steigung der Tangente.</div><div class="info"><b class="t">1 · Waagerechte Tangenten</b><br>An Hoch- und Tiefpunkten von f ist die Steigung 0. Dort hat f′ eine <b>Nullstelle</b>.</div><div class="info"><b class="t">2 · Steigt oder fällt f?</b><br>f steigt: f′ liegt <b>oberhalb</b> der x-Achse.<br>f fällt: f′ liegt <b>unterhalb</b> der x-Achse.</div><div class="info"><b class="t">3 · Steilste Stelle</b><br>Wo f am steilsten steigt oder fällt, hat f′ einen Hoch- oder Tiefpunkt.</div></div>
+</div></div>
+<script>
+/* Grafik – zeichnet Funktionsgraphen und Dreiecke als SVG (Text). Farben kommen per CSS-Klassen aus der Seite. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Grafik = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var zaehler = 0;
+  function r(x) { return Math.round(x * 100) / 100; }
+
+  /* o = { x:[min,max], y:[min,max], kurven:[{f, kl}], punkte:[{x,y,name,kl,wo}], strecken:[{x1,y1,x2,y2,kl}], flaechen:[{f,g,a,b}], klein, titel,
+         xText: Beschriftung der x-Achse an der Gitterlinie i (z. B. Grafik.piText für Vielfache von π/2) } */
+  function plot(o) {
+    var klein = !!o.klein, e = o.einheit || (klein ? 17 : 34), rand = klein ? 10 : 22;
+    var x0 = o.x[0], x1 = o.x[1], y0 = o.y[0], y1 = o.y[1];
+    var B = (x1 - x0) * e + 2 * rand, H = (y1 - y0) * e + 2 * rand;
+    function px(x) { return r(rand + (x - x0) * e); }
+    function py(y) { return r(rand + (y1 - y) * e); }
+    var id = 'g' + (++zaehler), s = [];
+    s.push('<svg class="graf' + (klein ? ' graf-klein' : '') + '" viewBox="0 0 ' + B + ' ' + H + '" role="img" aria-label="' + (o.titel || 'Koordinatensystem mit Graph') + '">');
+    s.push('<defs><clipPath id="' + id + '"><rect x="' + px(x0) + '" y="' + py(y1) + '" width="' + r((x1 - x0) * e) + '" height="' + r((y1 - y0) * e) + '"/></clipPath></defs>');
+    var i, g = '';
+    for (i = Math.ceil(x0); i <= x1; i++) g += 'M' + px(i) + ' ' + py(y0) + 'V' + py(y1);
+    for (i = Math.ceil(y0); i <= y1; i++) g += 'M' + px(x0) + ' ' + py(i) + 'H' + px(x1);
+    s.push('<path class="g-gitter" d="' + g + '"/>');
+    /* Achsen mit Pfeilspitzen */
+    var ax = py(0), ay = px(0), p = klein ? 4 : 6;
+    s.push('<path class="g-achse" d="M' + px(x0) + ' ' + ax + 'H' + (px(x1) + rand * 0.6) + 'M' + ay + ' ' + py(y0) + 'V' + (py(y1) - rand * 0.6) + '"/>');
+    s.push('<path class="g-spitze" d="M' + (px(x1) + rand * 0.6 + p) + ' ' + ax + 'l' + (-p * 1.6) + ' ' + (-p * 0.8) + 'v' + (p * 1.6) + 'zM' + ay + ' ' + (py(y1) - rand * 0.6 - p) + 'l' + (-p * 0.8) + ' ' + (p * 1.6) + 'h' + (p * 1.6) + 'z"/>');
+    /* Beschriftung */
+    var schritt = klein ? 2 : 1, t = '';
+    for (i = Math.ceil(x0); i <= x1; i++) if (i !== 0 && i % schritt === 0 && i < x1 + 0.01)
+      t += '<text class="g-zahl" x="' + px(i) + '" y="' + (ax + (klein ? 9 : 14)) + '" text-anchor="middle">' + (o.xText ? o.xText(i) : String(i).replace('-', '−')) + '</text>';
+    for (i = Math.ceil(y0); i <= y1; i++) if (i !== 0 && i % schritt === 0)
+      t += '<text class="g-zahl" x="' + (ay - (klein ? 3 : 6)) + '" y="' + (py(i) + (klein ? 3 : 4)) + '" text-anchor="end">' + String(i).replace('-', '−') + '</text>';
+    if (!klein) t += '<text class="g-achsname" x="' + (px(x1) + rand * 0.5) + '" y="' + (ax - 7) + '" text-anchor="middle">x</text><text class="g-achsname" x="' + (ay + 10) + '" y="' + (py(y1) - rand * 0.35) + '">y</text>';
+    s.push(t);
+    /* Flächen zwischen f und g (g fehlt: x-Achse) von a bis b */
+    (o.flaechen || []).forEach(function (q) {
+      var n = 120, oben = '', unten = [], gg = q.g || function () { return 0; };
+      for (var j = 0; j <= n; j++) { var x = q.a + (q.b - q.a) * j / n; oben += (j ? 'L' : 'M') + px(x) + ' ' + py(q.f(x)); unten.unshift('L' + px(x) + ' ' + py(gg(x))); }
+      s.push('<path class="g-flaeche ' + (q.kl || '') + '" clip-path="url(#' + id + ')" d="' + oben + unten.join('') + 'z"/>');
+    });
+    /* Kurven */
+    (o.kurven || []).forEach(function (k) {
+      var d = '', n = klein ? 90 : 220, offen = false;
+      for (var j = 0; j <= n; j++) {
+        var x = x0 + (x1 - x0) * j / n, y = k.f(x);
+        if (!isFinite(y) || y > y1 + 30 || y < y0 - 30) { offen = false; continue; }
+        d += (offen ? 'L' : 'M') + px(x) + ' ' + py(y); offen = true;
+      }
+      s.push('<path class="g-kurve ' + (k.kl || '') + '" clip-path="url(#' + id + ')" d="' + d + '"/>');
+    });
+    (o.strecken || []).forEach(function (q) {
+      s.push('<path class="g-strecke ' + (q.kl || '') + '" clip-path="url(#' + id + ')" d="M' + px(q.x1) + ' ' + py(q.y1) + 'L' + px(q.x2) + ' ' + py(q.y2) + '"/>');
+    });
+    (o.punkte || []).forEach(function (q) {
+      s.push('<circle class="g-punkt ' + (q.kl || '') + '" cx="' + px(q.x) + '" cy="' + py(q.y) + '" r="' + (klein ? 3 : 4.5) + '"/>');
+      if (q.name) {
+        var dx = q.wo === 'l' ? -9 : 9, dy = q.wo === 'u' ? 17 : -8;
+        s.push('<text class="g-name" x="' + (px(q.x) + dx) + '" y="' + (py(q.y) + dy) + '" text-anchor="' + (q.wo === 'l' ? 'end' : 'start') + '">' + q.name + '</text>');
+      }
+    });
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  /* Rechtwinkliges Dreieck: A links unten (Winkel α), C rechts unten (rechter Winkel), B rechts oben.
+     o = { a, b, c: Beschriftungen (Text) oder null, alpha: Beschriftung, hervor: ['a','c'], winkel: Größe von α in Grad } */
+  function dreieck(o) {
+    var w0 = (o.winkel || 35) * Math.PI / 180, bb, hh;
+    if (o.winkel <= 45 || !o.winkel) { bb = 210; hh = Math.max(60, 210 * Math.tan(w0)); } else { hh = 200; bb = Math.max(70, 200 / Math.tan(w0)); }
+    var Ax = 40, Ay = 30 + hh, Cx = 40 + bb, Cy = Ay, Bx = Cx, By = 30;
+    var hv = o.hervor || [], s = [];
+    function kl(n) { return 'd-seite' + (hv.indexOf(n) >= 0 ? ' d-hervor' : ''); }
+    s.push('<svg class="graf graf-dreieck" viewBox="0 0 ' + (bb + 150) + ' ' + (hh + 70) + '" role="img" aria-label="Rechtwinkliges Dreieck" style="max-width:' + Math.round((bb + 150) * 1.05) + 'px">');
+    s.push('<path class="d-flaeche" d="M' + Ax + ' ' + Ay + 'L' + Cx + ' ' + Cy + 'L' + Bx + ' ' + By + 'z"/>');
+    s.push('<path class="' + kl('b') + '" d="M' + Ax + ' ' + Ay + 'L' + Cx + ' ' + Cy + '"/>');
+    s.push('<path class="' + kl('a') + '" d="M' + Cx + ' ' + Cy + 'L' + Bx + ' ' + By + '"/>');
+    s.push('<path class="' + kl('c') + '" d="M' + Ax + ' ' + Ay + 'L' + Bx + ' ' + By + '"/>');
+    s.push('<path class="d-winkel" d="M' + (Cx - 16) + ' ' + Cy + 'v-16h16"/><circle class="d-punktchen" cx="' + (Cx - 7) + '" cy="' + (Cy - 7) + '" r="1.6"/>');
+    var w = Math.atan2(hh, bb), rr = w > 0.9 ? 26 : 34;
+    s.push('<path class="d-winkel" d="M' + (Ax + rr) + ' ' + Ay + 'A' + rr + ' ' + rr + ' 0 0 0 ' + r(Ax + rr * Math.cos(w)) + ' ' + r(Ay - rr * Math.sin(w)) + '"/>');
+    s.push('<text class="d-text d-griech" x="' + r(Ax + (rr + 13) * Math.cos(w / 2)) + '" y="' + r(Ay - (rr + 13) * Math.sin(w / 2) + 5) + '" text-anchor="middle">' + (o.alpha || 'α') + '</text>');
+    if (o.b) s.push('<text class="d-text" x="' + (Ax + bb / 2) + '" y="' + (Ay + 22) + '" text-anchor="middle">' + o.b + '</text>');
+    if (o.a) s.push('<text class="d-text" x="' + (Cx + 10) + '" y="' + (By + hh / 2 + 5) + '">' + o.a + '</text>');
+    if (o.c) s.push('<text class="d-text" x="' + r(Ax + bb / 2 - 14) + '" y="' + r(Ay - hh / 2 - 12) + '" text-anchor="end">' + o.c + '</text>');
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  /* x-Achse in Vielfachen von π/2: Gitterlinie i  ->  i·π/2 */
+  function piText(i) {
+    var neg = i < 0, k = Math.abs(i), t;
+    if (k % 2 === 0) t = (k / 2 === 1 ? '' : k / 2) + 'π'; else t = (k === 1 ? '' : k) + 'π/2';
+    return (neg ? '−' : '') + t;
+  }
+  return { plot: plot, dreieck: dreieck, piText: piText };
+});
+
+</script>
+<script>
+/* Stufen-App: Übungs-App im Stufenniveau des Mathe-Lückenfinders (eine HTML-Datei, läuft offline).
+   Stufe 1 „Schritt für Schritt“, Stufe 2 „Mit Plan“, Stufe 3 „Allein“; Runden mit fünf Aufgaben, neue Zahlen in jeder Runde,
+   ab 4 sofort richtigen Aufgaben Empfehlung für die nächste Stufe, „Stufe nochmal üben“, freier Wechsel.
+   Die Aufgaben liefert ARTEN: je Aufgabenart eine Funktion (stufe) => { text, tafel?, schritte, plan?, tipps, weg }.
+   Schritt-Typen: zellen (Felder der Tafel), zahl (ein oder mehrere Zahlenfelder), wahl (eine Antwort auswählen). */
+"use strict";
+const $=s=>document.querySelector(s), RUNDE=5, SCHWELLE=4, FEHLVERSUCHE=2;
+const STUFEN=[{name:'Schritt für Schritt',text:'Jeder Schritt wird einzeln geprüft.'},{name:'Mit Plan',text:'Der Plan steht da, du rechnest selbst.'},{name:'Allein',text:'Ohne Hilfen, wie in der Klausur.'}];
+/* ---------- Helfer für Aufgaben ---------- */
+const ganz=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), aus=l=>l[ganz(0,l.length-1)];
+const mische=l=>{const k=l.slice();for(let i=k.length-1;i>0;i--){const j=ganz(0,i);[k[i],k[j]]=[k[j],k[i]]}return k};
+const runde=(x,s)=>{const f=10**(s===undefined?3:s);return Math.round(x*f+1e-9)/f};
+const dz=(x,s)=>String(runde(x,s)).replace('.',',').replace('-','−');
+const fr=(z,n)=>`<span class="fr"><span class="nu">${z}</span><span class="de">${n}</span></span>`;
+const ma=s=>`<span class="m">${s}</span>`, quer=s=>`<span class="quer">${s}</span>`;
+const Pw=(x,b)=>ma(`P${b?`<sub>${b}</sub>`:''}(${x})`);
+const gl=(x,s)=>Math.abs(runde(x,s)-x)<1e-9?'=':'≈';
+/* ---------- Eingaben lesen ---------- */
+function lies(t){
+  t=String(t).replace(/\s/g,'').replace(/,/g,'.').replace(/:/g,'/');
+  const neg=/^[-−]/.test(t);t=t.replace(/^[-−]/,'');
+  let m=/^(\d+(?:\.\d+)?|\.\d+)(?:\/(\d+(?:\.\d+)?))?$/.exec(t);
+  if(!m)return null;
+  const z=(neg?-1:1)*+m[1],n=m[2]===undefined?1:+m[2];
+  return n?{wert:z/n,bruch:m[2]!==undefined,st:m[2]!==undefined?9:(m[1].split('.')[1]||'').length}:null;
+}
+
+/* Aufgabenarten zum graphischen Ableiten: eine Runde = diese fünf Arten in dieser Reihenfolge (vom Ablesen zum Zuordnen). */
+const SCHLUESSEL='ef-ableitungs-werkstatt-v1';
+const MEHR='<p class="mehr">Mehr Aufgaben zum Thema: <a href="https://kans1806.github.io/LernAppsGustav/mathe-lueckenfinder/#thema-a3-3" target="_blank" rel="noopener">Mathe-Lückenfinder, Thema A3.3</a></p>';
+const FENSTER={x:[-4,4],y:[-4,4]}, F=ma('f'), FS=ma('f′');
+const LEG={f:'<span><i></i>Graph von f</span>',fs:'<span class="l2"><i></i>Graph von f′</span>',t:'<span class="l3"><i></i>Tangente</span>'};
+const leg=(...k)=>'<div class="leg">'+k.map(x=>LEG[x]).join('')+'</div>';
+const bildF=(g,mehr)=>Grafik.plot({...FENSTER,kurven:[{f:g.f}],titel:'Graph von f',...mehr})+leg('f',...(mehr&&mehr.strecken?['t']:[]));
+const bildFs=g=>Grafik.plot({...FENSTER,kurven:[{f:g.fs,kl:'k2'}],titel:'Graph von f′'})+leg('fs');
+const bildBeide=g=>Grafik.plot({...FENSTER,kurven:[{f:g.f},{f:g.fs,kl:'k2'}],titel:'Graphen von f und f′'})+leg('f','fs');
+const klein=(f,kl)=>Grafik.plot({...FENSTER,kurven:[{f,kl}],klein:true,titel:'kleiner Graph'});
+const X=v=>ma('x = '+dz(v));
+/* Auswahl-Schritt: optionen = [Text, richtig?, Hinweis]; gemischt, wenn fest nicht gesetzt ist */
+function wahl(titel,frage,optionen,o){
+  const l=o&&o.fest?optionen:mische(optionen),h={};l.forEach((x,i)=>{if(x[2])h[i]=x[2]});
+  return {typ:'wahl',titel,frage,optionen:l.map(x=>x[0]),richtig:l.findIndex(x=>x[1]),hinweise:h,bilder:!!(o&&o.bilder)};
+}
+/* Funktion 3. Grades mit waagerechten Tangenten bei x1 < x2 (ganzzahlig), Graph um die x-Achse zentriert */
+function kubisch(){
+  const diff=aus([2,3,3,4]),k=diff===2?aus([-3,-2,2,3]):diff===3?aus([-1,-.5,.5,1]):aus([-.5,.5]),x1=ganz(-3,3-diff),x2=x1+diff;
+  const F0=x=>k*(x*x*x/3-(x1+x2)*x*x/2+x1*x2*x),c=-(F0(x1)+F0(x2))/2;
+  return {art:3,k,x1,x2,mi:(x1+x2)/2,f:x=>F0(x)+c,fs:x=>k*(x-x1)*(x-x2)};
+}
+function parabel(){
+  const a=aus([-1,-.5,.5,1]),d=ganz(-2,2),e=a>0?ganz(-3,0):ganz(0,3);
+  return {art:2,a,d,f:x=>a*(x-d)**2+e,fs:x=>2*a*(x-d)};
+}
+function verlauf(g){
+  return g.art===2?`Waagerechte Tangente bei ${X(g.d)}. Links davon ${g.a>0?'fällt':'steigt'} f, rechts davon ${g.a>0?'steigt':'fällt'} f.`
+    :`Waagerechte Tangenten bei ${X(g.x1)} und ${X(g.x2)}. Dazwischen ${g.k>0?'fällt':'steigt'} f, außen ${g.k>0?'steigt':'fällt'} f.`;
+}
+/* Schritte „Stellen finden“ und „Vorzeichen klären“ für beide Leserichtungen */
+function stellen(g,vonF){
+  const titel=vonF?'Waagerechte Tangenten suchen':'Nullstellen von f′ ablesen';
+  if(g.art===2)return {typ:'zahl',titel,frage:vonF?`Wo hat der Graph von ${F} eine waagerechte Tangente?`:`Wo schneidet der Graph von ${FS} die x-Achse?`,felder:[{label:ma('x')+' =',wert:g.d}]};
+  return {typ:'zahl',titel,frage:vonF?`Wo hat der Graph von ${F} waagerechte Tangenten (Hoch- und Tiefpunkt)?`:`Wo schneidet der Graph von ${FS} die x-Achse?`,
+    felder:[{label:'kleinere Stelle: '+ma('x')+' =',wert:g.x1,falsch:[[g.x2,'Das ist die größere Stelle. Hier gehört die kleinere hin.']]},{label:'größere Stelle: '+ma('x')+' =',wert:g.x2,falsch:[[g.x1,'Das ist die kleinere Stelle. Hier gehört die größere hin.']]}]};
+}
+function vorzeichen(g,vonF){
+  const wo=g.art===2?`rechts von ${X(g.d)}`:`zwischen ${X(g.x1)} und ${X(g.x2)}`,auf=g.art===2?g.a>0:g.k<0;
+  return wahl(vonF?'Steigt oder fällt f?':'Liegt f′ oben oder unten?',`Was gilt ${wo}?`,vonF
+    ?[['f steigt, also liegt f′ oberhalb der x-Achse.',auf,'Sieh dir den Graphen dort von links nach rechts an: Geht er nach oben oder nach unten?'],['f fällt, also liegt f′ unterhalb der x-Achse.',!auf,'Sieh dir den Graphen dort von links nach rechts an: Geht er nach oben oder nach unten?']]
+    :[['f′ liegt oberhalb der x-Achse, also steigt f.',auf,'Sieh nach, ob der Graph von f′ dort über oder unter der x-Achse liegt.'],['f′ liegt unterhalb der x-Achse, also fällt f.',!auf,'Sieh nach, ob der Graph von f′ dort über oder unter der x-Achse liegt.']],{fest:true});
+}
+const ARTEN=[
+ function steigungAblesen(st){                       // Tangente mit ganzzahliger Steigung, Punkte auf Gitterpunkten
+  const [a0,k]=aus([[.25,2],[.25,-2],[1,1],[1,-1],[.5,2],[.5,-2],[.75,2],[.75,-2]]),a=aus([-1,1])*a0,hoehe=Math.round(a*k*k),m=Math.round(2*a*k);
+  let d,e,x0,y0,q;do{d=ganz(-2,2);e=ganz(-3,3);x0=d+k;y0=e+hoehe;q=x0<3?1:-1}while(Math.abs(x0)>3||Math.abs(y0)>3||Math.abs(y0+q*m)>4||Math.abs(e)>3);
+  const g={f:x=>a*(x-d)**2+e,fs:x=>2*a*(x-d)},xl=q>0?x0:x0-1,yl=q>0?y0:y0-m;
+  const mehr={strecken:[{x1:-5,y1:y0+m*(-5-x0),x2:5,y2:y0+m*(5-x0)},...(st===1?[{x1:xl,y1:yl,x2:xl+1,y2:yl,kl:'dreieck'},{x1:xl+1,y1:yl,x2:xl+1,y2:yl+m,kl:'dreieck'}]:[])],punkte:[{x:x0,y:y0,name:'P',wo:m>0?'l':''}]};
+  const ende={typ:'zahl',titel:'Ableitung angeben',frage:st===1?'Steigung = Änderung nach oben geteilt durch Schritt nach rechts.':'Die Tangente im Punkt P ist eingezeichnet.',felder:[{label:ma(`f′(${dz(x0)})`)+' =',wert:m,falsch:[[-m,'Achte auf das Vorzeichen: Steigt oder fällt die Tangente?'],[y0,'Das ist die y-Koordinate von P. Gesucht ist die Steigung der Tangente.'],[1/m,'Du hast den Bruch umgedreht: erst die Änderung nach oben, dann geteilt durch den Schritt nach rechts.']]}]};
+  return {text:`Bestimme ${ma(`f′(${dz(x0)})`)} mit der Tangente im Punkt P.`,bild:bildF(g,mehr),
+   schritte:st===1?[wahl('Richtung ansehen','Wie verläuft die Tangente von links nach rechts?',[['Sie steigt, also ist die Ableitung positiv.',m>0],['Sie fällt, also ist die Ableitung negativ.',m<0],['Sie ist waagerecht, also ist die Ableitung 0.',false]],{fest:true}),
+     {typ:'zahl',titel:'Steigungsdreieck ablesen',frage:'Gehe auf der Tangente 1 nach rechts. Um wie viel ändert sich y? Nach unten zählt negativ.',felder:[{label:'Änderung von y:',wert:m,falsch:[[-m,'Nach unten zählt negativ, nach oben positiv.']]}]},ende]:[ende],
+   plan:st===2?['Steigt oder fällt die Tangente? Das ergibt das Vorzeichen.','Auf der Tangente 1 nach rechts gehen und die Änderung von y ablesen','Die Steigung der Tangente ist die Ableitung']:null,
+   tipps:['Die Ableitung ist die Steigung der Tangente, nicht die Höhe des Punktes.','Gehe von P aus 1 nach rechts. Wie weit musst du nach oben oder unten, um wieder auf der Tangente zu landen?'],
+   weg:[`Die Tangente ${m>0?'steigt':'fällt'}. Gehst du 1 nach rechts, ändert sich y um ${dz(m)}.`,`${ma(`f′(${dz(x0)})`)} = ${ma(fr(dz(m),'1'))} = ${dz(m)}`]};
+ },
+ function nullstellen(st){
+  const g=kubisch(),s=stellen(g,true);s.titel='Nullstellen von f′ angeben';
+  s.felder[0].falsch.push([g.mi,'An dieser Stelle verläuft f am steilsten. Gesucht sind Stellen mit der Steigung 0.']);
+  return {text:`An welchen Stellen ist ${ma('f′(x) = 0')}?`,bild:bildF(g),bildFertig:bildBeide(g),
+   schritte:st===1?[wahl('Bedeutung klären',`Was heißt ${ma('f′(x) = 0')} für den Graphen von ${F}?`,[['Die Tangente ist dort waagerecht.',true],['Der Graph schneidet dort die x-Achse.',false,'Das wäre f(x) = 0. Gefragt ist nach der Steigung.'],['Der Graph ist dort am steilsten.',false,'Steigung 0 heißt: gar nicht steil.']]),s,vorzeichen(g,true)]:[{...s,frage:'Lies am Graphen ab.'}],
+   plan:st===2?['Hoch- und Tiefpunkt von f suchen: Dort ist die Tangente waagerecht','Die x-Werte ablesen','Der kleinere Wert kommt zuerst']:null,
+   tipps:['f′(x) = 0 bedeutet: Die Steigung ist 0, die Tangente ist waagerecht.','Lies die x-Werte des Hochpunktes und des Tiefpunktes ab.'],weg:[verlauf(g),`Also ist ${ma(`f′(${dz(g.x1)}) = 0`)} und ${ma(`f′(${dz(g.x2)}) = 0`)}. Der Graph von f′ schneidet dort die x-Achse.`]};
+ },
+ function aussage(st){
+  const g=kubisch(),pos=g.k<0,inn=`zwischen ${X(g.x1)} und ${X(g.x2)}`,T=pos?'positiv':'negativ',N=pos?'negativ':'positiv';
+  const wahr=aus([`${FS} ist ${inn} ${T}.`,`${FS} ist für ${ma('x > '+dz(g.x2))} ${N}.`,`${FS} hat bei ${X(g.mi)} einen ${pos?'Hochpunkt':'Tiefpunkt'}.`]);
+  const falsche=mische([[`${FS} ist ${inn} ${N}.`,`Sieh nach, ob f ${inn} steigt oder fällt.`],[`${FS} hat bei ${X(g.x1)} einen ${g.k>0?'Hochpunkt':'Tiefpunkt'}.`,`Dort hat f einen ${g.k>0?'Hochpunkt':'Tiefpunkt'}. f′ hat an dieser Stelle eine Nullstelle.`],[`${FS} hat bei ${X(g.mi)} eine Nullstelle.`,'Dort ist f = 0, aber der Graph von f ist an dieser Stelle steil. f′ ist dort nicht 0.']]);
+  return {text:`Welche Aussage über die Ableitung ${FS} stimmt?`,bild:bildF(g),bildFertig:bildBeide(g),
+   schritte:[...(st===1?[stellen(g,true),vorzeichen(g,true)]:[]),wahl('Aussage wählen',st===3?'':`Denke an die Steigung des Graphen von ${F}.`,[[wahr,true],...falsche.map(x=>[x[0],false,x[1]])])],
+   plan:st===2?['Stellen mit waagerechter Tangente suchen: Nullstellen von f′','Steigt oder fällt f dazwischen und außen? Das ergibt das Vorzeichen von f′','Wo ist f am steilsten? Dort hat f′ einen Hoch- oder Tiefpunkt']:null,
+   tipps:['Die Ableitung beschreibt die Steigung von f, nicht die Höhe des Graphen.','Hoch- und Tiefpunkte von f sind Nullstellen von f′. An der steilsten Stelle dazwischen hat f′ einen Hoch- oder Tiefpunkt.'],weg:[verlauf(g),`Bei ${X(g.mi)} ${g.k>0?'fällt':'steigt'} f am steilsten, dort hat f′ einen ${pos?'Hochpunkt':'Tiefpunkt'}.`,wahr]};
+ },
+ function vonFzuFs(st){
+  const g=Math.random()<.4?parabel():kubisch(),fs=g.fs;let l;
+  const um='Das Vorzeichen stimmt nicht: Wo f steigt, muss f′ oberhalb der x-Achse liegen.',null0='Die Nullstellen passen nicht: f′ ist dort 0, wo f eine waagerechte Tangente hat.',selbst='Dieser Graph sieht aus wie f selbst. Gesucht ist aber der Graph der Steigungen.';
+  if(g.art===2){const d2=g.d+(g.d>=1?-2:2);l=[[fs,1],[x=>-fs(x),0,um],[x=>2*g.a*(x-d2),0,null0],[g.f,0,selbst]]}
+  else{const s=g.x2+1>3?-1:1;l=[[fs,1],[x=>-fs(x),0,um],[x=>g.k*(x-g.x1-s)*(x-g.x2-s),0,null0],[g.f,0,selbst]]}
+  return {text:`Welcher kleine Graph zeigt die Ableitung ${FS}?`,bild:bildF(g),bildFertig:bildBeide(g),
+   schritte:[...(st===1?[stellen(g,true),vorzeichen(g,true)]:[]),wahl('Graphen von f′ wählen','',l.map(x=>[klein(x[0],'k2'),!!x[1],x[2]]),{bilder:true})],
+   plan:st===2?['Waagerechte Tangenten von f suchen: Nullstellen von f′','f steigt: f′ oberhalb der x-Achse. f fällt: f′ unterhalb','Den Graphen wählen, bei dem beides passt']:null,
+   tipps:['Suche zuerst die Stellen mit waagerechter Tangente. Dort muss f′ die x-Achse schneiden.','Wo f steigt, liegt f′ oberhalb der x-Achse. Wo f fällt, liegt f′ unterhalb.'],weg:[verlauf(g),'Der richtige Graph von f′ schneidet dort die x-Achse und liegt oberhalb, wo f steigt.']};
+ },
+ function vonFsZuF(st){
+  const g=Math.random()<.4?parabel():kubisch(),f=g.f;let l;
+  const um='Hier sind Steigen und Fallen vertauscht.',stelle='Die waagerechten Tangenten liegen nicht an den Nullstellen von f′.',selbst='Dieser Graph sieht aus wie f′ selbst. Gesucht ist ein Graph, dessen Steigung f′ angibt.';
+  if(g.art===2){const d2=g.d+(g.d>=1?-2:2);l=[[f,1],[x=>-f(x),0,um],[x=>f(x-d2+g.d),0,stelle],[g.fs,0,selbst]]}
+  else{const s=g.x2+1>3?-1:1;l=[[f,1],[x=>-f(x),0,um],[x=>f(x-s),0,stelle],[g.fs,0,selbst]]}
+  return {text:`Gegeben ist der Graph der Ableitung ${FS}. Welcher kleine Graph kann zu ${F} gehören?`,bild:bildFs(g),bildFertig:bildBeide(g),
+   schritte:[...(st===1?[stellen(g,false),vorzeichen(g,false)]:[]),wahl('Graphen von f wählen','',l.map(x=>[klein(x[0],''),!!x[1],x[2]]),{bilder:true})],
+   plan:st===2?['Nullstellen von f′ ablesen: Dort hat f waagerechte Tangenten','f′ oberhalb der x-Achse: f steigt. f′ unterhalb: f fällt','Den Graphen wählen, bei dem beides passt']:null,
+   tipps:['Die Nullstellen von f′ sind die Stellen, an denen f eine waagerechte Tangente hat.','Liegt f′ oberhalb der x-Achse, steigt f. Liegt f′ unterhalb, fällt f.'],weg:['Aus dem Graphen von f′ folgt für f: '+verlauf(g),'Ein Graph, der nach oben oder unten verschoben ist, wäre auch richtig: Seine Steigung ist überall gleich.']};
+ }];
+
+/* ---------- Stand ---------- */
+let stand={geschafft:[false,false,false],beste:[0,0,0]};
+try{const s=JSON.parse(localStorage.getItem(SCHLUESSEL));if(s&&s.geschafft)stand=s}catch(e){}
+const sichere=()=>{try{localStorage.setItem(SCHLUESSEL,JSON.stringify(stand))}catch(e){}};
+/* ---------- Runde ---------- */
+let stufe=0,folge=[],erg=[],nr=0,a=null,idx=0,fehler=0,versuche=0,hilfe=false,fertig=false,tipp=0,gewaehlt=-1,weg=[],gezeigt={},feld=null,meld=null,werte={},status={};
+function kopf(){
+  $('#tabs').innerHTML=STUFEN.map((x,i)=>`<button type="button" class="tab${stand.geschafft[i]?' fertig':''}" data-i="${i}"${i===stufe?' aria-current="true"':''}><span class="tl"><span class="lvl">Stufe ${i+1}</span><small>${stand.geschafft[i]?'geschafft ✓':stand.beste[i]?'beste Runde '+stand.beste[i]+' / '+RUNDE:''}</small></span><b>${x.name}</b></button>`).join('');
+  let h='';for(let i=0;i<RUNDE;i++)h+=`<i class="pille ${erg[i]||(i===nr?'jetzt':'')}"></i>`;
+  $('#progress').innerHTML=`<span>${nr<RUNDE?`Aufgabe ${nr+1} von ${RUNDE}`:'Auswertung'}</span><span class="pillen" aria-hidden="true">${h}</span>`;
+}
+function neueRunde(){folge=[];while(folge.length<RUNDE)folge=folge.concat(ARTEN);folge=folge.slice(0,RUNDE);erg=[];nr=0;neueAufgabe()}
+function neueAufgabe(){a=folge[nr](stufe+1);idx=0;fehler=0;versuche=0;hilfe=false;fertig=false;tipp=0;gezeigt={};schrittStart();kopf();zeichne();$('#stage').scrollTop=0}
+function schrittStart(){versuche=0;gewaehlt=-1;weg=[];meld=null;werte={};status={};feld=null}
+const schritt=()=>a.schritte[idx];
+const key=z=>z.join('');
+/* Felder des aktiven Schritts: [Schlüssel, Lösung, Toleranz] */
+function felder(s){return s.typ==='zellen'?s.zellen.map(z=>[key(z),a.tafel.w[z[0]][z[1]],1e-6]):s.typ==='zahl'?s.felder.map((f,i)=>['f'+i,f.wert,f.tol===undefined?1e-6:f.tol]):[]}
+/* ---------- Zeichnen ---------- */
+function eingabe(k,breit,name){const st=status[k]||'';return `<input type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="${k}" aria-label="${name}" class="${breit} ${st}" value="${werte[k]||''}"${st==='ok'?' readonly tabindex="-1"':''}>`}
+function tafelHtml(){
+  if(a.bild)return fertig&&a.bildFertig?a.bildFertig:a.bild;
+  const t=a.tafel;if(!t)return '';
+  const offen=new Set(),geloest=new Set(t.gegeben);
+  if(!fertig&&schritt().typ==='zellen')schritt().zellen.forEach(z=>offen.add(key(z)));
+  a.schritte.forEach((s,i)=>{if(s.typ==='zellen'&&(fertig||i<idx))s.zellen.forEach(z=>geloest.add(key(z)))});
+  const kz=[...t.zeilen,'Summe'],ks=[...t.spalten,'Summe'],rein=s=>s.replace(/<[^>]+>/g,'');
+  let h='<div class="tafelrahmen"><table class="tafel"><tr><td class="leer"></td>'+ks.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  kz.forEach((z,i)=>{h+=`<tr><th>${z}</th>`+ks.map((c,j)=>{const k=''+i+j,v=dz(t.w[i][j],4);
+    if(offen.has(k))return `<td class="ein">${eingabe(k,'zelle',rein(z)+', '+rein(c))}</td>`;
+    if(geloest.has(k))return `<td class="${t.gegeben.includes(k)?'geg':'neu'}">${v}</td>`;
+    return '<td class="offen">?</td>'}).join('')+'</tr>'});
+  return h+'</table></div>';
+}
+function schrittInnen(s){
+  let h=s.frage?`<p class="frage">${s.frage}</p>`:'';
+  if(s.typ==='zahl')h+=s.felder.map((f,i)=>`<div class="row"><label class="l">${f.label}</label>${eingabe('f'+i,'zahl',f.label.replace(/<[^>]+>/g,''))}<span class="vorschau" data-v="f${i}"></span></div>`).join('');
+  if(s.typ==='wahl')h+=`<div class="opts${s.bilder?' bilder':''}" role="group" aria-label="Antworten">`+s.optionen.map((o,i)=>`<button type="button" class="opt${gewaehlt===i?' sel':''}${weg.includes(i)?' bad':''}" data-o="${i}" aria-pressed="${gewaehlt===i}"${weg.includes(i)?' disabled':''}><span class="box"></span><span>${o}</span></button>`).join('')+'</div>';
+  const letzter=idx===a.schritte.length-1, tipps=letzter||s.typ==='zellen'?a.tipps:[];
+  h+=`<div class="reihe"><button type="button" id="pruefen">Prüfen</button>${tipp<tipps.length?`<button type="button" class="ghost" id="tippbtn">${tipp?'Noch ein Tipp':'Tipp'}</button>`:''}${versuche>=FEHLVERSUCHE?`<button type="button" class="sec" id="zeigen">${letzter?'Lösung zeigen':'Diesen Schritt zeigen'}</button>`:''}</div>`;
+  if(meld)h+=`<div class="fb ${meld[0]}" role="status">${meld[1]}</div>`;
+  if(tipp&&tipps.length)h+='<div class="hint"><b>Tipp</b>'+tipps.slice(0,tipp).map(t=>`<p>${t}</p>`).join('')+'</div>';
+  return h;
+}
+function ergebnis(s){
+  if(s.typ==='zellen')return 'Felder ergänzt';
+  if(s.typ==='wahl')return s.optionen[s.richtig];
+  return s.felder.map(f=>`${f.label} ${f.zeig||dz(f.wert)}`).join(' &nbsp; ');
+}
+function zeichne(){
+  const mehr=a.schritte.length>1;
+  let h=`<div class="screen"><section class="card${a.tafel||a.bild?' mit-tafel':''}"><div class="links"><p class="auftrag">${a.text}</p>${tafelHtml()}`;
+  if(a.plan)h+=`<div class="plan"><b>So gehst du vor</b><ol>${a.plan.map(p=>`<li>${p}</li>`).join('')}</ol></div>`;
+  h+='</div><div class="rechts">';
+  a.schritte.forEach((s,i)=>{
+    const z=fertig||i<idx?'fertig':i===idx?'aktiv':'todo';
+    h+=`<section class="schritt ${z}"><div class="skopf"><span class="sn">${z==='fertig'?'✓':mehr?i+1:'?'}</span><h3>${s.titel}</h3></div>`;
+    if(z==='fertig')h+=`<div class="erg${gezeigt[i]?' gezeigt':''}">${ergebnis(s)}</div>`;
+    if(z==='aktiv')h+=`<div class="inhalt">${schrittInnen(s)}</div>`;
+    h+='</section>'});
+  if(fertig){
+    h+=`<div class="fb ${hilfe?'info2':'ok'}" role="status">${hilfe?'Mit Lösung gelöst.':fehler?'Richtig, nach Verbessern.':'Richtig!'}</div><details class="sol"${hilfe?' open':''}><summary>Lösungsweg</summary>${a.weg.map(w=>`<p>${w}</p>`).join('')}</details><div class="reihe"><button type="button" id="weiter">${nr+1>=RUNDE?'Zur Auswertung':'Nächste Aufgabe'}</button></div>`;
+  }
+  $('#stage').innerHTML=h+'</div></section></div>';
+  const mitTasten=!fertig&&schritt().typ!=='wahl';
+  $('#tasten').hidden=!mitTasten;
+  if(mitTasten){vorschau();const l=[...document.querySelectorAll('#stage input:not([readonly])')];fokus(l.find(x=>x.classList.contains('bad'))||l.find(x=>!x.value)||l[0])}
+  else if(fertig){const w=$('#weiter');w.scrollIntoView({block:'nearest'})}
+}
+function fokus(e){if(!e)return;feld=e;document.querySelectorAll('#stage input.akt').forEach(x=>x.classList.remove('akt'));e.classList.add('akt');e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}
+function vorschau(){document.querySelectorAll('[data-v]').forEach(v=>{const t=(werte[v.dataset.v]||'').split('/');v.innerHTML=t.length===2&&t[0]&&t[1]?'= '+ma(fr(t[0],t[1])):''})}
+/* ---------- Prüfen ---------- */
+function weiterSchritt(){const i=idx;if(i>=a.schritte.length-1){fertig=true;erg[nr]=hilfe?'hilfe':fehler?'okk':'gut';schrittStart();kopf()}else{idx++;tipp=0;schrittStart()}zeichne()}
+function falsch(t){fehler++;versuche++;meld=['bad',t];zeichne()}
+function pruefe(){
+  if(fertig){weiter();return}
+  const s=schritt();
+  if(s.typ==='wahl'){
+    if(gewaehlt<0){meld=['info2','Wähle zuerst eine Antwort.'];zeichne();return}
+    if(gewaehlt===s.richtig){weiterSchritt();return}
+    weg.push(gewaehlt);const w=s.hinweise&&s.hinweise[gewaehlt];gewaehlt=-1;
+    if(weg.length>=s.optionen.length-1){hilfe=true;gezeigt[idx]=true;weiterSchritt();return}
+    falsch(w||'Das stimmt nicht. Versuch es noch einmal.');return;
+  }
+  const f=felder(s);let leer=false,unles=false,grob=false,txt='',ok=true;
+  f.forEach(([k,w,tol],i)=>{
+    if(status[k]==='ok')return;
+    const e=werte[k]||'';if(!e){leer=true;return}
+    const z=lies(e);if(!z){unles=true;return}
+    if(Math.abs(z.wert-w)<=tol+1e-9){return}
+    const d=s.typ==='zahl'&&s.felder[i];
+    if(d&&d.tol&&!z.bruch&&z.st<3&&Math.abs(z.wert-w)<.0051){grob=true;return}
+    ok=false;
+    if(d&&d.falsch)d.falsch.forEach(([fw,ft])=>{if(!txt&&Math.abs(z.wert-fw)<=.0006)txt=ft});
+    if(d&&!txt&&z.wert>1&&d.tol)txt='Eine Wahrscheinlichkeit ist höchstens 1. Steht der Bruch auf dem Kopf?';
+  });
+  if(leer){meld=['info2',f.length>1?'Fülle zuerst alle markierten Felder aus.':'Gib zuerst dein Ergebnis ein.'];zeichne();return}
+  if(unles){meld=['info2','Das kann ich nicht lesen. Gib eine Zahl ein, zum Beispiel 2 oder −1.'];zeichne();return}
+  if(ok&&grob){meld=['info2','Fast. Runde auf drei Nachkommastellen oder gib den Bruch ein.'];zeichne();return}
+  if(ok){weiterSchritt();return}
+  f.forEach(([k,w,tol],i)=>{const z=lies(werte[k]||'');status[k]=z&&Math.abs(z.wert-w)<=tol+1e-9?'ok':'bad'});
+  falsch(txt||(f.length>1?'Prüfe die rot markierten Felder noch einmal.':'Das stimmt nicht. Versuch es noch einmal.'));
+}
+function weiter(){nr++;if(nr>=RUNDE)auswertung();else neueAufgabe()}
+function auswertung(){
+  const z=k=>erg.filter(x=>x===k).length,gut=z('gut'),stark=gut>=SCHWELLE;
+  stand.beste[stufe]=Math.max(stand.beste[stufe],gut);if(stark)stand.geschafft[stufe]=true;sichere();kopf();$('#tasten').hidden=true;
+  const rat=stufe<2?(stark?`Stark! Du kannst mit Stufe ${stufe+2} weitermachen.`:`Übe Stufe ${stufe+1} noch einmal. Ab ${SCHWELLE} sofort richtigen Aufgaben empfehlen wir die nächste Stufe. Du kannst aber auch jetzt schon wechseln.`):(stark?'Stark! Du löst diese Aufgaben sicher allein.':'Übe Stufe 3 noch einmal oder geh zurück zu Stufe 2 mit Plan.');
+  $('#stage').innerHTML=`<div class="screen"><section class="card final"><h3>Stufe ${stufe+1}: ${STUFEN[stufe].name}</h3><p>${rat}</p><div class="zahlen"><div class="gut"><b>${gut}</b><span>sofort richtig</span></div><div class="okk"><b>${z('okk')}</b><span>nach Verbessern richtig</span></div><div class="hilfe"><b>${z('hilfe')}</b><span>mit Lösung</span></div></div><div class="reihe">${stufe<2?`<button type="button" class="${stark?'':'sec'}" id="hoch">Weiter mit Stufe ${stufe+2}</button>`:''}<button type="button" class="${stark&&stufe<2?'sec':''}" id="nochmal">Stufe ${stufe+1} nochmal üben</button></div>${MEHR}</section><p class="credit">Nichts wird übertragen. Dein Stand bleibt auf diesem Gerät. · Erstellt mit KI von Christoph Kansy</p></div>`;
+}
+/* ---------- Bedienung ---------- */
+function tippe(t){
+  if(!feld||feld.readOnly||!document.contains(feld))return;
+  const k=feld.dataset.k;let v=werte[k]||'';
+  if(t==='weg')v=v.slice(0,-1);else if(t==='−'){v=v[0]==='−'?v.slice(1):'−'+v}else if(t===','){if(!v.split('/').pop().includes(',')&&v)v+=','}else if(v.length<11)v+=t;
+  setze(k,v);
+}
+function setze(k,v){werte[k]=v;feld.value=v;if(status[k]==='bad'){delete status[k];feld.classList.remove('bad')}vorschau()}
+function naechstes(){const l=[...document.querySelectorAll('#stage input:not([readonly])')],i=l.indexOf(feld);if(i>=0&&i<l.length-1)fokus(l[i+1]);else{const o=l.find(x=>!x.value);if(o)fokus(o);else pruefe()}}
+$('#stage').addEventListener('focusin',e=>{if(e.target.matches('input')&&!e.target.readOnly&&e.target!==feld)fokus(e.target)});
+$('#stage').addEventListener('input',e=>{if(e.target.matches('input')){feld=e.target;setze(feld.dataset.k,feld.value.replace(/-/g,'−').replace(/[^\d.,−]/g,'').replace(/\./g,','))}});
+$('#stage').addEventListener('click',e=>{
+  const o=e.target.closest('[data-o]'),b=e.target.closest('button');
+  if(o&&!o.disabled){gewaehlt=+o.dataset.o;meld=null;zeichne();return}
+  if(!b)return;
+  if(b.id==='pruefen')pruefe();
+  else if(b.id==='tippbtn'){tipp++;zeichne()}
+  else if(b.id==='zeigen'){hilfe=true;gezeigt[idx]=true;weiterSchritt()}
+  else if(b.id==='weiter')weiter();
+  else if(b.id==='hoch'){stufe++;neueRunde()}
+  else if(b.id==='nochmal')neueRunde();
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!$('#merk').hidden||e.target.closest('button,summary,a'))return;e.preventDefault();if(!fertig&&nr<RUNDE&&schritt().typ!=='wahl')naechstes();else if(nr<RUNDE)pruefe()});
+$('#tasten').addEventListener('pointerdown',e=>e.preventDefault());
+$('#tasten').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='ok')pruefe();else if(t==='vor')naechstes();else tippe(t)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stufe=+b.dataset.i;neueRunde()}});
+$('#merkbtn').onclick=()=>{$('#merk').hidden=false;$('#merkclose').focus()};
+$('#merkclose').onclick=()=>{$('#merk').hidden=true;$('#merkbtn').focus()};
+$('#merk').addEventListener('click',e=>{if(e.target.id==='merk')$('#merk').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#merk').hidden=true});
+/* Direktlinks #stufe-1 bis #stufe-3 */
+function ausHash(){const m=/^#stufe-([123])$/.exec(location.hash);if(m){stufe=+m[1]-1;return true}return false}
+window.addEventListener('hashchange',()=>{if(ausHash())neueRunde()});
+if(!ausHash()){stufe=stand.geschafft.indexOf(false);if(stufe<0)stufe=2}
+neueRunde();
+
+</script>
+</body>
+</html>

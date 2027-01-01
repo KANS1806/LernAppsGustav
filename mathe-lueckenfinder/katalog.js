@@ -30,7 +30,8 @@
   /* Apps aus dem Unterricht (GitHub-Seite „Unterrichts-Apps“), die auf der Themenseite unter „Noch mehr üben“ stehen */
   var APPS = 'https://kans1806.github.io/LernAppsGustav/';
   var APP = {
-    vierfelder: ['Vierfeldertafel', 'mathe-q2/vierfeldertafel.html', 'Unterrichts-App Q2 · drei Stufen wie hier']
+    vierfelder: ['Vierfeldertafel', 'mathe-q2/vierfeldertafel.html', 'Unterrichts-App Q2 · drei Stufen wie hier'],
+    ableitungswerkstatt: ['Ableitungs-Werkstatt', 'mathe-ef/ableitungs-werkstatt.html', 'Unterrichts-App EF · drei Stufen wie hier']
   };
   /* [Nr, Titel, Bereich, Voraussetzungen, Suchbegriffe, Zusatz]
      Zusatz: { apps: [...] } = passende Unterrichts-Apps */
@@ -59,7 +60,7 @@
     ['A2.4', 'Sinusfunktion mit Parametern: Amplitude, Periode, Verschiebung', 'a2', ['A2.0', 'A2.1', 'A2.2'], 'Amplitude, Periode, a sin(b(x − c)) + d'],
     ['A3.1', 'Mittlere Änderungsrate und Sekantensteigung', 'a3', ['G4', 'G7', 'G8'], 'durchschnittliche Änderungsrate, Differenzenquotient, Sekante, Durchschnittsgeschwindigkeit, mittlere Steigung, Sekantengleichung, Gleichung der Sekante'],
     ['A3.2', 'Lokale Änderungsrate: Ableitung an einer Stelle (h-Methode)', 'a3', ['G2', 'A3.1'], 'momentane Änderungsrate, Differentialquotient, Limes, Tangentensteigung, h-Methode, Momentangeschwindigkeit, Ableitung'],
-    ['A3.3', 'Ableitungsfunktion und graphisches Ableiten', 'a3', ['A3.2'], 'Ableitungsgraph skizzieren, f und f\' zuordnen, graphisch ableiten, Ableitungsfunktion'],
+    ['A3.3', 'Ableitungsfunktion und graphisches Ableiten', 'a3', ['A3.2'], 'Ableitungsgraph skizzieren, f und f\' zuordnen, graphisch ableiten, Ableitungsfunktion', { apps: ['ableitungswerkstatt'] }],
     ['A3.4', 'Ableitungsregeln: Potenz-, Faktor- und Summenregel', 'a3', ['G3', 'A3.2'], 'ableiten, leite ab, Ableitung von x hoch n, Ableitungsregel, Potenzregel, Faktorregel, Summenregel, Ableitung berechnen, Ableitung bilden, ganzrationale Funktion ableiten'],
     ['A3.5', 'Tangente', 'a3', ['G8', 'A3.4'], 'Tangentengleichung, Tangente aufstellen, Berührpunkt, Tangentensteigung'],
     ['A3.6', 'Normale', 'a3', ['G4', 'A3.5'], 'Normalengleichung, senkrecht, orthogonal, Normale aufstellen, negativer Kehrwert'],
